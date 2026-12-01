@@ -380,7 +380,7 @@
 
     .mini-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -543,7 +543,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.9</span>
+            <span class="pill-version">v3.10</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência • Carteira Buffett &amp; Barsi</div>
@@ -591,7 +591,7 @@
         <div class="card">
           <div class="kpi-label">Dividendos / Renda Passiva Est.</div>
           <div class="kpi-value" id="kpiDividendos">R$ 0,00/mês</div>
-          <div class="kpi-sub" id="kpiDividendosSub">Projeção mensal pela carteira atual</div>
+          <div class="kpi-sub" id="kpiDividendosSub">Recebidos 90d (B3): R$ 204,82</div>
         </div>
         <div class="card">
           <div class="kpi-label">Previsão até a Meta (<span id="kpiGoalLabel">R$ 1.000.000,00</span>)</div>
@@ -787,7 +787,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Qualificação da Carteira — Buffett &amp; Barsi</h2>
-            <p class="card-desc">Ativos elegíveis para aporte aparecem primeiro; Preço Teto = DPA / 6% ao ano</p>
+            <p class="card-desc" id="portfolioBreakdownDesc">Renda Variável • Renda Fixa • Internacional (B3) — Preço Teto = DPA / 6% ao ano</p>
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-size:12px;">
@@ -804,13 +804,32 @@
           </div>
         </div>
 
+        <div class="mini-grid" style="margin-bottom:14px;">
+          <div class="mini-box">
+            <div class="mini-label">Renda Variável (BR)</div>
+            <div class="mini-val" id="b3RvBrVal">R$ 0,00</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">Renda Fixa (B3 / Selic)</div>
+            <div class="mini-val" id="b3RvRfVal">R$ 0,00</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">Internacional (B3)</div>
+            <div class="mini-val" id="b3IntlVal">R$ 0,00</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">Proventos Recebidos (90d)</div>
+            <div class="mini-val" id="b3Div90Val">R$ 0,00</div>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Status</th>
                 <th>Ativo</th>
-                <th>Segmento / Pilar</th>
+                <th>Classe / Segmento</th>
                 <th>Qtd</th>
                 <th>P. Médio</th>
                 <th>Cotação</th>
@@ -842,6 +861,7 @@
               <option value="expense_sicredi">Gasto / Fatura Cartão Sicredi</option>
               <option value="expense_bill">Conta / Despesa Avulsa</option>
               <option value="extra_income">Renda Extra / PLR / 13º (Destaque sem duplicar líquido)</option>
+              <option value="dividend_received">Dividendo / Provento Recebido</option>
               <option value="reserve_selic">Aporte Reserva — Tesouro Selic</option>
               <option value="reserve_cash">Aporte Reserva — Caixa</option>
               <option value="asset_buy">Compra de Ativo (Ação / FII / ETF)</option>
@@ -865,7 +885,7 @@
           </div>
           <div>
             <label>Descrição / Observação</label>
-            <input type="text" id="launchDesc" placeholder="Ex.: Mercado, TAEE4, PLR..." />
+            <input type="text" id="launchDesc" placeholder="Ex.: Mercado, TAEE4, Dividendo BBSE3..." />
           </div>
         </div>
         <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
@@ -882,7 +902,7 @@
       <div class="card-header">
         <div>
           <h3 class="card-title">Importar Anexo com Prévia &amp; Cruzamento de Dados</h3>
-          <p class="card-desc">Lê proventos/descontos do contra-cheque, cruza com lançamentos existentes e bloqueia duplicidade</p>
+          <p class="card-desc">Lê contra-cheques, extratos e relatórios B3 sem inflar indicadores indevidamente</p>
         </div>
         <button class="btn" data-close="importModal">✕</button>
       </div>
@@ -900,7 +920,7 @@
           <label style="margin:0;">Conteúdo extraído / linhas do documento</label>
           <button type="button" class="btn" id="fillSampleBtn" style="padding:4px 10px; font-size:11px;">Preencher exemplo</button>
         </div>
-        <textarea id="importText" placeholder="Cole aqui o texto ou linhas do contra-cheque, fatura ou extrato..."></textarea>
+        <textarea id="importText" placeholder="Cole aqui o texto ou linhas do contra-cheque, fatura, extrato ou relatório B3..."></textarea>
       </div>
 
       <div class="controls-box" style="margin-top:12px;">
@@ -1062,13 +1082,14 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v39";
+    const STORAGE_KEY = "pi_planejamento_integrado_v310";
 
     const CLEAN_STATE = {
       selectedMonth: "12/2026",
       reserveGoal: 18000,
       selicBalance: 0,
       cashBalance: 0,
+      dividends90d: 0,
       quotesUpdatedAt: "Sem cotações carregadas",
       marketScenario: "base",
       concentrationCapPct: 15,
@@ -1105,7 +1126,8 @@
       reserveGoal: 18000,
       selicBalance: 2185.65,
       cashBalance: 842.66,
-      quotesUpdatedAt: "Referência inicial (2026)",
+      dividends90d: 204.82,
+      quotesUpdatedAt: "Referência B3 / 2026",
       marketScenario: "base",
       concentrationCapPct: 15,
       importedDocs: [],
@@ -1165,24 +1187,24 @@
         }
       },
       assets: [
-        { ticker: "KNCR11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 18, avgPrice: 105.90, price: 105.95, dy: 0.145, usdSens: -0.2, govSens: -0.2, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
-        { ticker: "CMIG4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 113, avgPrice: 12.14, price: 12.37, dy: 0.115, usdSens: -0.3, govSens: -0.8, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
-        { ticker: "SNCI11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 12, avgPrice: 90.27, price: 90.27, dy: 0.135, usdSens: -0.2, govSens: -0.2, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
-        { ticker: "MXRF11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 81, avgPrice: 9.82, price: 9.87, dy: 0.122, usdSens: -0.2, govSens: -0.2, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
-        { ticker: "ITUB4", segment: "Bancos", pillar: "BESST — Bancos", qty: 15, avgPrice: 39.77, price: 42.85, dy: 0.068, usdSens: -0.3, govSens: -0.4, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
-        { ticker: "BBSE3", segment: "Seguros", pillar: "BESST — Seguros", qty: 15, avgPrice: 34.86, price: 33.73, dy: 0.105, usdSens: -0.2, govSens: -0.5, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
-        { ticker: "TAEE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 35, avgPrice: 13.94, price: 14.31, dy: 0.088, usdSens: -0.2, govSens: -0.6, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
-        { ticker: "ITSA4", segment: "Holding", pillar: "BESST — Bancos", qty: 26, avgPrice: 13.60, price: 13.63, dy: 0.082, usdSens: -0.3, govSens: -0.4, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
-        { ticker: "KLBN4", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", qty: 131, avgPrice: 3.72, price: 3.55, dy: 0.072, usdSens: 0.8, govSens: -0.2, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
-        { ticker: "HGBS11", segment: "FII Shoppings", pillar: "Renda Imobiliária", qty: 25, avgPrice: 20.25, price: 20.77, dy: 0.092, usdSens: -0.2, govSens: -0.2, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
-        { ticker: "ISAE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 4, avgPrice: 28.17, price: 28.56, dy: 0.075, usdSens: -0.2, govSens: -0.6, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
-        { ticker: "BBAS3", segment: "Bancos", pillar: "BESST — Bancos", qty: 3, avgPrice: 39.18, price: 21.80, dy: 0.095, usdSens: -0.4, govSens: -0.8, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
-        { ticker: "CSMG3", segment: "Água e Saneamento", pillar: "BESST — Saneamento", qty: 1, avgPrice: 42.32, price: 53.85, dy: 0.065, usdSens: -0.2, govSens: -0.7, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
-        { ticker: "ABEV3", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", qty: 6, avgPrice: 13.70, price: 14.27, dy: 0.062, usdSens: -0.4, govSens: -0.2, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
-        { ticker: "PETR4", segment: "Petróleo e Gás", pillar: "Commodities / Energia", qty: 2, avgPrice: 30.83, price: 48.90, dy: 0.110, usdSens: 0.7, govSens: -0.8, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
-        { ticker: "UNIP6", segment: "Químicos Diversos", pillar: "Cíclico Industrial", qty: 2, avgPrice: 56.70, price: 61.40, dy: 0.120, usdSens: 0.6, govSens: -0.3, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
-        { ticker: "VIVT3", segment: "Telefonia", pillar: "BESST — Telecom", qty: 1, avgPrice: 32.74, price: 37.95, dy: 0.078, usdSens: -0.2, govSens: -0.3, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
-        { ticker: "GPUS11", segment: "ETF S&P 500", pillar: "Diversificação Global", qty: 2, avgPrice: 113.60, price: 109.00, dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
+        { ticker: "KNCR11", assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 18, avgPrice: 105.90, price: 105.95, dy: 0.145, usdSens: -0.2, govSens: -0.2, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
+        { ticker: "CMIG4", assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 113, avgPrice: 12.14, price: 12.37, dy: 0.115, usdSens: -0.3, govSens: -0.8, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
+        { ticker: "SNCI11", assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 12, avgPrice: 90.27, price: 90.27, dy: 0.135, usdSens: -0.2, govSens: -0.2, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
+        { ticker: "MXRF11", assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 81, avgPrice: 9.82, price: 9.87, dy: 0.122, usdSens: -0.2, govSens: -0.2, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
+        { ticker: "ITUB4", assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", qty: 15, avgPrice: 39.77, price: 42.85, dy: 0.068, usdSens: -0.3, govSens: -0.4, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
+        { ticker: "BBSE3", assetClass: "RV", segment: "Seguros", pillar: "BESST — Seguros", qty: 15, avgPrice: 34.86, price: 33.73, dy: 0.105, usdSens: -0.2, govSens: -0.5, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
+        { ticker: "TAEE4", assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 35, avgPrice: 13.94, price: 14.31, dy: 0.088, usdSens: -0.2, govSens: -0.6, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
+        { ticker: "ITSA4", assetClass: "RV", segment: "Holding", pillar: "BESST — Bancos", qty: 26, avgPrice: 13.60, price: 13.63, dy: 0.082, usdSens: -0.3, govSens: -0.4, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
+        { ticker: "KLBN4", assetClass: "RV", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", qty: 131, avgPrice: 3.72, price: 3.55, dy: 0.072, usdSens: 0.8, govSens: -0.2, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
+        { ticker: "HGBS11", assetClass: "RV", segment: "FII Shoppings", pillar: "Renda Imobiliária", qty: 25, avgPrice: 20.25, price: 20.77, dy: 0.092, usdSens: -0.2, govSens: -0.2, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
+        { ticker: "ISAE4", assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 4, avgPrice: 28.17, price: 28.56, dy: 0.075, usdSens: -0.2, govSens: -0.6, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
+        { ticker: "BBAS3", assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", qty: 3, avgPrice: 39.18, price: 21.80, dy: 0.095, usdSens: -0.4, govSens: -0.8, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
+        { ticker: "CSMG3", assetClass: "RV", segment: "Água e Saneamento", pillar: "BESST — Saneamento", qty: 1, avgPrice: 42.32, price: 53.85, dy: 0.065, usdSens: -0.2, govSens: -0.7, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
+        { ticker: "ABEV3", assetClass: "RV", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", qty: 6, avgPrice: 13.70, price: 14.27, dy: 0.062, usdSens: -0.4, govSens: -0.2, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
+        { ticker: "PETR4", assetClass: "RV", segment: "Petróleo e Gás", pillar: "Commodities / Energia", qty: 2, avgPrice: 30.83, price: 48.90, dy: 0.110, usdSens: 0.7, govSens: -0.8, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
+        { ticker: "UNIP6", assetClass: "RV", segment: "Químicos Diversos", pillar: "Cíclico Industrial", qty: 2, avgPrice: 56.70, price: 61.40, dy: 0.120, usdSens: 0.6, govSens: -0.3, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
+        { ticker: "VIVT3", assetClass: "RV", segment: "Telefonia", pillar: "BESST — Telecom", qty: 1, avgPrice: 32.74, price: 37.95, dy: 0.078, usdSens: -0.2, govSens: -0.3, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
+        { ticker: "GPUS11", assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", qty: 2, avgPrice: 113.60, price: 109.00, dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
       ]
     };
 
@@ -1201,6 +1223,7 @@
       return {
         ...base,
         ...parsed,
+        dividends90d: parsed.dividends90d !== undefined ? Number(parsed.dividends90d) : base.dividends90d,
         marketScenario: parsed.marketScenario || base.marketScenario,
         concentrationCapPct: parsed.concentrationCapPct !== undefined ? Number(parsed.concentrationCapPct) : base.concentrationCapPct,
         projection: { ...base.projection, ...(parsed.projection || {}) },
@@ -1419,8 +1442,29 @@
       return `${names[(m - 1 + 12) % 12]}/${y}`;
     }
 
+    function getAssetClass(asset) {
+      if (asset.assetClass) return asset.assetClass;
+      if (asset.ticker === "GPUS11" || String(asset.pillar || "").toLowerCase().includes("global")) return "INTL";
+      if (String(asset.segment || "").toLowerCase().includes("fii")) return "RF";
+      return "RV";
+    }
+
+    function getPortfolioBreakdown() {
+      let rvBr = 0;
+      let rvRf = 0;
+      let intl = 0;
+      for (const a of state.assets) {
+        const val = Number(a.qty || 0) * Number(a.price || 0);
+        const cls = getAssetClass(a);
+        if (cls === "INTL") intl += val;
+        else if (cls === "RF") rvRf += val;
+        else rvBr += val;
+      }
+      return { rvBr, rvRf, intl, total: rvBr + rvRf + intl };
+    }
+
     function getPortfolioTotal() {
-      return state.assets.reduce((acc, a) => acc + a.qty * a.price, 0);
+      return getPortfolioBreakdown().total;
     }
 
     function getEstimatedMonthlyDividends() {
@@ -1523,6 +1567,7 @@
 
         return {
           ...a,
+          assetClass: getAssetClass(a),
           effectivePrice,
           val,
           pct,
@@ -1575,7 +1620,8 @@
     function renderAll() {
       const mKey = state.selectedMonth;
       const mData = ensureMonth(mKey);
-      const rvTotal = getPortfolioTotal();
+      const breakdown = getPortfolioBreakdown();
+      const rvTotal = breakdown.total;
       const liqTotal = getLiquidityTotal();
       const totalPatrimony = rvTotal + liqTotal;
       const estMonthlyDiv = getEstimatedMonthlyDividends();
@@ -1609,7 +1655,7 @@
       document.getElementById("histMonthLabel").textContent = formatMonthShort(mKey);
 
       document.getElementById("kpiPatrimonio").textContent = fmtBRL(totalPatrimony);
-      document.getElementById("kpiPatrimonioSub").textContent = `RV ${fmtBRL(rvTotal)} + Liquidez ${fmtBRL(liqTotal)}`;
+      document.getElementById("kpiPatrimonioSub").textContent = `B3 ${fmtBRL(rvTotal)} (RV ${fmtBRL(breakdown.rvBr)} • RF ${fmtBRL(breakdown.rvRf)} • Intl ${fmtBRL(breakdown.intl)}) + Caixa ${fmtBRL(liqTotal)}`;
 
       const saldoEl = document.getElementById("kpiSaldoMes");
       saldoEl.textContent = fmtBRL(saldoLivre);
@@ -1620,7 +1666,12 @@
       document.getElementById("kpiLiquidezSub").textContent = `Selic ${fmtBRL(state.selicBalance)} + Caixa ${fmtBRL(state.cashBalance)}`;
 
       document.getElementById("kpiDividendos").textContent = `${fmtBRL(estMonthlyDiv)}/mês`;
-      document.getElementById("kpiDividendosSub").textContent = `Anual est.: ${fmtBRL(estMonthlyDiv * 12)} (DY médio ponderado)`;
+      document.getElementById("kpiDividendosSub").textContent = `Recebidos 90d (B3): ${fmtBRL(state.dividends90d)}`;
+
+      document.getElementById("b3RvBrVal").textContent = fmtBRL(breakdown.rvBr);
+      document.getElementById("b3RvRfVal").textContent = fmtBRL(breakdown.rvRf);
+      document.getElementById("b3IntlVal").textContent = fmtBRL(breakdown.intl);
+      document.getElementById("b3Div90Val").textContent = fmtBRL(state.dividends90d);
 
       document.getElementById("kpiGoalLabel").textContent = fmtBRL(goalVal);
       document.getElementById("kpiPrazoMeta").textContent = prazoText;
@@ -1844,7 +1895,7 @@
     window.deleteImportedDoc = function(hash) {
       const target = state.importedDocs.find(d => d.hash === hash);
       if (!target) return;
-      if (!confirm(`Remover o registro do anexo "${target.name}"? (Os lançamentos já aplicados permanecem no histórico, salvo se você zerar/ajustar).`)) return;
+      if (!confirm(`Remover o registro do anexo "${target.name}"?`)) return;
       state.importedDocs = state.importedDocs.filter(d => d.hash !== hash);
       stampAutoRecalc(`Anexo "${target.name}" removido`);
       saveState();
@@ -1874,7 +1925,7 @@
             </span>
           </td>
           <td><strong>${a.ticker}</strong></td>
-          <td>${a.segment}</td>
+          <td>${a.assetClass} • ${a.segment}</td>
           <td>${a.qty}</td>
           <td>${fmtBRL(a.avgPrice)}</td>
           <td>${fmtBRL(a.effectivePrice)}</td>
@@ -2156,6 +2207,9 @@
       else if (type === "expense_bill") mObj.visa += amount;
       else if (type === "extra_income") {
         mObj.extraIncome += amount;
+      } else if (type === "dividend_received") {
+        state.dividends90d = Number(state.dividends90d || 0) + amount;
+        mObj.extraIncome = Number(mObj.extraIncome || 0) + amount;
       } else if (type === "reserve_selic") {
         state.selicBalance += amount;
         mObj.contributions += amount;
@@ -2375,10 +2429,11 @@
         dupBox.innerHTML = "";
       }
 
-      const upperAll = clean.toUpperCase();
+      const upperAll = `${clean} ${fileName || ""}`.toUpperCase();
       const monthMatch = clean.match(/(\d{2})\/(\d{4})/);
       const defaultMonth = monthMatch ? `${monthMatch[1]}/${monthMatch[2]}` : state.selectedMonth;
       const isPayslip = upperAll.includes("CONTRACHEQUE") || upperAll.includes("LÍQUIDO A RECEBER") || upperAll.includes("LIQUIDO A RECEBER");
+      const isConsolidatedReport = upperAll.includes("CONSOLIDADO") || upperAll.includes("POSICAO") || upperAll.includes("POSIÇÃO") || upperAll.includes("ÁREA DO INVESTIDOR");
 
       const items = [];
       let metaNote = "";
@@ -2491,20 +2546,23 @@
           let category = "ignore";
           const tickerMatch = u.match(/\b([A-Z]{4}(?:3|4|5|6|11))\b/);
           const detectedTicker = tickerMatch ? tickerMatch[1] : null;
+          const isDividendLine = u.includes("DIVIDENDO") || u.includes("JCP") || u.includes("PROVENTO") || u.includes("RENDIMENTO");
           const isCreditOrIncoming =
             !isNegative &&
             (u.includes("TED REC") ||
               u.includes("PIX REC") ||
               u.includes("SALARIO") ||
               u.includes("SALÁRIO") ||
-              u.includes("PROVENTO") ||
-              u.includes("DIVIDENDO") ||
-              u.includes("RENDIMENTO") ||
+              isDividendLine ||
               u.includes("PLR") ||
               u.includes("13º") ||
               u.includes("13°"));
 
-          if (detectedTicker || u.includes("B3") || u.includes("CORRETORA") || u.includes("ACAO") || u.includes("AÇÃO") || u.includes("FII")) {
+          if (isConsolidatedReport) {
+            category = "ignore";
+          } else if (isDividendLine) {
+            category = "dividend_received";
+          } else if (detectedTicker && (u.includes("COMPRA") || u.includes("C/V") || u.includes("NOTA") || u.includes("CORRETORA"))) {
             category = "asset_buy";
           } else if (isCreditOrIncoming) {
             category = "extra_income";
@@ -2524,15 +2582,19 @@
             category,
             ticker: detectedTicker || "TAEE4",
             desc: line.slice(0, 75),
-            detail: matchedExisting
-              ? "Cruzamento: já existe lançamento com valor similar neste mês — marcado como Ignorar para evitar duplicidade."
-              : category === "ignore"
-                ? "Linha neutra/informativa — marcada como Ignorar (altere se for lançamento real)."
-                : "Lançamento novo — confira ou ajuste o destino antes de aplicar."
+            detail: isConsolidatedReport
+              ? "Relatório consolidado/posição: marcado como Ignorar para não somar saldo/posição em dobro no Radar."
+              : matchedExisting
+                ? "Cruzamento: já existe lançamento com valor similar neste mês — marcado como Ignorar."
+                : category === "ignore"
+                  ? "Linha neutra/informativa — marcada como Ignorar (altere se for lançamento real)."
+                  : "Lançamento novo — confira ou ajuste o destino antes de aplicar."
           });
         });
 
-        metaNote = "Modo Extrato / Fatura: cruza valores já existentes no mês e ignora saldos/linhas neutras.";
+        metaNote = isConsolidatedReport
+          ? "Modo Relatório Consolidado B3: linhas de posição/saldo ficam em Ignorar por padrão para não alterar o Radar indevidamente."
+          : "Modo Extrato / Fatura / B3: cruza valores já existentes no mês e ignora saldos/linhas neutras.";
       }
 
       parsedPreviewItems = items;
@@ -2556,6 +2618,7 @@
             <select onchange="updatePreviewCategory(${i}, this.value)">
               <option value="payslip_net" ${it.category === "payslip_net" ? "selected" : ""}>Líquido Contra-Cheque</option>
               <option value="extra_highlight" ${it.category === "extra_highlight" ? "selected" : ""}>13º/PLR Destaque (Sem Duplicar)</option>
+              <option value="dividend_received" ${it.category === "dividend_received" ? "selected" : ""}>Dividendo / Provento Recebido</option>
               <option value="extra_income" ${it.category === "extra_income" ? "selected" : ""}>Renda Extra / Provento</option>
               <option value="expense_visa" ${it.category === "expense_visa" ? "selected" : ""}>Fatura / Gasto Visa</option>
               <option value="expense_sicredi" ${it.category === "expense_sicredi" ? "selected" : ""}>Fatura / Gasto Sicredi</option>
@@ -2581,10 +2644,6 @@
       }
 
       const activeItems = parsedPreviewItems.filter(it => it.category !== "ignore");
-      if (!activeItems.length) {
-        showToast("Nenhum item ativo para aplicar.");
-        return;
-      }
 
       activeItems.forEach(it => {
         const mObj = ensureMonth(it.monthRef);
@@ -2592,6 +2651,9 @@
           mObj.netSalaryOverride = it.amount;
         } else if (it.category === "extra_highlight") {
           mObj.extraIncome = Math.max(Number(mObj.extraIncome || 0), it.amount);
+        } else if (it.category === "dividend_received") {
+          state.dividends90d = Number(state.dividends90d || 0) + it.amount;
+          mObj.extraIncome = Number(mObj.extraIncome || 0) + it.amount;
         } else if (it.category === "extra_income") {
           mObj.extraIncome = Number(mObj.extraIncome || 0) + it.amount;
         } else if (it.category === "expense_visa") {
@@ -2604,6 +2666,7 @@
           if (!asset) {
             asset = {
               ticker,
+              assetClass: ticker === "GPUS11" ? "INTL" : (ticker.endsWith("11") ? "RF" : "RV"),
               segment: ticker.endsWith("11") ? "FII / ETF" : "Ação B3",
               pillar: "Importado B3",
               qty: 0,
@@ -2644,11 +2707,15 @@
         });
       }
 
-      stampAutoRecalc(`Anexo "${currentFileName || "importado"}"`);
+      if (activeItems.length > 0) {
+        stampAutoRecalc(`Anexo "${currentFileName || "importado"}" (${activeItems.length} item(ns))`);
+      } else {
+        stampAutoRecalc(`Anexo "${currentFileName || "importado"}" registrado sem alterar Radar`);
+      }
       saveState();
       closeModal("importModal");
       renderAll();
-      showToast(`${activeItems.length} item(ns) aplicado(s) e meta recalculada.`);
+      showToast(activeItems.length ? `${activeItems.length} item(ns) aplicado(s).` : "Anexo registrado sem alterar os valores do Radar.");
     });
 
     (async function initSession() {
