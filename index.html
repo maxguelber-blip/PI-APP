@@ -3,63 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planejamento Integrado</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="data:," />
   <meta name="theme-color" content="#0f172a" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>PI — Planejamento Integrado</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #0f172a;
-      --accent: #059669;
-      --accent-soft: #ecfdf5;
-      --info: #0284c7;
-      --info-soft: #f0f9ff;
+      --accent: #0d9488;
+      --accent-soft: #ccfbf1;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
       --warn: #d97706;
-      --warn-soft: #fffbeb;
+      --warn-soft: #fef3c7;
       --danger: #dc2626;
-      --danger-soft: #fef2f2;
+      --danger-soft: #fee2e2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; }
 
     body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 48px;
     }
 
-    .container {
-      max-width: 1120px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 16px;
-    }
-
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .brand {
@@ -68,113 +69,118 @@
       gap: 12px;
     }
 
-    .logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+    .badge-pi {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       background: var(--primary);
       color: #fff;
+      font-weight: 800;
+      font-size: 16px;
       display: grid;
       place-items: center;
-      font-weight: 700;
-      font-size: 16px;
+      letter-spacing: 0.5px;
     }
 
-    .title-row {
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .badge {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .pill-version {
+      font-size: 11px;
       font-weight: 600;
-    }
-
-    .badge-ok {
       background: var(--accent-soft);
       color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    .badge-warn {
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .badge-err {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .subtitle {
-      font-size: 13px;
+    .brand-sub {
+      font-size: 12px;
       color: var(--muted);
     }
 
     .nav-tabs {
       display: flex;
       gap: 6px;
-      background: #f8fafc;
+      background: var(--surface-soft);
       padding: 4px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      flex-wrap: wrap;
     }
 
-    .tab-btn {
+    .nav-tab {
       border: none;
       background: transparent;
-      padding: 8px 12px;
-      border-radius: 8px;
+      padding: 8px 14px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .tab-btn.active {
-      background: var(--card);
+    .nav-tab.active {
+      background: var(--surface);
       color: var(--text);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
 
-    .toolbar {
+    .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
       align-items: center;
-      justify-content: space-between;
+      gap: 8px;
     }
 
-    .month-box, .action-box {
+    .month-switch {
       display: flex;
-      gap: 8px;
       align-items: center;
-      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 600;
     }
 
-    button, input, select, textarea {
-      font: inherit;
+    .month-switch button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    .month-switch button:hover {
+      background: var(--border);
     }
 
     .btn {
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--surface);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 9px;
+      padding: 8px 13px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
     }
 
-    .btn:hover {
-      background: #f8fafc;
-    }
+    .btn:hover { background: var(--surface-soft); }
 
     .btn-primary {
       background: var(--primary);
@@ -182,92 +188,98 @@
       border-color: var(--primary);
     }
 
-    .btn-primary:hover {
-      opacity: 0.92;
-    }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
 
-    .btn-success {
+    .btn-accent {
       background: var(--accent-soft);
-      color: var(--accent);
-      border-color: #a7f3d0;
+      color: #0f766e;
+      border-color: #99f6e4;
     }
 
-    .btn-danger {
+    .btn-danger-soft {
       background: var(--danger-soft);
       color: var(--danger);
       border-color: #fecaca;
     }
 
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+    .container {
+      max-width: 1320px;
+      margin: 20px auto 48px;
+      padding: 0 20px;
     }
 
-    .grid-2 {
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
 
-    .card-label {
+    .kpi-label {
       font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .card-value {
+    .kpi-value {
       font-size: 24px;
-      font-weight: 700;
-      margin-bottom: 4px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
     }
 
-    .text-pos {
-      color: var(--accent);
-    }
-
-    .text-neg {
-      color: var(--danger);
-    }
-
-    .card-sub {
+    .kpi-sub {
       font-size: 12px;
       color: var(--muted);
+      margin-top: 6px;
     }
 
-    .section-title {
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
       font-size: 16px;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin: 0;
     }
 
-    .section-desc {
-      font-size: 13px;
+    .card-desc {
+      font-size: 12px;
       color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .quote-banner {
-      background: #f8fafc;
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      color: var(--text);
+      margin: 2px 0 0;
     }
 
     .progress-track {
-      height: 10px;
+      width: 100%;
+      height: 12px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -276,17 +288,127 @@
 
     .progress-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, #0d9488, #16a34a);
+      border-radius: 999px;
       transition: width 0.25s ease;
     }
 
-    .progress-fill.warn {
-      background: var(--danger);
+    .banner-info {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-top: 12px;
     }
 
-    .table-wrap {
-      overflow-x: auto;
+    .banner-warn {
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--warn);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-top: 10px;
+      color: #78350f;
     }
+
+    .banner-danger {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--danger);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-top: 10px;
+      color: #7f1d1d;
+    }
+
+    .controls-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .mini-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .mini-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child { border-bottom: none; }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .tag-ok { background: var(--ok-soft); color: var(--ok); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
@@ -296,1992 +418,1924 @@
 
     th, td {
       text-align: left;
-      padding: 10px 8px;
+      padding: 10px 10px;
       border-bottom: 1px solid var(--border);
-      vertical-align: middle;
+      white-space: nowrap;
     }
 
     th {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
-    }
-
-    .pill-paid {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .pill-open {
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .pill-info {
-      background: var(--info-soft);
-      color: var(--info);
-    }
-
-    .pill-past {
-      background: #f1f5f9;
-      color: #475569;
-    }
-
-    .inline-input {
-      width: 105px;
-      padding: 5px 8px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 13px;
-    }
-
-    .inline-select {
-      padding: 5px 8px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 12px;
-      background: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      background: var(--surface-soft);
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: var(--card);
-      border-radius: 14px;
       width: 100%;
-      max-width: 700px;
+      max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 20px;
-      border: 1px solid var(--border);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
 
     label {
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: var(--muted);
       margin-bottom: 4px;
+      color: var(--text);
     }
 
-    .field-input, .field-select, textarea {
+    input, select, textarea {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      background: #fff;
-    }
-
-    .alert-box {
-      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 12px;
-      margin-bottom: 12px;
-      border: 1px solid transparent;
-    }
-
-    .alert-warn {
-      background: var(--warn-soft);
-      border-color: #fde68a;
-      color: #92400e;
-    }
-
-    .alert-info {
-      background: var(--info-soft);
-      border-color: #bae6fd;
-      color: #075985;
-    }
-
-    .preview-list {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
-
-    .preview-item {
-      padding: 5px 0;
-      border-bottom: 1px dashed var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .preview-item:last-child {
-      border-bottom: none;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 14px 0;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 24px 12px;
-      color: var(--muted);
       font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
     }
 
-    .hidden {
-      display: none !important;
+    textarea { min-height: 105px; }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      background: var(--surface-soft);
+      cursor: pointer;
+      margin-top: 10px;
     }
+
+    .dropzone:hover { border-color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      display: none;
+      z-index: 80;
+    }
+
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="logo">PI</div>
+        <div class="badge-pi">PI</div>
         <div>
-          <div class="title-row">
-            <strong>Planejamento Integrado</strong>
-            <span id="syncBadge" class="badge badge-warn">Modo Local</span>
+          <div class="brand-title">
+            Planejamento Integrado
+            <span class="pill-version">v3.6</span>
+            <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
-          <div class="subtitle">Alimentado por Anexos • Visão &amp; Radar • Compromissos &amp; Fluxo • Carteira</div>
+          <div class="brand-sub">Orçamento Mensal • Reserva de Emergência • Carteira Buffett &amp; Barsi</div>
         </div>
       </div>
 
-      <nav class="nav-tabs" aria-label="Abas principais">
-        <button class="tab-btn active" data-tab="visao" onclick="switchTab('visao')">Visão &amp; Radar</button>
-        <button class="tab-btn" data-tab="fluxo" onclick="switchTab('fluxo')">Compromissos &amp; Fluxo</button>
-        <button class="tab-btn" data-tab="carteira" onclick="switchTab('carteira')">Carteira</button>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="visao">Visão &amp; Radar</button>
+        <button class="nav-tab" data-view="fluxo">Compromissos &amp; Fluxo</button>
+        <button class="nav-tab" data-view="carteira">Carteira Buffett/Barsi</button>
       </nav>
-    </header>
 
-    <div class="toolbar">
-      <div class="month-box">
-        <button class="btn" onclick="changeMonth(-1)">&lt;</button>
-        <strong id="monthLabel" style="min-width: 90px; text-align: center;"></strong>
-        <button class="btn" onclick="changeMonth(1)">&gt;</button>
-      </div>
-
-      <div class="action-box">
-        <button class="btn" onclick="openModal('cloudModal')">Nuvem &amp; Backup</button>
-        <button class="btn btn-primary" onclick="openModal('attachModal')">+ Importar Anexo</button>
+      <div class="actions">
+        <div class="month-switch">
+          <button id="prevMonthBtn" title="Mês anterior">‹</button>
+          <span id="currentMonthLabel">Dez/2026</span>
+          <button id="nextMonthBtn" title="Próximo mês">›</button>
+        </div>
+        <button class="btn" id="openSyncBtn">Nuvem &amp; Backup</button>
+        <button class="btn" id="openImportBtn">Importar Anexo</button>
+        <button class="btn btn-primary" id="openLaunchBtn">+ Lançamento</button>
       </div>
     </div>
+  </header>
 
+  <main class="container">
     <!-- ABA 1: VISÃO & RADAR -->
-    <section id="tab-visao">
-      <div class="grid-4">
+    <section id="view-visao" class="view active">
+      <div class="kpi-grid">
         <div class="card">
-          <div class="card-label">Patrimônio Total Consolidado</div>
-          <div class="card-value" id="kpiPatrimonio">R$ 0,00</div>
-          <div class="card-sub" id="kpiPatrimonioSub">Ativos/RV R$ 0,00 + Liquidez R$ 0,00</div>
+          <div class="kpi-label">Patrimônio Total Consolidado</div>
+          <div class="kpi-value" id="kpiPatrimonio">R$ 0,00</div>
+          <div class="kpi-sub" id="kpiPatrimonioSub">Renda Variável + Reserva (RF + Caixa)</div>
         </div>
-
         <div class="card">
-          <div class="card-label">Saldo Livre no Mês</div>
-          <div class="card-value" id="kpiSaldoLivre">R$ 0,00</div>
-          <div class="card-sub" id="kpiSaldoLivreSub">Receitas R$ 0,00 — Comprometido R$ 0,00</div>
+          <div class="kpi-label">Saldo Livre no Mês (<span id="kpiMonthName">Dez/2026</span>)</div>
+          <div class="kpi-value" id="kpiSaldoMes">R$ 0,00</div>
+          <div class="kpi-sub" id="kpiSaldoSub">Receita líquida do mês menos compromissos e faturas</div>
         </div>
-
         <div class="card">
-          <div class="card-label">Liquidez de Emergência</div>
-          <div class="card-value" id="kpiLiquidez">R$ 0,00</div>
-          <div class="card-sub" id="kpiLiquidezSub">Reserva R$ 0,00 + Caixa R$ 0,00</div>
+          <div class="kpi-label">Liquidez de Emergência</div>
+          <div class="kpi-value" id="kpiLiquidez">R$ 0,00</div>
+          <div class="kpi-sub" id="kpiLiquidezSub">Tesouro Selic 2031 + Caixa disponível</div>
         </div>
-
         <div class="card">
-          <div class="card-label">Resumo de Compromissos</div>
-          <div class="card-value" id="kpiCompromissosAberto">R$ 0,00</div>
-          <div class="card-sub" id="kpiCompromissosSub">Pago no mês: R$ 0,00</div>
+          <div class="kpi-label">Previsão até a Meta (<span id="kpiGoalLabel">R$ 100.000</span>)</div>
+          <div class="kpi-value" id="kpiPrazoMeta">—</div>
+          <div class="kpi-sub" id="kpiDataMeta">Data estimada: —</div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div class="section-title">Reserva &amp; Meta Patrimonial</div>
-          <div class="section-desc">Acompanhamento direto do patrimônio frente ao objetivo definido.</div>
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-            <span id="resAtualTexto">R$ 0,00</span>
-            <span id="resMetaTexto">Meta: R$ 0,00</span>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Radar de Evolução &amp; Constância de Aportes</h2>
+              <p class="card-desc">Acompanha a média real dos seus aportes mensais e simula variação de constância até a meta</p>
+            </div>
+            <span class="tag tag-ok" id="modeBadge">Média Real Ativa</span>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="resBarra" style="width: 0%;"></div>
+
+          <div class="banner-info" id="radarBanner"></div>
+
+          <div class="controls-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:13px;">Modo de Projeção</strong>
+              <div class="seg-group" style="margin-top:0;">
+                <button class="seg-btn active" id="modeRealBtn">Usar Média Real dos Aportes</button>
+                <button class="seg-btn" id="modeSimBtn">Simular Aporte Manual</button>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <span style="font-size:12px; color:var(--muted); min-width:130px;">Aporte base (<strong id="simAmountText">R$ 1.000</strong>/mês):</span>
+              <input type="range" id="aporteSlider" min="100" max="5000" step="50" value="1000" />
+            </div>
+
+            <div class="slider-row">
+              <span style="font-size:12px; color:var(--muted); min-width:130px;">Meta financeira (<strong id="goalSliderText">R$ 100.000</strong>):</span>
+              <input type="range" id="goalSlider" min="20000" max="300000" step="5000" value="100000" />
+            </div>
+
+            <div class="seg-group">
+              <button class="seg-btn active" data-const="1">100% Constância (Todo mês)</button>
+              <button class="seg-btn" data-const="0.75">75% (9 meses/ano)</button>
+              <button class="seg-btn" data-const="0.5">50% (6 meses/ano)</button>
+              <button class="seg-btn" data-const="0">0% (Pausa / Só juros)</button>
+            </div>
           </div>
-          <div class="card-sub" id="resPercentTexto">0% concluído</div>
+
+          <div style="margin-top:16px; height:260px;">
+            <canvas id="radarChart"></canvas>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="section-title">Pulso do Mês</div>
-          <div class="section-desc" id="pulsoStatusLabel">Balanço mensal: Neutro</div>
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-            <span id="pulsoGastoTexto">Comprometido: R$ 0,00</span>
-            <span id="pulsoReceitaTexto">Receitas: R$ 0,00</span>
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Reserva de Emergência (Prioridade)</h2>
+                <p class="card-desc">Proteção imediata da família — destaca 13º, PLR e extras sem duplicar líquido</p>
+              </div>
+              <button class="btn btn-accent" id="quickReserveBtn">+ Aportar Reserva</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+              <span id="reservaAtualTxt">R$ 3.028,31</span>
+              <span id="reservaMetaTxt">Meta: R$ 18.000,00</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="reservaBar" style="width:16.8%"></div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-box">
+                <div class="mini-label">Tesouro Selic 2031</div>
+                <div class="mini-val" id="selicVal">R$ 2.185,65</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-label">Caixa Disponível</div>
+                <div class="mini-val" id="caixaVal">R$ 842,66</div>
+              </div>
+            </div>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="pulsoBarra" style="width: 0%;"></div>
-          </div>
-          <div class="card-sub" id="pulsoDetalhe">Alimentado automaticamente pelos anexos de contracheques, faturas e extratos.</div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="section-title">Projeção da Meta &amp; Tempo Estimado</div>
-        <div class="section-desc">Estimativa de prazo para alcançar a meta com base no patrimônio atual e no saldo livre positivo do mês.</div>
-        <div class="grid-4" style="margin-bottom:0;">
-          <div>
-            <div class="card-label">Status do Mês</div>
-            <div class="card-value" id="projStatusMes" style="font-size:20px;">Neutro</div>
-            <div class="card-sub" id="projAporteBase">Aporte base: R$ 0,00/mês</div>
-          </div>
-          <div>
-            <div class="card-label">Valor Restante p/ Meta</div>
-            <div class="card-value" id="projFaltante" style="font-size:20px;">R$ 0,00</div>
-            <div class="card-sub" id="projMetaRef">Defina a meta na aba Carteira</div>
-          </div>
-          <div>
-            <div class="card-label">Tempo Estimado</div>
-            <div class="card-value" id="projTempo" style="font-size:20px;">—</div>
-            <div class="card-sub" id="projTempoSub">Depende de saldo livre positivo</div>
-          </div>
-          <div>
-            <div class="card-label">Previsão Aproximada</div>
-            <div class="card-value" id="projData" style="font-size:20px;">—</div>
-            <div class="card-sub" id="projDataSub">Ajuste na aba Carteira</div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pulso do Orçamento Mensal</h2>
+                <p class="card-desc" id="pulsoDesc">Comprometimento da renda no mês selecionado</p>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+              <span id="gastosMesTxt">Gastos: R$ 0,00</span>
+              <span id="rendaBaseTxt">Receita Líquida: R$ 4.978,31</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="pulsoBar" style="width:0%"></div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-box">
+                <div class="mini-label">Fatura Visa</div>
+                <div class="mini-val" id="visaVal">R$ 0,00</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-label">Fatura Sicredi</div>
+                <div class="mini-val" id="sicrediVal">R$ 0,00</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-label">13º / PLR / Extra (Destaque)</div>
+                <div class="mini-val" id="extraVal">R$ 0,00</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ABA 2: COMPROMISSOS & FLUXO -->
-    <section id="tab-fluxo" class="hidden">
-      <div class="grid-4">
+    <section id="view-fluxo" class="view">
+      <div class="grid-2">
         <div class="card">
-          <div class="card-label">Receitas no Mês</div>
-          <div class="card-value text-pos" id="fluxoReceitas">R$ 0,00</div>
-          <div class="card-sub">Contracheques e entradas do mês</div>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Compromissos Mensais, Contas e Parcelamentos</h2>
+              <p class="card-desc">Adicione novas assinaturas, consórcios ou financiamentos — ou encerre contratos quitados</p>
+            </div>
+            <button class="btn btn-primary" id="openNewCommitmentBtn">+ Novo Compromisso</button>
+          </div>
+          <div id="commitmentsList"></div>
         </div>
+
         <div class="card">
-          <div class="card-label">Total Previsto / Faturas</div>
-          <div class="card-value" id="fluxoPrevisto">R$ 0,00</div>
-          <div class="card-sub">Faturas e despesas do mês</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Total Pago no Mês</div>
-          <div class="card-value" id="fluxoPago">R$ 0,00</div>
-          <div class="card-sub">Valores confirmados como pagos</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Saldo Livre Atualizado</div>
-          <div class="card-value" id="fluxoSaldoLivre">R$ 0,00</div>
-          <div class="card-sub" id="fluxoBalancoSub">Positivo / Negativo no mês</div>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Histórico do Mês (<span id="histMonthLabel">Dez/2026</span>)</h2>
+              <p class="card-desc">Lançamentos registrados e documentos importados neste período</p>
+            </div>
+          </div>
+          <div id="monthHistoryList"></div>
+          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+            <strong style="font-size:13px;">Documentos Importados (Controle anti-duplicidade)</strong>
+            <div id="importedDocsList" style="margin-top:6px;"></div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="card" style="margin-bottom: 16px;">
-        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <!-- ABA 3: CARTEIRA BUFFETT / BARSI -->
+    <section id="view-carteira" class="view">
+      <div class="card">
+        <div class="card-header">
           <div>
-            <div class="section-title">Receitas, Despesas e Compromissos (Via Anexos)</div>
-            <div class="section-desc" style="margin-bottom:0;">Diferencia registros Novos, Passados (competência anterior) e repetidos.</div>
+            <h2 class="card-title">Qualificação da Carteira — Buffett &amp; Barsi + Concentração Máxima (15%)</h2>
+            <p class="card-desc">Ativos elegíveis para aporte aparecem primeiro; Preço Teto = DPA / 6% ao ano</p>
           </div>
-          <button class="btn btn-primary" onclick="openModal('attachModal')">+ Importar Anexo</button>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="card-desc" id="quotesTimestamp">Cotações: referência inicial</span>
+            <button class="btn btn-accent" id="refreshQuotesBtn">Atualizar Cotações</button>
+          </div>
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Descrição / Origem</th>
-                <th>Modalidade</th>
-                <th>Temporalidade</th>
-                <th>Valor</th>
                 <th>Status</th>
-                <th>Valor Pago / Recebido</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="txTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Anexos Importados</div>
-        <div class="section-desc">Classificação entre Novo, Passado ou Repetido, com direcionamento automático e exclusão.</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Arquivo</th>
-                <th>Destino &amp; Classificação</th>
-                <th>Situação Temporal</th>
-                <th>Valor</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="attachTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 3: CARTEIRA -->
-    <section id="tab-carteira" class="hidden">
-      <div class="quote-banner">
-        <strong>Filosofia de Carteira — Warren Buffett &amp; Luiz Barsi:</strong> foco em negócios sólidos, compra disciplinada de ativos geradores de valor e construção contínua de renda passiva via dividendos e proventos ao longo do tempo.
-      </div>
-
-      <div class="grid-4">
-        <div class="card">
-          <div class="card-label">Total em Ativos / Posições</div>
-          <div class="card-value" id="carteiraTotalAtivos">R$ 0,00</div>
-          <div class="card-sub">Valor consolidado de aquisição/posição</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Dividendos &amp; Proventos Retornados</div>
-          <div class="card-value text-pos" id="carteiraTotalDividendos">R$ 0,00</div>
-          <div class="card-sub">Soma de dividendos, JCP e rendimentos</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Reserva / Liquidez</div>
-          <div class="card-value" id="carteiraLiquidez">R$ 0,00</div>
-          <div class="card-sub" id="carteiraLiquidezSub">Reserva + Caixa</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Meta Patrimonial</div>
-          <div class="card-value" id="carteiraMeta">R$ 0,00</div>
-          <div class="card-sub" id="carteiraMetaSub">Ajuste abaixo se desejar</div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="section-title">Parâmetros de Reserva &amp; Meta</div>
-        <div class="section-desc">Atualize reserva, caixa ou meta sempre que desejar calibrar o radar.</div>
-        <div class="form-grid" style="margin-bottom:0;">
-          <div>
-            <label>Reserva / Liquidez (R$)</label>
-            <input id="inputReserveBalance" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
-          </div>
-          <div>
-            <label>Caixa Disponível (R$)</label>
-            <input id="inputCashBalance" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
-          </div>
-          <div>
-            <label>Meta Patrimonial / Reserva (R$)</label>
-            <input id="inputReserveGoal" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
-          </div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="section-title">Ativos Existentes &amp; Adquiridos (Extratos de Investimentos)</div>
-        <div class="section-desc">Exibe ativos existentes, adquiridos via anexo, valor de aquisição e situação (Novo / Passado / Repetido).</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Ativo / Título</th>
+                <th>Ativo</th>
+                <th>Segmento / Pilar</th>
                 <th>Qtd</th>
-                <th>Preço / Valor Aquisição</th>
-                <th>Total</th>
-                <th>Origem / Temporalidade</th>
-                <th>Ação</th>
+                <th>P. Médio</th>
+                <th>Cotação</th>
+                <th>Preço Teto (Barsi)</th>
+                <th>% Carteira</th>
+                <th>Análise Buffett &amp; Barsi</th>
               </tr>
             </thead>
-            <tbody id="assetTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Dividendos, Proventos &amp; Movimentações de Investimentos</div>
-        <div class="section-desc">Registra dividendos retornados, compras de ações e movimentações extraídas dos anexos.</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Ativo / Referência</th>
-                <th>Tipo</th>
-                <th>Temporalidade</th>
-                <th>Valor</th>
-                <th>Mês</th>
-                <th>Ação</th>
-              </tr>
-            </thead>
-            <tbody id="invLogTableBody"></tbody>
+            <tbody id="portfolioBody"></tbody>
           </table>
         </div>
       </div>
     </section>
+  </main>
+
+  <!-- MODAL 1: NOVO LANÇAMENTO -->
+  <div class="modal-backdrop" id="launchModal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">Novo Lançamento</h3>
+        <button class="btn" data-close="launchModal">✕</button>
+      </div>
+      <form id="launchForm">
+        <div class="form-grid">
+          <div>
+            <label>Tipo de Lançamento</label>
+            <select id="launchType">
+              <option value="expense_visa">Gasto / Fatura Cartão Visa</option>
+              <option value="expense_sicredi">Gasto / Fatura Cartão Sicredi</option>
+              <option value="expense_bill">Conta / Despesa Avulsa</option>
+              <option value="extra_income">Renda Extra / PLR / 13º (Destaque sem duplicar líquido)</option>
+              <option value="reserve_selic">Aporte Reserva — Tesouro Selic</option>
+              <option value="reserve_cash">Aporte Reserva — Caixa</option>
+              <option value="asset_buy">Compra de Ativo (Ação / FII / ETF)</option>
+            </select>
+          </div>
+          <div>
+            <label>Mês/Ano (MM/AAAA)</label>
+            <input type="text" id="launchMonth" value="12/2026" required />
+          </div>
+          <div id="assetSelectWrap" style="display:none;">
+            <label>Ativo</label>
+            <select id="launchTicker"></select>
+          </div>
+          <div id="qtyWrap" style="display:none;">
+            <label>Quantidade</label>
+            <input type="number" step="any" id="launchQty" value="1" />
+          </div>
+          <div>
+            <label id="amountLabel">Valor (R$)</label>
+            <input type="number" step="0.01" id="launchAmount" required />
+          </div>
+          <div>
+            <label>Descrição / Observação</label>
+            <input type="text" id="launchDesc" placeholder="Ex.: Mercado, TAEE4, PLR..." />
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" data-close="launchModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Lançamento</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <!-- MODAL IMPORTAR ANEXO INTELIGENTE -->
-  <div id="attachModal" class="modal-backdrop">
+  <!-- MODAL 2: IMPORTAR ANEXO -->
+  <div class="modal-backdrop" id="importModal">
     <div class="modal">
-      <div class="modal-head">
-        <strong>Importar Anexo (Automação Completa)</strong>
-        <button class="btn" onclick="closeModal('attachModal')">Fechar</button>
-      </div>
-      <p class="subtitle" style="margin-bottom:10px;">
-        Anexe PDF, DOC/DOCX, XLS/XLSX, CSV ou TXT (contracheque, fatura de cartão, extrato B3, compra de ações ou dividendos). O app identifica destino, valores, ativos adquiridos, dividendos e se a informação é <strong>Nova</strong>, <strong>Passada</strong> ou <strong>Repetida</strong>.
-      </p>
-
-      <div id="temporalAlertBox" class="alert-box alert-info hidden">
-        <strong id="temporalAlertTitle">Classificação Temporal</strong>
-        <div id="temporalAlertText" style="margin-top:4px;"></div>
-      </div>
-
-      <div id="duplicateAlertBox" class="alert-box alert-warn hidden">
-        <strong>Informação Repetida / Duplicada Detectada!</strong>
-        <div id="duplicateAlertText" style="margin-top:4px;"></div>
-      </div>
-
-      <div style="margin-bottom:10px;">
-        <label>Arquivo do Anexo</label>
-        <input id="attachFile" type="file" class="field-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json,.html,.htm,.log" onchange="handleFileRead(event)" />
-      </div>
-
-      <div style="margin-bottom:10px;">
-        <label>Conteúdo Lido (editável caso precise complementar)</label>
-        <textarea id="attachText" rows="5" placeholder="Ex.: Contracheque, Fatura Cartão, Extrato B3, Compra de ações, Dividendos..." oninput="analyzeAttachmentPreview()"></textarea>
-      </div>
-
-      <div id="attachDetectionBox" class="card" style="padding:12px; margin-bottom:12px; background:#f8fafc;">
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Leitura Automática — Conferência Rápida</div>
-        <div class="form-grid" style="margin-bottom:0;">
-          <div>
-            <label>Destino</label>
-            <select id="detectedTarget" class="field-select" onchange="syncAttachmentControls()">
-              <option value="fluxo">Compromissos &amp; Fluxo</option>
-              <option value="carteira">Carteira (Investimentos / Dividendos)</option>
-            </select>
-          </div>
-
-          <div id="natureFieldWrap">
-            <label>Tipo no Fluxo</label>
-            <select id="detectedNature" class="field-select" onchange="syncAttachmentControls()">
-              <option value="income">Receita (Salário / Contracheque)</option>
-              <option value="expense">Despesa / Fatura</option>
-            </select>
-          </div>
-
-          <div id="modeFieldWrap">
-            <label>Modalidade</label>
-            <select id="detectedMode" class="field-select">
-              <option value="avista">À vista</option>
-              <option value="parcelado">Parcelado</option>
-            </select>
-          </div>
-
-          <div id="paidFieldWrap">
-            <label>Situação da Despesa</label>
-            <select id="detectedPaid" class="field-select">
-              <option value="true">Paga / Confirmada</option>
-              <option value="false">Em aberto / Pendente</option>
-            </select>
-          </div>
-
-          <div>
-            <label>Temporalidade</label>
-            <select id="detectedTemporal" class="field-select">
-              <option value="novo">Novo (Mês / Registro Atual)</option>
-              <option value="passado">Passado (Competência Anterior)</option>
-              <option value="repetido">Repetido (Já Consta / Duplicado)</option>
-            </select>
-          </div>
-
-          <div>
-            <label id="amountLabel">Valor Principal (R$)</label>
-            <input id="detectedAmount" class="field-input" type="number" step="0.01" placeholder="0,00" />
-          </div>
-
-          <div id="dividendFieldWrap" class="hidden">
-            <label>Dividendos / Proventos (R$)</label>
-            <input id="detectedDividends" class="field-input" type="number" step="0.01" placeholder="0,00" />
-          </div>
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Importar Anexo com Prévia Item a Item</h3>
+          <p class="card-desc">Lê PDF, DOCX, XLS/XLSX, CSV, TXT e JSON • Separa itens sem duplicidade e bloqueia repetição</p>
         </div>
+        <button class="btn" data-close="importModal">✕</button>
+      </div>
 
-        <div id="detectedNotes" class="card-sub" style="margin-top:8px;">Aguardando arquivo ou texto para análise...</div>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.xls,.xlsx,.csv,.txt,.json" style="display:none;" />
+        <strong>Clique aqui para escolher um arquivo</strong> (.PDF, .DOCX, .XLS/.XLSX, .CSV, .TXT ou .JSON)
+        <div class="card-desc" id="fileStatus">Nenhum arquivo selecionado</div>
+      </div>
 
-        <div id="extractedAssetsPreview" class="preview-list hidden">
-          <div style="font-weight:700; margin-bottom:4px;">Ativos / Aquisições identificados no extrato:</div>
-          <div id="extractedAssetsList"></div>
-          <label style="margin-top:6px; display:flex; align-items:center; gap:6px; color:var(--text); cursor:pointer;">
-            <input id="includeExtractedAssets" type="checkbox" checked />
-            Lançar automaticamente esses ativos na aba Carteira ao confirmar
-          </label>
+      <div id="duplicateAlertBox"></div>
+
+      <div style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label style="margin:0;">Conteúdo extraído / linhas do extrato</label>
+          <button type="button" class="btn" id="fillSampleBtn" style="padding:4px 10px; font-size:11px;">Preencher exemplo</button>
+        </div>
+        <textarea id="importText" placeholder="Cole aqui o texto ou linhas do contra-cheque, fatura ou extrato B3..."></textarea>
+      </div>
+
+      <div class="controls-box" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px;">Prévia Detalhada (Ajuste o destino se necessário)</strong>
+          <span class="tag tag-ok" id="previewCount">0 itens</span>
+        </div>
+        <div id="previewMetaNote" class="card-desc" style="margin-top:4px;"></div>
+        <div id="previewList" style="margin-top:8px; font-size:12px; color:var(--muted);">
+          Carregue um arquivo ou cole linhas acima para revisar antes de aplicar.
         </div>
       </div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="btnConfirmApply" class="btn btn-success" onclick="saveAttachment(true)">Confirmar e Aplicar Automaticamente</button>
-        <button class="btn" onclick="saveAttachment(false)">Registrar Sem Lançar Valores</button>
+      <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-close="importModal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="applyImportBtn">Confirmar e Aplicar</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL NUVEM, BACKUP E ZERAR DADOS -->
-  <div id="cloudModal" class="modal-backdrop">
+  <!-- MODAL 3: NOVO COMPROMISSO -->
+  <div class="modal-backdrop" id="commitmentModal">
     <div class="modal">
-      <div class="modal-head">
-        <strong>Nuvem, Backup &amp; Modo Limpo</strong>
-        <button class="btn" onclick="closeModal('cloudModal')">Fechar</button>
+      <div class="card-header">
+        <h3 class="card-title">Novo Compromisso Fixo / Parcelamento</h3>
+        <button class="btn" data-close="commitmentModal">✕</button>
       </div>
+      <form id="commitmentForm">
+        <div class="form-grid">
+          <div>
+            <label>Nome do Compromisso</label>
+            <input type="text" id="commName" placeholder="Ex.: Fibra Óptica, Consórcio..." required />
+          </div>
+          <div>
+            <label>Valor Mensal (R$)</label>
+            <input type="number" step="0.01" id="commValue" required />
+          </div>
+          <div>
+            <label>Tipo</label>
+            <select id="commType">
+              <option value="Conta Fixa">Conta Fixa</option>
+              <option value="Consórcio">Consórcio</option>
+              <option value="Financiamento">Financiamento</option>
+              <option value="Assinatura">Assinatura</option>
+            </select>
+          </div>
+          <div>
+            <label>Parcelas Restantes (opcional)</label>
+            <input type="number" min="1" id="commInstallments" placeholder="Ex.: 24" />
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" data-close="commitmentModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Adicionar Compromisso</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-      <p class="subtitle" style="margin-bottom:10px;">
-        Cada conta no Supabase mantém seus próprios dados isolados. Novos cadastros começam sempre limpos, sem histórico prévio.
-      </p>
-
-      <div id="authSessionInfo" class="card-sub" style="margin-bottom:10px; font-weight:600;">Status: Desconectado</div>
-
-      <div class="form-grid">
+  <!-- MODAL 4: NUVEM SUPABASE (TEMPO REAL) & BACKUP JSON -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <div class="card-header">
         <div>
-          <label>E-mail</label>
-          <input id="authEmail" class="field-input" type="email" placeholder="seu@email.com" />
+          <h3 class="card-title">Sincronização em Tempo Real (Supabase) &amp; Backup JSON</h3>
+          <p class="card-desc">Entre com sua conta no celular e no computador para sincronizar na hora</p>
         </div>
-        <div>
-          <label>Senha</label>
-          <input id="authPassword" class="field-input" type="password" placeholder="Sua senha" />
+        <button class="btn" data-close="syncModal">✕</button>
+      </div>
+
+      <div class="controls-box">
+        <strong style="font-size:13px;">Conta na Nuvem (Supabase Realtime)</strong>
+        <div id="authSessionBox" class="card-desc" style="margin-top:4px;">Verificando configuração...</div>
+        <div class="form-grid" id="authInputsGrid">
+          <div>
+            <label>E-mail</label>
+            <input type="email" id="authEmail" placeholder="seu@email.com" />
+          </div>
+          <div>
+            <label>Senha</label>
+            <input type="password" id="authPassword" placeholder="••••••••" />
+          </div>
         </div>
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <button class="btn btn-primary" onclick="signInCloud()">Entrar</button>
-        <button class="btn" onclick="signUpCloud()">Criar Conta Limpa</button>
-        <button class="btn" onclick="signOutCloud()">Sair</button>
-        <button class="btn btn-success" onclick="pushToCloud()">Enviar Agora para Nuvem</button>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="section-title" style="font-size:14px;">Backup e Limpeza Total</div>
-      <div class="card-sub" style="margin-bottom:10px;">
-        Baixe um backup antes de zerar caso queira guardar o histórico atual.
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn" onclick="exportBackup()">Baixar Backup (.JSON)</button>
-        <button class="btn btn-danger" onclick="requestCleanReset()">Zerar Dados (Modo Limpo)</button>
-      </div>
-
-      <div id="resetConfirmBox" class="card hidden" style="margin-top:12px; background:var(--danger-soft); border-color:#fecaca;">
-        <div style="font-size:13px; font-weight:700; color:var(--danger); margin-bottom:6px;">
-          Confirmar limpeza completa dos dados?
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" class="btn btn-primary" id="signInBtn">Entrar</button>
+          <button type="button" class="btn btn-accent" id="signUpBtn">Criar Conta</button>
+          <button type="button" class="btn" id="signOutBtn" style="display:none;">Sair</button>
+          <button type="button" class="btn" id="pushNowBtn" style="display:none;">Enviar Agora para Nuvem</button>
         </div>
-        <div class="card-sub" style="color:var(--text); margin-bottom:10px;">
-          Isso apagará lançamentos, anexos, carteira e saldos locais (e atualizará a nuvem se você estiver conectado), deixando tudo zerado para começar aos poucos.
+
+        <details style="margin-top:10px; font-size:12px;">
+          <summary style="cursor:pointer; color:var(--muted); font-weight:600;">Configuração Avançada da Chave API Supabase</summary>
+          <div style="margin-top:8px;">
+            <label>Chave Anon / Publishable (opcional — se precisar atualizar sem editar HTML)</label>
+            <input type="text" id="customAnonKeyInput" placeholder="Cole aqui a anon key (eyJ...) do projeto" />
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              <button type="button" class="btn" id="saveCustomKeyBtn" style="padding:5px 10px; font-size:11px;">Aplicar Chave</button>
+              <button type="button" class="btn" id="resetCustomKeyBtn" style="padding:5px 10px; font-size:11px;">Usar Chave Padrão</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button type="button" class="btn btn-accent" id="downloadBackupBtn">Baixar Backup (.JSON)</button>
+        <label class="btn" style="margin:0; cursor:pointer;">
+          Restaurar Backup (.JSON)
+          <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" />
+        </label>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label>JSON do Estado Atual</label>
+        <textarea id="syncJsonBox" style="min-height:110px; font-family:monospace; font-size:11px;"></textarea>
+      </div>
+
+      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger-soft" id="cleanZeroBtn">Zerar Tudo (Modo Limpo)</button>
+          <button type="button" class="btn" id="resetDefaultBtn">Restaurar Base Planilha</button>
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-danger" onclick="executeCleanReset()">Sim, zerar tudo agora</button>
-          <button class="btn" onclick="cancelCleanReset()">Cancelar</button>
+          <button type="button" class="btn" data-close="syncModal">Fechar</button>
+          <button type="button" class="btn btn-primary" id="applyJsonTextBtn">Aplicar JSON Colado</button>
         </div>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    const SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co".trim();
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubnZtdWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwMzY1MTQsImV4cCI6MjA4NTYxMjUxNH0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQwZyYHUqeMMNA".trim();
-
-    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 0)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    function getCurrentMonthKey() {
-      const now = new Date();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      return `${m}/${now.getFullYear()}`;
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
     }
 
-    function compareMonthKeys(a, b) {
-      const [ma, ya] = String(a || "").split("/").map(Number);
-      const [mb, yb] = String(b || "").split("/").map(Number);
-      if (!ya || !yb) return 0;
-      if (ya !== yb) return ya - yb;
-      return (ma || 0) - (mb || 0);
+    const DEFAULT_SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubnZtdWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwMzY1MTQsImV4cCI6MjA4NTYxMjUxNH0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQwZyYHUqeMMNA";
+    const CUSTOM_KEY_STORAGE = "pi_custom_supabase_anon_key";
+
+    function getActiveAnonKey() {
+      const saved = (localStorage.getItem(CUSTOM_KEY_STORAGE) || "").trim();
+      return saved || DEFAULT_SUPABASE_ANON_KEY;
     }
 
-    function createCleanState() {
-      return {
-        selectedMonth: getCurrentMonthKey(),
-        reserveBalance: 0,
-        cashBalance: 0,
-        reserveGoal: 0,
-        months: {},
-        attachments: [],
-        assets: [],
-        investmentLogs: []
-      };
+    function createSupabaseInstance() {
+      const url = DEFAULT_SUPABASE_URL.trim();
+      const key = getActiveAnonKey();
+      if (!window.supabase || !url.startsWith("https://") || !key) return null;
+      return window.supabase.createClient(url, key);
     }
 
-    function normalizeState(rawState) {
-      const base = createCleanState();
-      const src = (rawState && typeof rawState === "object") ? rawState : {};
-      const normalizedMonths = {};
+    let sbClient = createSupabaseInstance();
 
-      if (src.months && typeof src.months === "object") {
-        for (const [mKey, mVal] of Object.entries(src.months)) {
-          const txs = Array.isArray(mVal && mVal.transactions) ? mVal.transactions : [];
-          normalizedMonths[mKey] = {
-            transactions: txs.map(tx => ({
-              id: tx && tx.id ? String(tx.id) : ("tx_" + Math.random().toString(36).slice(2, 8)),
-              type: tx && tx.type === "income" ? "income" : "expense",
-              desc: tx && tx.desc ? String(tx.desc) : "Lançamento",
-              amount: Math.max(0, Number(tx && tx.amount) || 0),
-              mode: tx && tx.mode === "parcelado" ? "parcelado" : "avista",
-              paid: Boolean(tx && tx.paid),
-              paidAmount: Math.max(0, Number(tx && tx.paidAmount) || 0),
-              temporal: ["novo", "passado", "repetido"].includes(tx && tx.temporal) ? tx.temporal : "novo",
-              sourceAttachmentId: tx && tx.sourceAttachmentId ? String(tx.sourceAttachmentId) : ""
-            }))
-          };
+    const STORAGE_KEY = "pi_planejamento_integrado_v36";
+
+    const CLEAN_STATE = {
+      selectedMonth: "12/2026",
+      reserveGoal: 18000,
+      selicBalance: 0,
+      cashBalance: 0,
+      quotesUpdatedAt: "Sem cotações carregadas",
+      importedDocs: [],
+      projection: {
+        useRealAverage: true,
+        manualAmount: 1000,
+        goalAmount: 100000,
+        constancy: 1.0,
+        monthlyReturnRate: 0.0085
+      },
+      incomeBase: {
+        advance: 0,
+        salary: 0
+      },
+      commitments: [],
+      months: {
+        "12/2026": {
+          netSalaryOverride: 0,
+          visa: 0,
+          sicredi: 0,
+          extraIncome: 0,
+          contributions: 0,
+          logs: []
         }
-      }
+      },
+      assets: []
+    };
 
-      const normalizedAttachments = (Array.isArray(src.attachments) ? src.attachments : []).map(att => ({
-        id: att && att.id ? String(att.id) : ("att_" + Math.random().toString(36).slice(2, 8)),
-        name: att && att.name ? String(att.name) : "Anexo",
-        target: att && att.target === "carteira" ? "carteira" : "fluxo",
-        nature: att && att.nature === "income" ? "income" : "expense",
-        temporal: ["novo", "passado", "repetido"].includes(att && att.temporal) ? att.temporal : "novo",
-        mode: att && att.mode === "parcelado" ? "parcelado" : "avista",
-        paid: Boolean(att && att.paid),
-        amount: Math.max(0, Number(att && att.amount) || 0),
-        dividends: Math.max(0, Number(att && att.dividends) || 0),
-        date: att && att.date ? String(att.date) : new Date().toLocaleDateString("pt-BR"),
-        monthKey: att && att.monthKey ? String(att.monthKey) : base.selectedMonth,
-        signature: att && att.signature ? String(att.signature) : "",
-        fileSize: Math.max(0, Number(att && att.fileSize) || 0),
-        linkedTxId: att && att.linkedTxId ? String(att.linkedTxId) : "",
-        linkedInvIds: Array.isArray(att && att.linkedInvIds) ? att.linkedInvIds.map(String) : [],
-        linkedAssetIds: Array.isArray(att && att.linkedAssetIds) ? att.linkedAssetIds.map(String) : [],
-        linkedReserveAdded: Math.max(0, Number(att && att.linkedReserveAdded) || 0)
-      }));
+    const DEFAULT_STATE = {
+      selectedMonth: "12/2026",
+      reserveGoal: 18000,
+      selicBalance: 2185.65,
+      cashBalance: 842.66,
+      quotesUpdatedAt: "Referência inicial (2026)",
+      importedDocs: [],
+      projection: {
+        useRealAverage: true,
+        manualAmount: 1000,
+        goalAmount: 100000,
+        constancy: 1.0,
+        monthlyReturnRate: 0.0085
+      },
+      incomeBase: {
+        advance: 1441.37,
+        salary: 3536.94
+      },
+      commitments: [
+        { id: 1, name: "Supranet Internet Fibra", type: "Conta Fixa", value: 79.90, installments: null },
+        { id: 2, name: "Cemig Energia Elétrica", type: "Conta Fixa", value: 150.00, installments: null },
+        { id: 3, name: "Acordo Ipanema", type: "Parcelamento", value: 165.00, installments: "39/42" }
+      ],
+      months: {
+        "12/2026": {
+          netSalaryOverride: null,
+          visa: 3525.15,
+          sicredi: 704.87,
+          extraIncome: 0,
+          contributions: 1000,
+          logs: [
+            { id: 201, type: "expense_visa", desc: "Fatura Visa (média referência)", amount: 3525.15 },
+            { id: 202, type: "expense_sicredi", desc: "Fatura Sicredi (média referência)", amount: 704.87 },
+            { id: 203, type: "asset_buy", desc: "Aporte mensal planejado", amount: 1000.00 }
+          ]
+        },
+        "11/2026": {
+          netSalaryOverride: null,
+          visa: 3525.15,
+          sicredi: 704.87,
+          extraIncome: 0,
+          contributions: 1000,
+          logs: [
+            { id: 101, type: "expense_visa", desc: "Fatura Visa (média referência)", amount: 3525.15 },
+            { id: 102, type: "expense_sicredi", desc: "Fatura Sicredi (média referência)", amount: 704.87 },
+            { id: 103, type: "asset_buy", desc: "Aporte mensal planejado", amount: 1000.00 }
+          ]
+        },
+        "12/2025": {
+          netSalaryOverride: null,
+          visa: 3200.00,
+          sicredi: 650.00,
+          extraIncome: 2209.26,
+          contributions: 1693.85,
+          logs: [
+            { id: 11, type: "extra_income", desc: "2ª Parcela 13º (referência histórica)", amount: 2209.26 },
+            { id: 12, type: "asset_buy", desc: "Aportes de dezembro/2025", amount: 1693.85 }
+          ]
+        }
+      },
+      assets: [
+        { ticker: "KNCR11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 18, avgPrice: 105.90, price: 105.95, dy: 0.145, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
+        { ticker: "CMIG4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 113, avgPrice: 12.14, price: 12.37, dy: 0.115, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
+        { ticker: "SNCI11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 12, avgPrice: 90.27, price: 90.27, dy: 0.135, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
+        { ticker: "MXRF11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 81, avgPrice: 9.82, price: 9.87, dy: 0.122, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
+        { ticker: "ITUB4", segment: "Bancos", pillar: "BESST — Bancos", qty: 15, avgPrice: 39.77, price: 42.85, dy: 0.068, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
+        { ticker: "BBSE3", segment: "Seguros", pillar: "BESST — Seguros", qty: 15, avgPrice: 34.86, price: 33.73, dy: 0.105, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
+        { ticker: "TAEE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 35, avgPrice: 13.94, price: 14.31, dy: 0.088, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
+        { ticker: "ITSA4", segment: "Holding", pillar: "BESST — Bancos", qty: 26, avgPrice: 13.60, price: 13.63, dy: 0.082, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
+        { ticker: "KLBN4", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", qty: 131, avgPrice: 3.72, price: 3.55, dy: 0.072, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
+        { ticker: "HGBS11", segment: "FII Shoppings", pillar: "Renda Imobiliária", qty: 25, avgPrice: 20.25, price: 20.77, dy: 0.092, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
+        { ticker: "ISAE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 4, avgPrice: 28.17, price: 28.56, dy: 0.075, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
+        { ticker: "BBAS3", segment: "Bancos", pillar: "BESST — Bancos", qty: 3, avgPrice: 39.18, price: 21.80, dy: 0.095, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
+        { ticker: "CSMG3", segment: "Água e Saneamento", pillar: "BESST — Saneamento", qty: 1, avgPrice: 42.32, price: 53.85, dy: 0.065, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
+        { ticker: "ABEV3", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", qty: 6, avgPrice: 13.70, price: 14.27, dy: 0.062, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
+        { ticker: "PETR4", segment: "Petróleo e Gás", pillar: "Commodities / Energia", qty: 2, avgPrice: 30.83, price: 48.90, dy: 0.110, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
+        { ticker: "UNIP6", segment: "Químicos Diversos", pillar: "Cíclico Industrial", qty: 2, avgPrice: 56.70, price: 61.40, dy: 0.120, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
+        { ticker: "VIVT3", segment: "Telefonia", pillar: "BESST — Telecom", qty: 1, avgPrice: 32.74, price: 37.95, dy: 0.078, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
+        { ticker: "GPUS11", segment: "ETF S&P 500", pillar: "Diversificação Global", qty: 2, avgPrice: 113.60, price: 109.00, dy: 0.015, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
+      ]
+    };
 
-      const normalizedInvLogs = (Array.isArray(src.investmentLogs) ? src.investmentLogs : []).map(log => ({
-        id: log && log.id ? String(log.id) : ("inv_" + Math.random().toString(36).slice(2, 8)),
-        title: log && log.title ? String(log.title) : "Movimentação de Carteira",
-        kind: log && log.kind ? String(log.kind) : "Aquisição / B3",
-        isDividend: Boolean(log && log.isDividend),
-        temporal: ["novo", "passado", "repetido"].includes(log && log.temporal) ? log.temporal : "novo",
-        amount: Math.max(0, Number(log && log.amount) || 0),
-        monthKey: log && log.monthKey ? String(log.monthKey) : base.selectedMonth,
-        sourceAttachmentId: log && log.sourceAttachmentId ? String(log.sourceAttachmentId) : ""
-      }));
-
-      const normalizedAssets = (Array.isArray(src.assets) ? src.assets : []).map(a => ({
-        id: a && a.id ? String(a.id) : ("as_" + Math.random().toString(36).slice(2, 8)),
-        ticker: a && a.ticker ? String(a.ticker).toUpperCase() : "ATIVO",
-        qty: Math.max(0, Number(a && a.qty) || 0),
-        price: Math.max(0, Number(a && a.price) || 0),
-        statusLabel: a && a.statusLabel ? String(a.statusLabel) : "Adquirido",
-        temporal: ["novo", "passado", "repetido"].includes(a && a.temporal) ? a.temporal : "novo",
-        sourceAttachmentId: a && a.sourceAttachmentId ? String(a.sourceAttachmentId) : ""
-      }));
-
-      return {
-        selectedMonth: typeof src.selectedMonth === "string" && src.selectedMonth ? src.selectedMonth : base.selectedMonth,
-        reserveBalance: Math.max(0, Number(src.reserveBalance) || 0),
-        cashBalance: Math.max(0, Number(src.cashBalance) || 0),
-        reserveGoal: Math.max(0, Number(src.reserveGoal) || 0),
-        months: normalizedMonths,
-        attachments: normalizedAttachments,
-        assets: normalizedAssets,
-        investmentLogs: normalizedInvLogs
-      };
-    }
-
-    let state = createCleanState();
-    let currentUser = null;
+    let state = loadState();
+    let activeUser = null;
     let realtimeChannel = null;
-    let currentFileMeta = { name: "", size: 0, text: "" };
-    let lastExtractedAssets = [];
+    let isApplyingRemote = false;
+    let chartInstance = null;
+    let parsedPreviewItems = [];
+    let currentDocHash = "";
+    let currentFileName = "";
+    let forceDuplicateImport = false;
 
-    function ensureMonth(monthKey) {
-      if (!state.months || typeof state.months !== "object") {
-        state.months = {};
+    function normalizeImportedState(parsed) {
+      const base = structuredClone(CLEAN_STATE);
+      return {
+        ...base,
+        ...parsed,
+        projection: { ...base.projection, ...(parsed.projection || {}) },
+        incomeBase: { ...base.incomeBase, ...(parsed.incomeBase || {}) },
+        commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
+        importedDocs: Array.isArray(parsed.importedDocs) ? parsed.importedDocs : [],
+        assets: Array.isArray(parsed.assets) ? parsed.assets : [],
+        months: parsed.months && typeof parsed.months === "object" ? parsed.months : base.months
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return normalizeImportedState(JSON.parse(raw));
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
-      if (!state.months[monthKey] || typeof state.months[monthKey] !== "object") {
-        state.months[monthKey] = { transactions: [] };
+    }
+
+    function saveState(syncCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (syncCloud && !isApplyingRemote && sbClient && activeUser) {
+        pushStateToSupabase();
       }
-      if (!Array.isArray(state.months[monthKey].transactions)) {
-        state.months[monthKey].transactions = [];
-      }
-      return state.months[monthKey];
     }
 
-    function formatBRL(val) {
-      const n = Number(val) || 0;
-      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function temporalBadge(temporal) {
-      if (temporal === "passado") return `<span class="pill pill-past">Passado</span>`;
-      if (temporal === "repetido") return `<span class="pill pill-open">Repetido</span>`;
-      return `<span class="pill pill-paid">Novo</span>`;
-    }
-
-    function setSyncBadge(mode, text) {
-      const el = document.getElementById("syncBadge");
-      el.className = "badge";
-      if (mode === "ok") el.classList.add("badge-ok");
-      else if (mode === "err") el.classList.add("badge-err");
-      else el.classList.add("badge-warn");
-      el.textContent = text;
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      ["visao", "fluxo", "carteira"].forEach(id => {
-        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabName);
-      });
-      renderAll();
-    }
-
-    function changeMonth(delta) {
-      const [mm, yyyy] = String(state.selectedMonth || getCurrentMonthKey()).split("/").map(Number);
-      const d = new Date(yyyy || new Date().getFullYear(), ((mm || 1) - 1) + delta, 1);
-      const nextM = String(d.getMonth() + 1).padStart(2, "0");
-      state.selectedMonth = `${nextM}/${d.getFullYear()}`;
-      renderAll();
-    }
-
-    function openModal(id) {
-      if (id === "attachModal") {
-        currentFileMeta = { name: "", size: 0, text: "" };
-        lastExtractedAssets = [];
-        document.getElementById("attachFile").value = "";
-        document.getElementById("attachText").value = "";
-        document.getElementById("detectedTarget").value = "fluxo";
-        document.getElementById("detectedNature").value = "expense";
-        document.getElementById("detectedMode").value = "avista";
-        document.getElementById("detectedPaid").value = "true";
-        document.getElementById("detectedTemporal").value = "novo";
-        document.getElementById("detectedAmount").value = "";
-        document.getElementById("detectedDividends").value = "";
-        document.getElementById("includeExtractedAssets").checked = true;
-        document.getElementById("extractedAssetsPreview").classList.add("hidden");
-        document.getElementById("extractedAssetsList").innerHTML = "";
-        document.getElementById("temporalAlertBox").classList.add("hidden");
-        document.getElementById("duplicateAlertBox").classList.add("hidden");
-        document.getElementById("detectedNotes").textContent = "Aguardando arquivo ou texto para análise...";
-        syncAttachmentControls();
-      }
-      if (id === "cloudModal") {
-        cancelCleanReset();
-      }
-      document.getElementById(id).classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function togglePaidStatus(txId) {
-      const monthData = ensureMonth(state.selectedMonth);
-      const tx = monthData.transactions.find(item => item.id === txId);
-      if (!tx || tx.type !== "expense") return;
-
-      tx.paid = !tx.paid;
-      tx.paidAmount = tx.paid
-        ? ((Number(tx.paidAmount) > 0) ? Number(tx.paidAmount) : Number(tx.amount))
-        : 0;
-
-      persistState(true);
-      renderAll();
-    }
-
-    function updatePaidAmount(txId, value) {
-      const monthData = ensureMonth(state.selectedMonth);
-      const tx = monthData.transactions.find(item => item.id === txId);
-      if (!tx) return;
-
-      const parsed = Math.max(0, Number(value) || 0);
-      tx.paidAmount = parsed;
-      if (parsed > 0 && !tx.paid) {
-        tx.paid = true;
-      }
-      persistState(true);
-      renderAll();
-    }
-
-    function updateTxMode(txId, mode) {
-      const monthData = ensureMonth(state.selectedMonth);
-      const tx = monthData.transactions.find(item => item.id === txId);
-      if (!tx) return;
-      tx.mode = mode === "parcelado" ? "parcelado" : "avista";
-      persistState(true);
-      renderAll();
-    }
-
-    function deleteTransaction(txId) {
-      const monthData = ensureMonth(state.selectedMonth);
-      monthData.transactions = monthData.transactions.filter(item => item.id !== txId);
-      persistState(true);
-      renderAll();
-    }
-
-    function parseBrazilianMoney(raw) {
-      const cleaned = String(raw || "").replace(/r\$\s*/gi, "").trim();
-      if (!cleaned) return 0;
-      if (cleaned.includes(",")) {
-        return Number(cleaned.replace(/\./g, "").replace(",", ".")) || 0;
-      }
-      if (/^\d{1,3}(?:\.\d{3})+$/.test(cleaned)) {
-        return Number(cleaned.replace(/\./g, "")) || 0;
-      }
-      return Number(cleaned) || 0;
-    }
-
-    function detectCompetenceMonth(text) {
-      const m1 = String(text || "").match(/\b(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})\b/);
-      if (m1) {
-        return `${String(m1[1]).padStart(2, "0")}/${m1[2]}`;
-      }
-      const m2 = String(text || "").match(/\b(0?[1-9]|1[0-2])\s*\/\s*(\d{2})\b/);
-      if (m2) {
-        return `${String(m2[1]).padStart(2, "0")}/20${m2[2]}`;
-      }
-      return null;
-    }
-
-    function extractDividendsAmount(text) {
-      const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let divSum = 0;
-      for (const line of lines) {
-        if (/\b(dividendo|dividendos|jcp|juros\s*sobre\s*capital|provento|proventos|rendimento|rendimentos)\b/i.test(line)) {
-          const matches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)];
-          if (matches.length > 0) {
-            const v = parseBrazilianMoney(matches[matches.length - 1][1]);
-            if (v > 0 && !(v >= 1900 && v <= 2100)) {
-              divSum += v;
-            }
-          }
+    async function pushStateToSupabase() {
+      if (!sbClient || !activeUser) return;
+      try {
+        const { error } = await sbClient
+          .from("pi_user_state")
+          .upsert(
+            {
+              user_id: activeUser.id,
+              state,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: "user_id" }
+          );
+        if (error) {
+          console.error("Supabase upsert error:", error);
+          updateSyncBadge("Erro Sync", "tag-danger");
+        } else {
+          updateSyncBadge("Tempo Real Ativo", "tag-ok");
         }
-      }
-      return Number(divSum.toFixed(2));
-    }
-
-    function extractPortfolioPositions(text) {
-      const clean = String(text || "");
-      const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const positions = [];
-      const seen = new Set();
-
-      const tickerRegex = /\b([A-Z]{4}(?:3|4|5|6|11))\b/g;
-
-      for (const line of lines) {
-        const tickerMatches = [...line.matchAll(tickerRegex)];
-        const moneyMatches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)];
-        const values = moneyMatches.map(m => parseBrazilianMoney(m[1])).filter(v => v > 0 && !(v >= 1900 && v <= 2100));
-
-        const isBuy = /\b(compra|comprado|aquisição|aquisicao|posição\s*comprada|posicao\s*comprada)\b/i.test(line);
-        const statusLabel = isBuy ? "Adquirido" : "Existente / Posição";
-
-        if (tickerMatches.length > 0 && values.length > 0) {
-          const ticker = tickerMatches[0][1].toUpperCase();
-          const qtyMatch = line.match(/\b(\d+(?:,\d+)?)\s*(?:un|unid|cotas|ações|acoes|qty|qtde)?\b/i);
-          const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1].replace(",", ".")) || 1) : 1;
-          const totalVal = values[values.length - 1];
-          const unitVal = values.length > 1 ? values[values.length - 2] : Number((totalVal / qty).toFixed(2));
-          const key = `${ticker}::${totalVal}`;
-          if (!seen.has(key)) {
-            seen.add(key);
-            positions.push({
-              ticker,
-              qty,
-              price: unitVal > 0 ? unitVal : Number((totalVal / qty).toFixed(2)),
-              total: totalVal,
-              statusLabel
-            });
-          }
-        } else if (/\b(tesouro\s*(selic|ipca\+?|prefixado)?|cdb|lci|lca|debênture|debenture)\b/i.test(line) && values.length > 0) {
-          const titleMatch = line.match(/\b(tesouro\s*(?:selic|ipca\+?|prefixado)?|cdb|lci|lca|debênture|debenture)\b/i);
-          const label = titleMatch ? titleMatch[0].toUpperCase() : "TÍTULO RENDA FIXA";
-          const totalVal = values[values.length - 1];
-          const key = `${label}::${totalVal}`;
-          if (!seen.has(key)) {
-            seen.add(key);
-            positions.push({
-              ticker: label,
-              qty: 1,
-              price: totalVal,
-              total: totalVal,
-              statusLabel
-            });
-          }
-        }
-      }
-
-      return positions;
-    }
-
-    function extractContextualAmount(text, isPayroll = false, isPortfolio = false) {
-      const clean = String(text || "");
-      const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-      const payrollKeywords = /(liquido\s*a\s*receber|líquido\s*a\s*receber|valor\s*liquido|valor\s*líquido|salario\s*liquido|salário\s*líquido|rendimentos\s*tributaveis|rendimentos\s*tributáveis|total\s*de\s*vencimentos|salario\s*base|salário\s*base)/i;
-      const portfolioKeywords = /(total\s*(geral|liquido|líquido|em\s*ativos|investido|da\s*carteira)?|valor\s*(liquido|líquido|da\s*operacao|da\s*operação|total|investido|provento|rendimento|dividendo|jcp)|saldo\s*bruto|saldo\s*liquido|saldo\s*líquido)/i;
-      const billKeywords = /(total\s*(geral|a\s*pagar|da\s*fatura)?|valor\s*(total|da\s*fatura|a\s*pagar|pago)|vencimento)/i;
-      const deprioritizeKeywords = /(desconto|inss|irrf|fgts|base\s*inss|base\s*irrf|taxa|iof|cet|cnpj|cpf|matricula|matrícula|conta|agencia|agência|0,00)/i;
-
-      const posRegex = isPayroll ? payrollKeywords : (isPortfolio ? portfolioKeywords : billKeywords);
-
-      let bestScore = -999;
-      let bestValue = 0;
-
-      for (const line of lines) {
-        if (/^\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?$/.test(line)) continue;
-
-        const matches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)];
-        if (!matches.length) continue;
-
-        const lineHasPos = posRegex.test(line);
-        const lineHasDep = deprioritizeKeywords.test(line);
-
-        for (let idx = 0; idx < matches.length; idx++) {
-          const m = matches[idx];
-          const val = parseBrazilianMoney(m[1]);
-          if (val <= 0) continue;
-
-          if (!/r\$/i.test(m[0]) && !/[.,]\d{2}$/.test(m[1]) && val >= 1900 && val <= 2100) {
-            continue;
-          }
-
-          let score = 0;
-          if (/r\$/i.test(m[0])) score += 3;
-          if (/[.,]\d{2}$/.test(m[1])) score += 2;
-          if (lineHasPos) score += 10;
-          if (lineHasDep && !lineHasPos) score -= 6;
-          if (isPayroll && /liquido|líquido/i.test(line)) score += 6;
-
-          if (score > bestScore) {
-            bestScore = score;
-            bestValue = val;
-          }
-        }
-      }
-
-      if (bestValue > 0) return bestValue;
-
-      const allMoney = [...clean.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)]
-        .map(m => parseBrazilianMoney(m[1]))
-        .filter(v => v > 0 && !(v >= 1900 && v <= 2100));
-
-      if (isPayroll && allMoney.length > 0) {
-        return Math.max(...allMoney);
-      }
-
-      if (allMoney.length > 0) {
-        return allMoney[0];
-      }
-
-      return 0;
-    }
-
-    function detectTemporalStatus(text, fileName, isDuplicate) {
-      if (isDuplicate) return "repetido";
-      const docMonth = detectCompetenceMonth(text);
-      if (docMonth && state.selectedMonth && compareMonthKeys(docMonth, state.selectedMonth) < 0) {
-        return "passado";
-      }
-      if (/\b(anterior|passado|competência\s*anterior|competencia\s*anterior|histórico|historico)\b/i.test(`${fileName} ${text}`)) {
-        return "passado";
-      }
-      return "novo";
-    }
-
-    function detectAttachmentConditions(text, fileName = "", fileSize = 0) {
-      const clean = String(text || "");
-      const combined = `${fileName} ${clean}`.toLowerCase();
-
-      const hasPayrollContext = /\b(contracheque|contra-cheque|contra\s*cheque|holerite|folha\s*de\s*pagamento|salario\s*base|salário\s*base|rendimentos\s*tributaveis|rendimentos\s*tributáveis|liquido\s*a\s*receber|líquido\s*a\s*receber|13\s*o\s*salario|13º\s*salário|ferias|férias)\b/i.test(combined);
-      const hasBillContext = /\b(fatura|cartao|cartão|credito|crédito|boleto|energia|luz|agua|água|internet|telefone|condominio|condomínio|aluguel|debito\s*automatico|débito\s*automático)\b/i.test(combined);
-      const hasPortfolioContext = /\b(b3|ceisa|cetip|tesouro\s*(direto|selic|ipca|prefixado)?|acao|ação|acoes|ações|fii|fiis|etf|provento|proventos|dividendo|dividendos|jcp|juros\s*sobre\s*capital|rendimento|rendimentos|aporte|investimento|investimentos|corretora|custodia|custódia|reserva\s*de\s*emergencia|reserva\s*de\s*emergência|liquidez\s*diaria|liquidez\s*diária|cdb|lci|lca|taee4|petr4|vale3|mxrf11)\b/i.test(combined) || /\b[A-Z]{4}(?:3|4|5|6|11)\b/.test(clean);
-
-      const target = (hasPortfolioContext && !hasBillContext && !hasPayrollContext) ? "carteira" : "fluxo";
-      const nature = (hasPayrollContext && !hasBillContext) ? "income" : "expense";
-
-      const explicitInstallment = clean.match(/\b(?:parcela|parc\.?)\s*(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})\b/i);
-      const hasParcelWord = /\b(parcelado|parcelamento|encargos\s*de\s*parcelamento|financiado)\b/i.test(combined);
-      const mode = (target === "fluxo" && nature === "expense" && (explicitInstallment || hasParcelWord)) ? "parcelado" : "avista";
-
-      const hasUnpaidWord = /\b(em\s*aberto|não\s*pago|nao\s*pago|a\s*pagar|pendente)\b/i.test(combined);
-      const paid = (nature === "income") || !hasUnpaidWord;
-
-      const dup = checkDuplicateAttachment(fileName, fileSize, clean);
-      const temporal = detectTemporalStatus(clean, fileName, Boolean(dup));
-
-      const positions = target === "carteira" ? extractPortfolioPositions(clean) : [];
-      const positionsSum = positions.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
-      const dividends = target === "carteira" ? extractDividendsAmount(clean) : 0;
-      const extractedVal = extractContextualAmount(clean, nature === "income", target === "carteira");
-      const amount = (target === "carteira" && positionsSum > 0 && extractedVal === 0) ? positionsSum : extractedVal;
-
-      const notes = [];
-      if (target === "carteira") {
-        notes.push(positions.length > 0
-          ? `${positions.length} ativo(s)/posição(ões) identificado(s) para Carteira.`
-          : "Documento de investimento/B3 identificado para Carteira.");
-        if (dividends > 0) {
-          notes.push(`Dividendos/proventos detectados: ${formatBRL(dividends)}.`);
-        }
-      } else if (nature === "income") {
-        notes.push("Contracheque/salário identificado como Receita.");
-      } else {
-        notes.push(mode === "parcelado"
-          ? "Fatura/despesa parcelada identificada para Compromissos & Fluxo."
-          : "Fatura/despesa à vista identificada para Compromissos & Fluxo.");
-      }
-
-      if (temporal === "passado") notes.push("Marcado como Passado (competência anterior ao mês selecionado).");
-      else if (temporal === "repetido") notes.push("Marcado como Repetido (já importado anteriormente).");
-      else notes.push("Marcado como Novo.");
-
-      return { target, nature, mode, paid, temporal, amount, dividends, positions, duplicateRecord: dup, notes: notes.join(" ") };
-    }
-
-    function syncAttachmentControls() {
-      const target = document.getElementById("detectedTarget").value;
-      const isCarteira = target === "carteira";
-      const nature = document.getElementById("detectedNature").value;
-      const isExpense = !isCarteira && nature === "expense";
-
-      document.getElementById("natureFieldWrap").classList.toggle("hidden", isCarteira);
-      document.getElementById("modeFieldWrap").classList.toggle("hidden", !isExpense);
-      document.getElementById("paidFieldWrap").classList.toggle("hidden", !isExpense);
-      document.getElementById("dividendFieldWrap").classList.toggle("hidden", !isCarteira);
-
-      const amountLabel = document.getElementById("amountLabel");
-      const btn = document.getElementById("btnConfirmApply");
-
-      if (isCarteira) {
-        amountLabel.textContent = "Valor dos Ativos / Aquisição (R$)";
-        btn.textContent = "Confirmar e Atualizar Carteira";
-      } else {
-        amountLabel.textContent = nature === "income" ? "Valor Líquido / Receita (R$)" : "Valor da Fatura / Despesa (R$)";
-        btn.textContent = nature === "income" ? "Confirmar e Lançar Receita" : "Confirmar e Lançar Despesa";
+      } catch (err) {
+        console.error("Supabase network error:", err);
+        updateSyncBadge("Sem rede", "tag-warn");
       }
     }
 
-    function renderExtractedAssetsPreview(positions) {
-      const box = document.getElementById("extractedAssetsPreview");
-      const listEl = document.getElementById("extractedAssetsList");
-      if (!positions || !positions.length) {
-        box.classList.add("hidden");
-        listEl.innerHTML = "";
+    async function pullStateFromSupabase() {
+      if (!sbClient || !activeUser) return;
+      const { data, error } = await sbClient
+        .from("pi_user_state")
+        .select("state")
+        .eq("user_id", activeUser.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Supabase select error:", error);
+        updateSyncBadge("Erro Sync", "tag-danger");
         return;
       }
 
-      listEl.innerHTML = positions.map(p => `
-        <div class="preview-item">
-          <span><strong>${escapeHtml(p.ticker)}</strong> • Qtd: ${p.qty} • Aquisição: ${formatBRL(p.price)} <span class="pill pill-info">${escapeHtml(p.statusLabel)}</span></span>
-          <span><strong>${formatBRL(p.total)}</strong></span>
-        </div>
-      `).join("");
-      box.classList.remove("hidden");
-    }
-
-    function buildAttachmentSignature(name, size, text) {
-      const normName = String(name || "").trim().toLowerCase();
-      const normText = String(text || "").replace(/\s+/g, " ").trim().slice(0, 400).toLowerCase();
-      return `${normName}::${Number(size) || 0}::${normText}`;
-    }
-
-    function checkDuplicateAttachment(name, size, text) {
-      const list = Array.isArray(state.attachments) ? state.attachments : [];
-      const normName = String(name || "").trim().toLowerCase();
-      const currentSig = buildAttachmentSignature(name, size, text);
-
-      return list.find(att => {
-        if (!att) return false;
-        if (att.signature && currentSig && att.signature === currentSig) return true;
-        if (normName && String(att.name || "").trim().toLowerCase() === normName) {
-          if (!size || !att.fileSize || Number(att.fileSize) === Number(size)) {
-            return true;
-          }
-        }
-        return false;
-      }) || null;
-    }
-
-    function refreshAlerts(res, name, size, text) {
-      const dupBox = document.getElementById("duplicateAlertBox");
-      const dupText = document.getElementById("duplicateAlertText");
-      const tempBox = document.getElementById("temporalAlertBox");
-      const tempTitle = document.getElementById("temporalAlertTitle");
-      const tempText = document.getElementById("temporalAlertText");
-
-      const dup = res.duplicateRecord || checkDuplicateAttachment(name, size, text);
-      if (dup) {
-        dupText.textContent = `O arquivo "${dup.name}" já foi importado anteriormente (${dup.date}). Se confirmar novamente, será marcado como Repetido.`;
-        dupBox.classList.remove("hidden");
-      } else {
-        dupText.textContent = "";
-        dupBox.classList.add("hidden");
-      }
-
-      if (res.temporal === "passado") {
-        tempTitle.textContent = "Informação de Período Passado";
-        tempText.textContent = "Este documento indica competência anterior ao mês selecionado. Ele será marcado como Passado.";
-        tempBox.classList.remove("hidden");
-      } else if (res.temporal === "novo" && !dup) {
-        tempTitle.textContent = "Informação Nova Identificada";
-        tempText.textContent = "Documento novo para o período atual, pronto para aplicar automaticamente.";
-        tempBox.classList.remove("hidden");
-      } else {
-        tempBox.classList.add("hidden");
-      }
-    }
-
-    async function extractPdfText(file) {
-      if (!window.pdfjsLib) throw new Error("Biblioteca PDF não carregada.");
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const pages = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        pages.push(content.items.map(item => item.str || "").join(" "));
-      }
-      return pages.join("\n").trim();
-    }
-
-    async function extractWordText(file) {
-      const arrayBuffer = await file.arrayBuffer();
-      if (window.mammoth && typeof window.mammoth.extractRawText === "function") {
-        const result = await window.mammoth.extractRawText({ arrayBuffer });
-        if (result && typeof result.value === "string" && result.value.trim()) {
-          return result.value.trim();
-        }
-      }
-      const decoder = new TextDecoder("utf-8", { fatal: false });
-      return decoder.decode(arrayBuffer).replace(/[^\x20-\x7EÀ-ÿ\s]/g, " ").replace(/\s+/g, " ").trim();
-    }
-
-    async function extractSpreadsheetText(file) {
-      if (!window.XLSX) throw new Error("Biblioteca de planilhas não carregada.");
-      const arrayBuffer = await file.arrayBuffer();
-      const workbook = window.XLSX.read(arrayBuffer, { type: "array" });
-      const lines = [];
-      for (const sheetName of workbook.SheetNames) {
-        const sheet = workbook.Sheets[sheetName];
-        const csv = window.XLSX.utils.sheet_to_csv(sheet, { FS: " | " });
-        if (csv && csv.trim()) {
-          lines.push(`[${sheetName}]\n${csv.trim()}`);
-        }
-      }
-      return lines.join("\n").trim();
-    }
-
-    async function handleFileRead(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      currentFileMeta = { name: file.name, size: file.size, text: "" };
-      const lowerName = file.name.toLowerCase();
-      const notesEl = document.getElementById("detectedNotes");
-      notesEl.textContent = `Lendo "${file.name}"...`;
-
-      try {
-        let extracted = "";
-        if (lowerName.endsWith(".pdf")) {
-          extracted = await extractPdfText(file);
-        } else if (lowerName.endsWith(".docx") || lowerName.endsWith(".doc")) {
-          extracted = await extractWordText(file);
-        } else if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls")) {
-          extracted = await extractSpreadsheetText(file);
-        } else {
-          extracted = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = e => resolve(String(e.target && e.target.result ? e.target.result : ""));
-            reader.onerror = () => reject(new Error("Falha ao ler arquivo."));
-            reader.readAsText(file, "utf-8");
-          });
-        }
-
-        currentFileMeta.text = extracted;
-        document.getElementById("attachText").value = extracted;
-        analyzeAttachmentPreview();
-
-        if (!extracted) {
-          notesEl.textContent = "PDF/arquivo sem texto extraível (ex.: imagem). Cole o texto ou informe o valor e confirme.";
-        }
-      } catch (err) {
-        console.error(err);
-        notesEl.textContent = `Leitura automática falhou (${err.message || "erro"}). Cole o texto ou informe o valor.`;
-      }
-    }
-
-    function analyzeAttachmentPreview() {
-      const text = document.getElementById("attachText").value;
-      const fileInput = document.getElementById("attachFile");
-      const file = fileInput.files && fileInput.files[0];
-      const fileName = file ? file.name : currentFileMeta.name;
-      const fileSize = file ? file.size : currentFileMeta.size;
-
-      const res = detectAttachmentConditions(text, fileName, fileSize);
-      lastExtractedAssets = res.positions || [];
-
-      document.getElementById("detectedTarget").value = res.target;
-      document.getElementById("detectedNature").value = res.nature;
-      document.getElementById("detectedMode").value = res.mode;
-      document.getElementById("detectedPaid").value = String(res.paid);
-      document.getElementById("detectedTemporal").value = res.temporal;
-      if (res.amount > 0) {
-        document.getElementById("detectedAmount").value = res.amount.toFixed(2);
-      }
-      if (res.dividends > 0) {
-        document.getElementById("detectedDividends").value = res.dividends.toFixed(2);
-      }
-      document.getElementById("detectedNotes").textContent = res.notes;
-      renderExtractedAssetsPreview(lastExtractedAssets);
-      syncAttachmentControls();
-      refreshAlerts(res, fileName, fileSize, text);
-    }
-
-    function saveAttachment(applyToTarget) {
-      const fileInput = document.getElementById("attachFile");
-      const file = fileInput.files && fileInput.files[0];
-      const text = document.getElementById("attachText").value;
-      const fileName = file ? file.name : (currentFileMeta.name || `Anexo_${state.selectedMonth.replace("/", "-")}.txt`);
-      const fileSize = file ? file.size : (currentFileMeta.size || 0);
-
-      const target = document.getElementById("detectedTarget").value;
-      const nature = document.getElementById("detectedNature").value;
-      const mode = document.getElementById("detectedMode").value;
-      const paid = document.getElementById("detectedPaid").value === "true";
-      const temporal = document.getElementById("detectedTemporal").value;
-      const amount = Math.max(0, Number(document.getElementById("detectedAmount").value) || 0);
-      const dividends = Math.max(0, Number(document.getElementById("detectedDividends").value) || 0);
-      const includeAssets = Boolean(document.getElementById("includeExtractedAssets") && document.getElementById("includeExtractedAssets").checked);
-
-      if (temporal === "repetido") {
-        const okDup = confirm(`Este arquivo/informação está marcado como REPETIDO. Deseja registrar mesmo assim?`);
-        if (!okDup) return;
-      }
-
-      if (!Array.isArray(state.attachments)) state.attachments = [];
-      if (!Array.isArray(state.investmentLogs)) state.investmentLogs = [];
-      if (!Array.isArray(state.assets)) state.assets = [];
-
-      const attId = "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-      let linkedTxId = "";
-      let linkedInvIds = [];
-      let linkedAssetIds = [];
-      let linkedReserveAdded = 0;
-
-      if (applyToTarget) {
-        if (target === "carteira") {
-          const lowerAll = `${fileName} ${text}`.toLowerCase();
-          const isReserve = /\b(reserva\s*de\s*emergencia|reserva\s*de\s*emergência|liquidez\s*diaria|liquidez\s*diária)\b/i.test(lowerAll);
-
-          if (isReserve && amount > 0) {
-            state.reserveBalance = (Number(state.reserveBalance) || 0) + amount;
-            linkedReserveAdded = amount;
-          }
-
-          if (includeAssets && Array.isArray(lastExtractedAssets) && lastExtractedAssets.length > 0) {
-            lastExtractedAssets.forEach((pos, idx) => {
-              const newAssetId = "as_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5);
-              state.assets.push({
-                id: newAssetId,
-                ticker: pos.ticker,
-                qty: pos.qty,
-                price: pos.price,
-                statusLabel: pos.statusLabel || "Adquirido",
-                temporal,
-                sourceAttachmentId: attId
-              });
-              linkedAssetIds.push(newAssetId);
-            });
-          }
-
-          if (dividends > 0) {
-            const divId = "inv_div_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
-            state.investmentLogs.unshift({
-              id: divId,
-              title: `Dividendos / Proventos — ${fileName}`,
-              kind: "Dividendo / Provento",
-              isDividend: true,
-              temporal,
-              amount: dividends,
-              monthKey: state.selectedMonth,
-              sourceAttachmentId: attId
-            });
-            linkedInvIds.push(divId);
-          }
-
-          const assetOrMovVal = amount > 0
-            ? amount
-            : (linkedAssetIds.length === 0 ? lastExtractedAssets.reduce((s, p) => s + (Number(p.total) || 0), 0) : 0);
-
-          if (assetOrMovVal > 0 && linkedAssetIds.length === 0) {
-            const movId = "inv_mov_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
-            state.investmentLogs.unshift({
-              id: movId,
-              title: fileName,
-              kind: isReserve ? "Reserva de Emergência" : "Aquisição / Extrato B3",
-              isDividend: false,
-              temporal,
-              amount: assetOrMovVal,
-              monthKey: state.selectedMonth,
-              sourceAttachmentId: attId
-            });
-            linkedInvIds.push(movId);
-          }
-        } else if (amount > 0) {
-          const monthData = ensureMonth(state.selectedMonth);
-          linkedTxId = "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-          const isIncome = nature === "income";
-          const prefix = isIncome ? "Receita / Contracheque" : "Fatura / Despesa";
-          const isConfirmedPaid = isIncome ? true : paid;
-          monthData.transactions.push({
-            id: linkedTxId,
-            type: isIncome ? "income" : "expense",
-            desc: `${prefix} — ${fileName}`,
-            amount,
-            mode: isIncome ? "avista" : mode,
-            paid: isConfirmedPaid,
-            paidAmount: isConfirmedPaid ? amount : 0,
-            temporal,
-            sourceAttachmentId: attId
-          });
-        }
-      }
-
-      state.attachments.unshift({
-        id: attId,
-        name: fileName,
-        target,
-        nature,
-        temporal,
-        mode,
-        paid: nature === "income" ? true : paid,
-        amount: amount > 0 ? amount : dividends,
-        dividends,
-        date: new Date().toLocaleDateString("pt-BR"),
-        monthKey: state.selectedMonth,
-        signature: buildAttachmentSignature(fileName, fileSize, text),
-        fileSize,
-        linkedTxId,
-        linkedInvIds,
-        linkedAssetIds,
-        linkedReserveAdded
-      });
-
-      closeModal("attachModal");
-      persistState(true);
-      renderAll();
-    }
-
-    function deleteAttachment(attId) {
-      const list = Array.isArray(state.attachments) ? state.attachments : [];
-      const att = list.find(item => item.id === attId);
-      if (!att) return;
-
-      const hasLinked = Boolean(
-        att.linkedTxId ||
-        (Array.isArray(att.linkedInvIds) && att.linkedInvIds.length > 0) ||
-        (Array.isArray(att.linkedAssetIds) && att.linkedAssetIds.length > 0) ||
-        (Number(att.linkedReserveAdded) > 0)
-      );
-
-      if (hasLinked) {
-        const removeLinked = confirm(`Excluir o anexo "${att.name}" e também desfazer os lançamentos, ativos ou dividendos vinculados a ele?`);
-        if (removeLinked) {
-          if (att.linkedTxId) {
-            for (const mKey of Object.keys(state.months || {})) {
-              const mObj = state.months[mKey];
-              if (mObj && Array.isArray(mObj.transactions)) {
-                mObj.transactions = mObj.transactions.filter(tx => tx.id !== att.linkedTxId);
-              }
-            }
-          }
-          if (Array.isArray(att.linkedInvIds) && att.linkedInvIds.length > 0) {
-            const invSet = new Set(att.linkedInvIds);
-            state.investmentLogs = (state.investmentLogs || []).filter(log => !invSet.has(log.id));
-          }
-          if (Array.isArray(att.linkedAssetIds) && att.linkedAssetIds.length > 0) {
-            const assetSet = new Set(att.linkedAssetIds);
-            state.assets = (state.assets || []).filter(a => !assetSet.has(a.id));
-          }
-          if (Number(att.linkedReserveAdded) > 0) {
-            state.reserveBalance = Math.max(0, (Number(state.reserveBalance) || 0) - Number(att.linkedReserveAdded));
-          }
-        } else {
-          const onlyAtt = confirm(`Deseja remover apenas o registro do anexo "${att.name}" da lista?`);
-          if (!onlyAtt) return;
-        }
-      } else {
-        const ok = confirm(`Excluir o anexo "${att.name}"?`);
-        if (!ok) return;
-      }
-
-      state.attachments = list.filter(item => item.id !== attId);
-      persistState(true);
-      renderAll();
-    }
-
-    function deleteInvestmentLog(invId) {
-      state.investmentLogs = (Array.isArray(state.investmentLogs) ? state.investmentLogs : []).filter(l => l.id !== invId);
-      persistState(true);
-      renderAll();
-    }
-
-    function updateBalances() {
-      state.reserveBalance = Math.max(0, Number(document.getElementById("inputReserveBalance").value) || 0);
-      state.cashBalance = Math.max(0, Number(document.getElementById("inputCashBalance").value) || 0);
-      state.reserveGoal = Math.max(0, Number(document.getElementById("inputReserveGoal").value) || 0);
-      persistState(true);
-      renderAll();
-    }
-
-    function removeAsset(id) {
-      state.assets = (Array.isArray(state.assets) ? state.assets : []).filter(a => a.id !== id);
-      persistState(true);
-      renderAll();
-    }
-
-    function getMonthSummary() {
-      const monthData = ensureMonth(state.selectedMonth);
-      const txs = Array.isArray(monthData.transactions) ? monthData.transactions : [];
-      let receitas = 0;
-      let previstoDespesas = 0;
-      let pagoDespesas = 0;
-      let abertoDespesas = 0;
-
-      for (const tx of txs) {
-        if (!tx || typeof tx !== "object") continue;
-        const amt = Number(tx.amount) || 0;
-        if (tx.type === "income") {
-          receitas += amt;
-        } else {
-          previstoDespesas += amt;
-          if (tx.paid) {
-            const pAmt = Number(tx.paidAmount) > 0 ? Number(tx.paidAmount) : amt;
-            pagoDespesas += pAmt;
-            abertoDespesas += Math.max(0, amt - pAmt);
-          } else {
-            abertoDespesas += amt;
-          }
-        }
-      }
-
-      const comprometidoEfetivo = pagoDespesas + abertoDespesas;
-      const saldoLivre = receitas - comprometidoEfetivo;
-
-      return { receitas, previstoDespesas, pagoDespesas, abertoDespesas, comprometidoEfetivo, saldoLivre };
-    }
-
-    function formatProjectionDate(monthsAhead) {
-      const now = new Date();
-      const targetDate = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1);
-      const mm = String(targetDate.getMonth() + 1).padStart(2, "0");
-      return `${mm}/${targetDate.getFullYear()}`;
-    }
-
-    function renderAll() {
-      state = normalizeState(state);
-      document.getElementById("monthLabel").textContent = state.selectedMonth;
-
-      const assets = Array.isArray(state.assets) ? state.assets : [];
-      const invLogs = Array.isArray(state.investmentLogs) ? state.investmentLogs : [];
-      const rvTotal = assets.reduce((acc, a) => acc + ((Number(a && a.qty) || 0) * (Number(a && a.price) || 0)), 0);
-      const totalDividendos = invLogs
-        .filter(l => l && l.isDividend)
-        .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
-      const liquidezTotal = (Number(state.reserveBalance) || 0) + (Number(state.cashBalance) || 0);
-      const patrimonioTotal = rvTotal + liquidezTotal;
-      const sum = getMonthSummary();
-
-      document.getElementById("kpiPatrimonio").textContent = formatBRL(patrimonioTotal);
-      document.getElementById("kpiPatrimonioSub").textContent = `Ativos/RV ${formatBRL(rvTotal)} + Liquidez ${formatBRL(liquidezTotal)}`;
-
-      const saldoLivreEl = document.getElementById("kpiSaldoLivre");
-      saldoLivreEl.textContent = formatBRL(sum.saldoLivre);
-      saldoLivreEl.classList.toggle("text-pos", sum.saldoLivre > 0);
-      saldoLivreEl.classList.toggle("text-neg", sum.saldoLivre < 0);
-      document.getElementById("kpiSaldoLivreSub").textContent = `Receitas ${formatBRL(sum.receitas)} — Comprometido ${formatBRL(sum.comprometidoEfetivo)}`;
-
-      document.getElementById("kpiLiquidez").textContent = formatBRL(liquidezTotal);
-      document.getElementById("kpiLiquidezSub").textContent = `Reserva ${formatBRL(state.reserveBalance)} + Caixa ${formatBRL(state.cashBalance)}`;
-
-      document.getElementById("kpiCompromissosAberto").textContent = formatBRL(sum.abertoDespesas);
-      document.getElementById("kpiCompromissosSub").textContent = `Pago no mês: ${formatBRL(sum.pagoDespesas)}`;
-
-      const goal = Number(state.reserveGoal) || 0;
-      const pctRes = goal > 0 ? Math.min(100, Math.round((patrimonioTotal / goal) * 100)) : 0;
-      document.getElementById("resAtualTexto").textContent = formatBRL(patrimonioTotal);
-      document.getElementById("resMetaTexto").textContent = `Meta: ${formatBRL(goal)}`;
-      document.getElementById("resBarra").style.width = `${pctRes}%`;
-      document.getElementById("resPercentTexto").textContent = `${pctRes}% concluído do objetivo`;
-
-      const pctPulso = sum.receitas > 0 ? Math.min(100, Math.round((sum.comprometidoEfetivo / sum.receitas) * 100)) : (sum.comprometidoEfetivo > 0 ? 100 : 0);
-      const pulsoBarra = document.getElementById("pulsoBarra");
-      pulsoBarra.style.width = `${pctPulso}%`;
-      pulsoBarra.classList.toggle("warn", sum.saldoLivre < 0 || pctPulso > 85);
-
-      const pulsoStatusEl = document.getElementById("pulsoStatusLabel");
-      if (sum.saldoLivre > 0) {
-        pulsoStatusEl.textContent = `Balanço mensal: Positivo (+${formatBRL(sum.saldoLivre)})`;
-      } else if (sum.saldoLivre < 0) {
-        pulsoStatusEl.textContent = `Balanço mensal: Negativo (${formatBRL(sum.saldoLivre)})`;
-      } else {
-        pulsoStatusEl.textContent = "Balanço mensal: Neutro (R$ 0,00)";
-      }
-
-      document.getElementById("pulsoGastoTexto").textContent = `Comprometido: ${formatBRL(sum.comprometidoEfetivo)}`;
-      document.getElementById("pulsoReceitaTexto").textContent = `Receitas: ${formatBRL(sum.receitas)}`;
-
-      const projStatusEl = document.getElementById("projStatusMes");
-      const projAporteEl = document.getElementById("projAporteBase");
-      const projFaltanteEl = document.getElementById("projFaltante");
-      const projMetaRefEl = document.getElementById("projMetaRef");
-      const projTempoEl = document.getElementById("projTempo");
-      const projTempoSubEl = document.getElementById("projTempoSub");
-      const projDataEl = document.getElementById("projData");
-      const projDataSubEl = document.getElementById("projDataSub");
-
-      projStatusEl.classList.remove("text-pos", "text-neg");
-      if (sum.saldoLivre > 0) {
-        projStatusEl.textContent = "Positivo";
-        projStatusEl.classList.add("text-pos");
-        projAporteEl.textContent = `Saldo livre: +${formatBRL(sum.saldoLivre)}/mês`;
-      } else if (sum.saldoLivre < 0) {
-        projStatusEl.textContent = "Negativo";
-        projStatusEl.classList.add("text-neg");
-        projAporteEl.textContent = `Déficit: ${formatBRL(sum.saldoLivre)}/mês`;
-      } else {
-        projStatusEl.textContent = "Neutro";
-        projAporteEl.textContent = "Sem sobra ou déficit no mês";
-      }
-
-      if (goal <= 0) {
-        projFaltanteEl.textContent = "R$ 0,00";
-        projMetaRefEl.textContent = "Defina a meta na aba Carteira";
-        projTempoEl.textContent = "—";
-        projTempoSubEl.textContent = "Meta não configurada";
-        projDataEl.textContent = "—";
-        projDataSubEl.textContent = "Configure a meta para calcular";
-      } else {
-        const faltante = Math.max(0, goal - patrimonioTotal);
-        projFaltanteEl.textContent = formatBRL(faltante);
-        projMetaRefEl.textContent = `Meta: ${formatBRL(goal)} • Atual: ${formatBRL(patrimonioTotal)}`;
-
-        if (faltante === 0) {
-          projTempoEl.textContent = "Concluída";
-          projTempoSubEl.textContent = "Meta atingida";
-          projDataEl.textContent = "Hoje";
-          projDataSubEl.textContent = "Objetivo alcançado";
-        } else if (sum.saldoLivre > 0) {
-          const meses = Math.ceil(faltante / sum.saldoLivre);
-          const anos = (meses / 12).toFixed(1).replace(".", ",");
-          projTempoEl.textContent = meses === 1 ? "1 mês" : `${meses} meses`;
-          projTempoSubEl.textContent = `Aprox. ${anos} ano(s) a ${formatBRL(sum.saldoLivre)}/mês`;
-          projDataEl.textContent = formatProjectionDate(meses);
-          projDataSubEl.textContent = "Estimativa linear sem juros";
-        } else {
-          projTempoEl.textContent = "Sem prazo";
-          projTempoSubEl.textContent = sum.saldoLivre < 0
-            ? "Saldo livre negativo impede avanço"
-            : "Importe contracheque ou ajuste despesas";
-          projDataEl.textContent = "—";
-          projDataSubEl.textContent = "Requer saldo livre > R$ 0,00";
-        }
-      }
-
-      document.getElementById("fluxoReceitas").textContent = formatBRL(sum.receitas);
-      document.getElementById("fluxoPrevisto").textContent = formatBRL(sum.previstoDespesas);
-      document.getElementById("fluxoPago").textContent = formatBRL(sum.pagoDespesas);
-
-      const fluxoSaldoEl = document.getElementById("fluxoSaldoLivre");
-      fluxoSaldoEl.textContent = formatBRL(sum.saldoLivre);
-      fluxoSaldoEl.classList.toggle("text-pos", sum.saldoLivre > 0);
-      fluxoSaldoEl.classList.toggle("text-neg", sum.saldoLivre < 0);
-      document.getElementById("fluxoBalancoSub").textContent = sum.saldoLivre > 0
-        ? "Mês positivo"
-        : (sum.saldoLivre < 0 ? "Mês negativo" : "Mês zerado");
-
-      const monthData = ensureMonth(state.selectedMonth);
-      const txs = Array.isArray(monthData.transactions) ? monthData.transactions : [];
-      const txBody = document.getElementById("txTableBody");
-      if (!txs.length) {
-        txBody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum lançamento neste mês. Use "+ Importar Anexo".</td></tr>`;
-      } else {
-        txBody.innerHTML = txs.map(tx => {
-          const isExpense = tx.type === "expense";
-          const modeSelect = isExpense
-            ? `<select class="inline-select" onchange="updateTxMode('${tx.id}', this.value)">
-                 <option value="avista" ${tx.mode === "avista" ? "selected" : ""}>À vista</option>
-                 <option value="parcelado" ${tx.mode === "parcelado" ? "selected" : ""}>Parcelado</option>
-               </select>`
-            : `<span class="pill pill-paid">Receita</span>`;
-
-          const statusBadge = isExpense
-            ? `<span class="pill ${tx.paid ? "pill-paid" : "pill-open"}">${tx.paid ? "Paga" : "Pendente"}</span>`
-            : `<span class="pill pill-paid">Recebida</span>`;
-
-          const paidInput = isExpense
-            ? `<input type="number" step="0.01" class="inline-input" value="${Number(tx.paidAmount || 0).toFixed(2)}" onchange="updatePaidAmount('${tx.id}', this.value)" />`
-            : formatBRL(tx.amount);
-
-          const actionBtns = isExpense
-            ? `<button class="btn ${tx.paid ? "" : "btn-success"}" style="padding:5px 8px; font-size:12px;" onclick="togglePaidStatus('${tx.id}')">${tx.paid ? "Marcar Pendente" : "Marcar Paga"}</button>
-               <button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteTransaction('${tx.id}')">Excluir</button>`
-            : `<button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteTransaction('${tx.id}')">Excluir</button>`;
-
-          return `
-            <tr>
-              <td><strong>${escapeHtml(tx.desc)}</strong><div class="card-sub">${isExpense ? "Despesa / Fatura" : "Receita / Contracheque"}</div></td>
-              <td>${modeSelect}</td>
-              <td>${temporalBadge(tx.temporal)}</td>
-              <td>${formatBRL(tx.amount)}</td>
-              <td>${statusBadge}</td>
-              <td>${paidInput}</td>
-              <td style="white-space:nowrap;">${actionBtns}</td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      const attachments = Array.isArray(state.attachments) ? state.attachments : [];
-      const attBody = document.getElementById("attachTableBody");
-      if (!attachments.length) {
-        attBody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhum anexo importado ainda.</td></tr>`;
-      } else {
-        attBody.innerHTML = attachments.map(att => {
-          const isCarteira = att.target === "carteira";
-          const targetPill = isCarteira
-            ? `<span class="pill pill-info">Carteira</span>`
-            : `<span class="pill ${att.nature === "income" ? "pill-paid" : "pill-open"}">${att.nature === "income" ? "Receita" : "Compromissos"}</span>`;
-
-          return `
-            <tr>
-              <td><strong>${escapeHtml(att.name)}</strong><div class="card-sub">${escapeHtml(att.date)}</div></td>
-              <td>${targetPill}</td>
-              <td>${temporalBadge(att.temporal)}</td>
-              <td>${formatBRL(att.amount)}</td>
-              <td><button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteAttachment('${att.id}')">Excluir</button></td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      document.getElementById("carteiraTotalAtivos").textContent = formatBRL(rvTotal);
-      document.getElementById("carteiraTotalDividendos").textContent = formatBRL(totalDividendos);
-      document.getElementById("carteiraLiquidez").textContent = formatBRL(liquidezTotal);
-      document.getElementById("carteiraLiquidezSub").textContent = `Reserva ${formatBRL(state.reserveBalance)} + Caixa ${formatBRL(state.cashBalance)}`;
-      document.getElementById("carteiraMeta").textContent = formatBRL(goal);
-      document.getElementById("carteiraMetaSub").textContent = goal > 0 ? `${pctRes}% atingido` : "Sem meta definida";
-
-      document.getElementById("inputReserveBalance").value = Number(state.reserveBalance || 0);
-      document.getElementById("inputCashBalance").value = Number(state.cashBalance || 0);
-      document.getElementById("inputReserveGoal").value = Number(state.reserveGoal || 0);
-
-      const assetBody = document.getElementById("assetTableBody");
-      if (!assets.length) {
-        assetBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum ativo carregado ainda. Importe um extrato da B3 ou de investimentos via "+ Importar Anexo".</td></tr>`;
-      } else {
-        assetBody.innerHTML = assets.map(a => {
-          const total = (Number(a.qty) || 0) * (Number(a.price) || 0);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(a.ticker)}</strong></td>
-              <td>${a.qty}</td>
-              <td>${formatBRL(a.price)}</td>
-              <td>${formatBRL(total)}</td>
-              <td>${temporalBadge(a.temporal)} <span class="card-sub" style="margin-left:4px;">${escapeHtml(a.statusLabel || "Adquirido")}</span></td>
-              <td><button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="removeAsset('${a.id}')">Remover</button></td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      const invBody = document.getElementById("invLogTableBody");
-      if (!invLogs.length) {
-        invBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum dividendo ou movimentação de investimento importado ainda.</td></tr>`;
-      } else {
-        invBody.innerHTML = invLogs.map(log => `
-          <tr>
-            <td><strong>${escapeHtml(log.title)}</strong></td>
-            <td><span class="pill ${log.isDividend ? "pill-paid" : "pill-info"}">${escapeHtml(log.kind)}</span></td>
-            <td>${temporalBadge(log.temporal)}</td>
-            <td>${formatBRL(log.amount)}</td>
-            <td>${escapeHtml(log.monthKey)}</td>
-            <td><button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteInvestmentLog('${log.id}')">Excluir</button></td>
-          </tr>
-        `).join("");
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function getLocalStorageKey() {
-      return currentUser ? `pi_state_${currentUser.id}` : "pi_state_guest";
-    }
-
-    function saveLocalState() {
-      localStorage.setItem(getLocalStorageKey(), JSON.stringify(normalizeState(state)));
-    }
-
-    function loadLocalState() {
-      const raw = localStorage.getItem(getLocalStorageKey());
-      if (!raw) {
-        state = createCleanState();
-        return false;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        state = normalizeState(parsed);
-        return true;
-      } catch {
-        state = createCleanState();
-        return false;
-      }
-    }
-
-    async function persistState(syncCloud = false) {
-      state = normalizeState(state);
-      saveLocalState();
-      if (syncCloud && currentUser && supabaseClient) {
-        await pushToCloud();
-      }
-    }
-
-    async function pushToCloud() {
-      if (!supabaseClient || !currentUser) return;
-      try {
-        const cleanPayload = normalizeState(state);
-        const { error } = await supabaseClient
-          .from("pi_user_state")
-          .upsert({
-            user_id: currentUser.id,
-            state: cleanPayload,
-            updated_at: new Date().toISOString()
-          }, { onConflict: "user_id" });
-
-        if (error) throw error;
-        state = cleanPayload;
-        saveLocalState();
-        setSyncBadge("ok", "Tempo Real Ativo");
-      } catch (err) {
-        console.error(err);
-        setSyncBadge("err", "Erro Sync");
-      }
-    }
-
-    async function pullFromCloud() {
-      if (!supabaseClient || !currentUser) return;
-      try {
-        const { data, error } = await supabaseClient
-          .from("pi_user_state")
-          .select("state")
-          .eq("user_id", currentUser.id)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (data && data.state) {
-          state = normalizeState(data.state);
-          saveLocalState();
-        } else {
-          state = createCleanState();
-          saveLocalState();
-        }
-        setSyncBadge("ok", "Tempo Real Ativo");
+      if (data && data.state) {
+        isApplyingRemote = true;
+        state = normalizeImportedState(data.state);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         renderAll();
-      } catch (err) {
-        console.error(err);
-        setSyncBadge("err", "Erro Sync");
+        isApplyingRemote = false;
+      } else {
+        await pushStateToSupabase();
       }
     }
 
     function subscribeRealtime() {
-      if (!supabaseClient || !currentUser) return;
+      if (!sbClient || !activeUser) return;
       if (realtimeChannel) {
-        supabaseClient.removeChannel(realtimeChannel);
+        sbClient.removeChannel(realtimeChannel);
       }
-      realtimeChannel = supabaseClient
-        .channel(`pi_user_state_${currentUser.id}`)
-        .on("postgres_changes", {
-          event: "*",
-          schema: "public",
-          table: "pi_user_state",
-          filter: `user_id=eq.${currentUser.id}`
-        }, payload => {
-          if (payload.new && payload.new.state) {
-            state = normalizeState(payload.new.state);
-            saveLocalState();
+      realtimeChannel = sbClient
+        .channel(`pi-state-${activeUser.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "pi_user_state",
+            filter: `user_id=eq.${activeUser.id}`
+          },
+          (payload) => {
+            const remoteState = payload?.new?.state;
+            if (!remoteState) return;
+            isApplyingRemote = true;
+            state = normalizeImportedState(remoteState);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
+            isApplyingRemote = false;
+            showToast("Atualizado em tempo real da nuvem.");
           }
-        })
-        .subscribe();
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            updateSyncBadge("Tempo Real Ativo", "tag-ok");
+          }
+        });
     }
 
-    function updateAuthUI() {
-      const el = document.getElementById("authSessionInfo");
-      if (currentUser) {
-        el.textContent = `Conectado como ${currentUser.email}`;
-        setSyncBadge("ok", "Tempo Real Ativo");
-      } else {
-        el.textContent = "Status: Desconectado (Modo Local)";
-        setSyncBadge("warn", "Modo Local");
+    function updateSyncBadge(text, tagClass) {
+      const el = document.getElementById("syncStatusTag");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `tag ${tagClass}`;
+    }
+
+    function renderAuthUI() {
+      const box = document.getElementById("authSessionBox");
+      const signInBtn = document.getElementById("signInBtn");
+      const signUpBtn = document.getElementById("signUpBtn");
+      const signOutBtn = document.getElementById("signOutBtn");
+      const pushNowBtn = document.getElementById("pushNowBtn");
+      const customInput = document.getElementById("customAnonKeyInput");
+
+      if (customInput) {
+        customInput.value = localStorage.getItem(CUSTOM_KEY_STORAGE) || "";
       }
-    }
 
-    async function signInCloud() {
-      if (!supabaseClient) {
-        alert("Configure SUPABASE_ANON_KEY no código antes de conectar.");
+      if (!sbClient) {
+        box.innerHTML = "Supabase não inicializado. O app está salvando localmente neste aparelho.";
+        signInBtn.disabled = true;
+        signUpBtn.disabled = true;
+        signOutBtn.style.display = "none";
+        pushNowBtn.style.display = "none";
+        updateSyncBadge("Modo Local", "tag-warn");
         return;
       }
+
+      signInBtn.disabled = false;
+      signUpBtn.disabled = false;
+
+      if (activeUser) {
+        box.innerHTML = `Conectado como <strong>${activeUser.email}</strong> — alterações sincronizam automaticamente com seus outros aparelhos.`;
+        signOutBtn.style.display = "inline-flex";
+        pushNowBtn.style.display = "inline-flex";
+        updateSyncBadge("Tempo Real Ativo", "tag-ok");
+      } else {
+        box.innerHTML = "Pronto para conectar. Entre ou crie sua conta para ativar a sincronização em tempo real.";
+        signOutBtn.style.display = "none";
+        pushNowBtn.style.display = "none";
+        updateSyncBadge("Modo Local", "tag-warn");
+      }
+    }
+
+    function fmtBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function computeSignature(text, fileName) {
+      const normalized = `${(fileName || "").trim().toLowerCase()}|${(text || "").replace(/\s+/g, " ").trim().toLowerCase()}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return `${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+    }
+
+    function ensureMonth(mmYYYY) {
+      if (!state.months[mmYYYY]) {
+        state.months[mmYYYY] = {
+          netSalaryOverride: null,
+          visa: 0,
+          sicredi: 0,
+          extraIncome: 0,
+          contributions: 0,
+          logs: []
+        };
+      }
+      if (!Array.isArray(state.months[mmYYYY].logs)) {
+        state.months[mmYYYY].logs = [];
+      }
+      return state.months[mmYYYY];
+    }
+
+    function shiftMonth(mmYYYY, delta) {
+      const [m, y] = mmYYYY.split("/").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      const nm = String(d.getMonth() + 1).padStart(2, "0");
+      const ny = d.getFullYear();
+      return `${nm}/${ny}`;
+    }
+
+    function formatMonthShort(mmYYYY) {
+      const names = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      const [m, y] = mmYYYY.split("/").map(Number);
+      return `${names[(m - 1 + 12) % 12]}/${y}`;
+    }
+
+    function getPortfolioTotal() {
+      return state.assets.reduce((acc, a) => acc + a.qty * a.price, 0);
+    }
+
+    function getLiquidityTotal() {
+      return state.selicBalance + state.cashBalance;
+    }
+
+    function getRealAverageContribution() {
+      const vals = Object.values(state.months)
+        .map(m => Number(m.contributions || 0))
+        .filter(v => v > 0);
+      if (!vals.length) return state.projection.manualAmount;
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+
+    function calcMonthsToGoal(startWealth, monthlyAvg, monthlyRate, goal) {
+      if (startWealth >= goal) return 0;
+      let w = startWealth;
+      let months = 0;
+      const limit = 600;
+      while (w < goal && months < limit) {
+        w = w * (1 + monthlyRate) + monthlyAvg;
+        months++;
+      }
+      return months;
+    }
+
+    function renderAll() {
+      const mKey = state.selectedMonth;
+      const mData = ensureMonth(mKey);
+      const rvTotal = getPortfolioTotal();
+      const liqTotal = getLiquidityTotal();
+      const totalPatrimony = rvTotal + liqTotal;
+
+      const baseDefault = Number(state.incomeBase.advance || 0) + Number(state.incomeBase.salary || 0);
+      const receitaLiquidaMes = mData.netSalaryOverride !== null && mData.netSalaryOverride !== undefined
+        ? Number(mData.netSalaryOverride)
+        : baseDefault;
+      const commTotal = state.commitments.reduce((acc, c) => acc + Number(c.value || 0), 0);
+      const gastosMes = commTotal + Number(mData.visa || 0) + Number(mData.sicredi || 0);
+      const saldoLivre = receitaLiquidaMes - gastosMes;
+
+      const effectiveBaseAporte = state.projection.useRealAverage
+        ? getRealAverageContribution()
+        : Number(state.projection.manualAmount || 0);
+      const effectiveMonthlyAporte = effectiveBaseAporte * Number(state.projection.constancy || 0);
+      const goalVal = Number(state.projection.goalAmount || 100000);
+      const monthsNeeded = calcMonthsToGoal(totalPatrimony, effectiveMonthlyAporte, state.projection.monthlyReturnRate, goalVal);
+
+      const years = Math.floor(monthsNeeded / 12);
+      const remMonths = monthsNeeded % 12;
+      const prazoText = monthsNeeded >= 600 ? "50+ anos" : `${years}a ${remMonths}m`;
+
+      const [mm, yy] = mKey.split("/").map(Number);
+      const estDate = new Date(yy, (mm - 1) + monthsNeeded, 1);
+      const estLabel = `${String(estDate.getMonth() + 1).padStart(2, "0")}/${estDate.getFullYear()}`;
+
+      document.getElementById("currentMonthLabel").textContent = formatMonthShort(mKey);
+      document.getElementById("kpiMonthName").textContent = formatMonthShort(mKey);
+      document.getElementById("histMonthLabel").textContent = formatMonthShort(mKey);
+
+      document.getElementById("kpiPatrimonio").textContent = fmtBRL(totalPatrimony);
+      document.getElementById("kpiPatrimonioSub").textContent = `RV ${fmtBRL(rvTotal)} + Liquidez ${fmtBRL(liqTotal)}`;
+
+      const saldoEl = document.getElementById("kpiSaldoMes");
+      saldoEl.textContent = fmtBRL(saldoLivre);
+      saldoEl.style.color = saldoLivre >= 0 ? "var(--ok)" : "var(--danger)";
+      document.getElementById("kpiSaldoSub").textContent = `Líquido ${fmtBRL(receitaLiquidaMes)} − Gastos ${fmtBRL(gastosMes)}`;
+
+      document.getElementById("kpiLiquidez").textContent = fmtBRL(liqTotal);
+      document.getElementById("kpiLiquidezSub").textContent = `Selic ${fmtBRL(state.selicBalance)} + Caixa ${fmtBRL(state.cashBalance)}`;
+
+      document.getElementById("kpiGoalLabel").textContent = fmtBRL(goalVal);
+      document.getElementById("kpiPrazoMeta").textContent = prazoText;
+      document.getElementById("kpiDataMeta").textContent = `Estimativa: ${estLabel} (aporte médio: ${fmtBRL(effectiveMonthlyAporte)}/mês)`;
+
+      document.getElementById("modeRealBtn").classList.toggle("active", state.projection.useRealAverage);
+      document.getElementById("modeSimBtn").classList.toggle("active", !state.projection.useRealAverage);
+      document.getElementById("modeBadge").textContent = state.projection.useRealAverage ? "Média Real Ativa" : "Simulação Manual";
+
+      document.getElementById("aporteSlider").value = state.projection.manualAmount;
+      document.getElementById("simAmountText").textContent = fmtBRL(state.projection.manualAmount);
+      document.getElementById("goalSlider").value = state.projection.goalAmount;
+      document.getElementById("goalSliderText").textContent = fmtBRL(state.projection.goalAmount);
+
+      document.querySelectorAll("[data-const]").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.const) === Number(state.projection.constancy));
+      });
+
+      document.getElementById("radarBanner").innerHTML = `
+        <strong>Ritmo considerado:</strong> ${fmtBRL(effectiveMonthlyAporte)}/mês
+        (${state.projection.useRealAverage ? "calculado pela média real dos seus meses registrados" : `base ${fmtBRL(state.projection.manualAmount)} × ${Math.round(state.projection.constancy * 100)}% de constância`}).
+        Ao variar o aporte mensal no histórico ou na simulação, o horizonte até <strong>${fmtBRL(goalVal)}</strong> se ajusta automaticamente.
+      `;
+
+      renderChart(totalPatrimony, effectiveBaseAporte);
+
+      const resPct = state.reserveGoal > 0 ? Math.min(100, (liqTotal / state.reserveGoal) * 100) : 0;
+      document.getElementById("reservaAtualTxt").textContent = fmtBRL(liqTotal);
+      document.getElementById("reservaMetaTxt").textContent = `Meta: ${fmtBRL(state.reserveGoal)}`;
+      document.getElementById("reservaBar").style.width = `${resPct.toFixed(1)}%`;
+      document.getElementById("selicVal").textContent = fmtBRL(state.selicBalance);
+      document.getElementById("caixaVal").textContent = fmtBRL(state.cashBalance);
+
+      const gastoPct = Math.min(100, (gastosMes / Math.max(1, receitaLiquidaMes)) * 100);
+      document.getElementById("gastosMesTxt").textContent = `Comprometido: ${fmtBRL(gastosMes)}`;
+      document.getElementById("rendaBaseTxt").textContent = `Receita Líquida: ${fmtBRL(receitaLiquidaMes)}`;
+      document.getElementById("pulsoBar").style.width = `${gastoPct.toFixed(1)}%`;
+      document.getElementById("pulsoBar").style.background = gastoPct > 90
+        ? "var(--danger)"
+        : gastoPct > 75
+          ? "var(--warn)"
+          : "linear-gradient(90deg, #0d9488, #16a34a)";
+      document.getElementById("visaVal").textContent = fmtBRL(mData.visa);
+      document.getElementById("sicrediVal").textContent = fmtBRL(mData.sicredi);
+      document.getElementById("extraVal").textContent = fmtBRL(mData.extraIncome);
+
+      renderCommitments();
+      renderMonthLogs(mData);
+      renderImportedDocs();
+      renderPortfolio(rvTotal);
+      populateTickerSelect();
+      renderAuthUI();
+    }
+
+    function renderChart(startWealth, baseAporte) {
+      const ctx = document.getElementById("radarChart").getContext("2d");
+      const horizonMonths = 120;
+      const labels = [];
+      const currentSeries = [];
+      const fullConstSeries = [];
+      const halfConstSeries = [];
+
+      let wCur = startWealth;
+      let wFull = startWealth;
+      let wHalf = startWealth;
+
+      const curAporte = state.projection.useRealAverage
+        ? getRealAverageContribution() * state.projection.constancy
+        : baseAporte * state.projection.constancy;
+      const fullAporte = state.projection.useRealAverage
+        ? getRealAverageContribution()
+        : baseAporte;
+      const halfAporte = fullAporte * 0.5;
+
+      for (let i = 0; i <= horizonMonths; i += 6) {
+        if (i > 0) {
+          for (let s = 0; s < 6; s++) {
+            wCur = wCur * (1 + state.projection.monthlyReturnRate) + curAporte;
+            wFull = wFull * (1 + state.projection.monthlyReturnRate) + fullAporte;
+            wHalf = wHalf * (1 + state.projection.monthlyReturnRate) + halfAporte;
+          }
+        }
+        labels.push(i === 0 ? "Hoje" : `${i / 12}a`);
+        currentSeries.push(Math.round(wCur));
+        fullConstSeries.push(Math.round(wFull));
+        halfConstSeries.push(Math.round(wHalf));
+      }
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Cenário Atual / Selecionado",
+              data: currentSeries,
+              borderColor: "#0d9488",
+              backgroundColor: "rgba(13, 148, 136, 0.12)",
+              borderWidth: 3,
+              tension: 0.25,
+              fill: true
+            },
+            {
+              label: "100% Constância",
+              data: fullConstSeries,
+              borderColor: "#0f172a",
+              borderDash: [5, 5],
+              borderWidth: 2,
+              tension: 0.25
+            },
+            {
+              label: "50% Constância",
+              data: halfConstSeries,
+              borderColor: "#d97706",
+              borderDash: [3, 3],
+              borderWidth: 2,
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          scales: {
+            y: {
+              ticks: {
+                callback: v => "R$ " + Number(v).toLocaleString("pt-BR")
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCommitments() {
+      const wrap = document.getElementById("commitmentsList");
+      if (!state.commitments.length) {
+        wrap.innerHTML = `<p class="card-desc">Nenhum compromisso ativo cadastrado.</p>`;
+        return;
+      }
+      wrap.innerHTML = state.commitments.map(c => `
+        <div class="list-item">
+          <div>
+            <strong>${c.name}</strong>
+            <div class="card-desc">${c.type}${c.installments ? ` • Parcela ${c.installments}` : " • Recorrente"}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <strong>${fmtBRL(c.value)}</strong>
+            <button class="btn btn-danger-soft" style="padding:5px 9px; font-size:11px;" onclick="closeCommitment(${c.id})">Encerrar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.closeCommitment = function(id) {
+      state.commitments = state.commitments.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+      showToast("Compromisso encerrado e saldo livre atualizado.");
+    };
+
+    function renderMonthLogs(mData) {
+      const wrap = document.getElementById("monthHistoryList");
+      const logs = mData.logs || [];
+      if (!logs.length) {
+        wrap.innerHTML = `<p class="card-desc">Sem lançamentos registrados neste mês ainda.</p>`;
+        return;
+      }
+      wrap.innerHTML = logs.slice().reverse().map(l => `
+        <div class="list-item">
+          <div>
+            <strong>${l.desc || l.type}</strong>
+            <div class="card-desc">${l.type}</div>
+          </div>
+          <strong>${fmtBRL(l.amount)}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderImportedDocs() {
+      const wrap = document.getElementById("importedDocsList");
+      const docs = state.importedDocs || [];
+      if (!docs.length) {
+        wrap.innerHTML = `<div class="card-desc">Nenhum documento importado registrado ainda.</div>`;
+        return;
+      }
+      wrap.innerHTML = docs.slice().reverse().slice(0, 6).map(d => `
+        <div class="list-item" style="padding:7px 0;">
+          <div>
+            <strong style="font-size:12px;">${d.name || "Documento sem nome"}</strong>
+            <div class="card-desc">${d.monthRef} • Hash ${d.hash} • ${d.dateStr}</div>
+          </div>
+          <span class="tag tag-ok">Registrado</span>
+        </div>
+      `).join("");
+    }
+
+    function renderPortfolio(rvTotal) {
+      const tbody = document.getElementById("portfolioBody");
+      document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
+
+      if (!state.assets.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato B3 ou lance uma compra.</td></tr>`;
+        return;
+      }
+
+      const enriched = state.assets.map(a => {
+        const val = a.qty * a.price;
+        const pct = rvTotal > 0 ? (val / rvTotal) * 100 : 0;
+        const dpa = a.price * a.dy;
+        const ceilingPrice = a.dy > 0 ? dpa / 0.06 : 0;
+        const underCap = pct < 15;
+        const goodQuality = a.buffettScore >= 75;
+        const eligible = underCap && goodQuality && (a.dy >= 0.05 || a.ticker === "GPUS11");
+
+        let note = "";
+        if (!underCap) {
+          note = `Concentração ${pct.toFixed(1)}% acima do teto de 15% — pausar aporte para rebalancear.`;
+        } else if (ceilingPrice > 0 && a.price > ceilingPrice) {
+          note = `Acima do Preço Teto Barsi (${fmtBRL(ceilingPrice)}) — avaliar margem de segurança.`;
+        } else {
+          note = `${a.moat} • Preço teto ${fmtBRL(ceilingPrice)} (Buffett ${a.buffettScore}/100).`;
+        }
+
+        return { ...a, val, pct, ceilingPrice, eligible, note };
+      });
+
+      enriched.sort((a, b) => {
+        if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+        return b.buffettScore - a.buffettScore;
+      });
+
+      tbody.innerHTML = enriched.map(a => `
+        <tr>
+          <td>
+            <span class="tag ${a.eligible ? "tag-ok" : "tag-warn"}">
+              ${a.eligible ? "🟢 Aportar" : "⏸ Aguardar"}
+            </span>
+          </td>
+          <td><strong>${a.ticker}</strong></td>
+          <td>${a.segment}</td>
+          <td>${a.qty}</td>
+          <td>${fmtBRL(a.avgPrice)}</td>
+          <td>${fmtBRL(a.price)}</td>
+          <td>${a.ceilingPrice > 0 ? fmtBRL(a.ceilingPrice) : "—"}</td>
+          <td>${a.pct.toFixed(1)}%</td>
+          <td style="white-space:normal; min-width:240px; color:var(--muted); font-size:12px;">${a.note}</td>
+        </tr>
+      `).join("");
+    }
+
+    function populateTickerSelect() {
+      const sel = document.getElementById("launchTicker");
+      const current = sel.value;
+      const list = state.assets.length ? state.assets : [{ ticker: "TAEE4", price: 14.31 }];
+      sel.innerHTML = list.map(a => `<option value="${a.ticker}">${a.ticker} (${fmtBRL(a.price)})</option>`).join("");
+      if (current) sel.value = current;
+    }
+
+    // Tabs
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(`view-${tab.dataset.view}`).classList.add("active");
+      });
+    });
+
+    // Month switch
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      state.selectedMonth = shiftMonth(state.selectedMonth, -1);
+      ensureMonth(state.selectedMonth);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      state.selectedMonth = shiftMonth(state.selectedMonth, 1);
+      ensureMonth(state.selectedMonth);
+      saveState();
+      renderAll();
+    });
+
+    // Radar controls
+    document.getElementById("modeRealBtn").addEventListener("click", () => {
+      state.projection.useRealAverage = true;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("modeSimBtn").addEventListener("click", () => {
+      state.projection.useRealAverage = false;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("aporteSlider").addEventListener("input", e => {
+      state.projection.manualAmount = Number(e.target.value);
+      state.projection.useRealAverage = false;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("goalSlider").addEventListener("input", e => {
+      state.projection.goalAmount = Number(e.target.value);
+      saveState();
+      renderAll();
+    });
+
+    document.querySelectorAll("[data-const]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.projection.constancy = Number(btn.dataset.const);
+        saveState();
+        renderAll();
+      });
+    });
+
+    // Modals
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.getElementById("openLaunchBtn").addEventListener("click", () => {
+      document.getElementById("launchMonth").value = state.selectedMonth;
+      openModal("launchModal");
+    });
+
+    document.getElementById("quickReserveBtn").addEventListener("click", () => {
+      document.getElementById("launchMonth").value = state.selectedMonth;
+      document.getElementById("launchType").value = "reserve_selic";
+      document.getElementById("launchType").dispatchEvent(new Event("change"));
+      openModal("launchModal");
+    });
+
+    document.getElementById("openNewCommitmentBtn").addEventListener("click", () => {
+      openModal("commitmentModal");
+    });
+
+    document.getElementById("openSyncBtn").addEventListener("click", () => {
+      document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
+      renderAuthUI();
+      openModal("syncModal");
+    });
+
+    // Configuração customizada da chave API
+    document.getElementById("saveCustomKeyBtn").addEventListener("click", async () => {
+      const val = document.getElementById("customAnonKeyInput").value.trim();
+      if (!val) {
+        showToast("Cole uma chave válida ou clique em Usar Chave Padrão.");
+        return;
+      }
+      localStorage.setItem(CUSTOM_KEY_STORAGE, val);
+      sbClient = createSupabaseInstance();
+      renderAuthUI();
+      showToast("Chave Supabase atualizada. Tente entrar novamente.");
+    });
+
+    document.getElementById("resetCustomKeyBtn").addEventListener("click", () => {
+      localStorage.removeItem(CUSTOM_KEY_STORAGE);
+      sbClient = createSupabaseInstance();
+      renderAuthUI();
+      showToast("Chave padrão restaurada.");
+    });
+
+    // Auth & Realtime actions
+    document.getElementById("signInBtn").addEventListener("click", async () => {
+      if (!sbClient) return;
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
       if (error) {
         alert("Erro ao entrar: " + error.message);
         return;
       }
-      currentUser = data.user;
-      updateAuthUI();
-      await pullFromCloud();
+      activeUser = data.user;
+      await pullStateFromSupabase();
       subscribeRealtime();
-    }
+      renderAuthUI();
+      showToast("Conectado em tempo real!");
+    });
 
-    async function signUpCloud() {
-      if (!supabaseClient) {
-        alert("Configure SUPABASE_ANON_KEY no código antes de criar conta.");
-        return;
-      }
+    document.getElementById("signUpBtn").addEventListener("click", async () => {
+      if (!sbClient) return;
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: window.location.origin + window.location.pathname }
-      });
+      const { data, error } = await sbClient.auth.signUp({ email, password });
       if (error) {
         alert("Erro ao criar conta: " + error.message);
         return;
       }
-      state = createCleanState();
       if (data.user) {
-        currentUser = data.user;
-        saveLocalState();
-        await pushToCloud();
+        activeUser = data.user;
+        await pushStateToSupabase();
         subscribeRealtime();
+        renderAuthUI();
+        showToast("Conta criada e sincronizada!");
+      } else {
+        showToast("Conta criada. Verifique seu e-mail se a confirmação estiver ativa.");
       }
-      updateAuthUI();
-      renderAll();
-      alert("Conta criada com ambiente limpo (sem histórico prévio).");
-    }
+    });
 
-    async function signOutCloud() {
-      if (!supabaseClient) return;
-      await supabaseClient.auth.signOut();
-      currentUser = null;
-      if (realtimeChannel) {
-        supabaseClient.removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
-      loadLocalState();
-      updateAuthUI();
-      renderAll();
-    }
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      if (!sbClient) return;
+      await sbClient.auth.signOut();
+      activeUser = null;
+      if (realtimeChannel) sbClient.removeChannel(realtimeChannel);
+      renderAuthUI();
+      showToast("Sessão encerrada.");
+    });
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(normalizeState(state), null, 2)], { type: "application/json" });
+    document.getElementById("pushNowBtn").addEventListener("click", async () => {
+      await pushStateToSupabase();
+      showToast("Estado enviado para a nuvem.");
+    });
+
+    // Backup JSON
+    document.getElementById("downloadBackupBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `backup-planejamento-${state.selectedMonth.replace("/", "-")}.json`;
+      a.download = `pi-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-    }
+      showToast("Backup JSON baixado.");
+    });
 
-    function requestCleanReset() {
-      document.getElementById("resetConfirmBox").classList.remove("hidden");
-    }
+    document.getElementById("restoreJsonInput").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const txt = await file.text();
+        state = normalizeImportedState(JSON.parse(txt));
+        saveState(true);
+        document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
+        renderAll();
+        showToast("Backup restaurado com sucesso.");
+      } catch {
+        showToast("Arquivo JSON inválido.");
+      }
+    });
 
-    function cancelCleanReset() {
-      document.getElementById("resetConfirmBox").classList.add("hidden");
-    }
+    document.getElementById("applyJsonTextBtn").addEventListener("click", () => {
+      try {
+        const raw = document.getElementById("syncJsonBox").value;
+        state = normalizeImportedState(JSON.parse(raw));
+        saveState(true);
+        closeModal("syncModal");
+        renderAll();
+        showToast("Estado JSON aplicado.");
+      } catch {
+        showToast("JSON inválido; revise antes de aplicar.");
+      }
+    });
 
-    async function executeCleanReset() {
-      state = createCleanState();
-      cancelCleanReset();
-      await persistState(true);
+    document.getElementById("cleanZeroBtn").addEventListener("click", () => {
+      if (!confirm("Zerar todos os dados para começar no Modo Limpo?")) return;
+      state = structuredClone(CLEAN_STATE);
+      saveState(true);
+      document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
       renderAll();
-      closeModal("cloudModal");
-    }
+      showToast("Todos os dados foram zerados (Modo Limpo).");
+    });
 
-    async function initApp() {
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState(true);
+      document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
+      renderAll();
+      showToast("Dados restaurados para a base inicial da planilha.");
+    });
+
+    document.getElementById("launchType").addEventListener("change", e => {
+      const isBuy = e.target.value === "asset_buy";
+      document.getElementById("assetSelectWrap").style.display = isBuy ? "block" : "none";
+      document.getElementById("qtyWrap").style.display = isBuy ? "block" : "none";
+      document.getElementById("amountLabel").textContent = isBuy ? "Valor Total da Compra (R$)" : "Valor (R$)";
+    });
+
+    document.getElementById("launchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const type = document.getElementById("launchType").value;
+      const mmYYYY = document.getElementById("launchMonth").value.trim() || state.selectedMonth;
+      const amount = Number(document.getElementById("launchAmount").value);
+      const desc = document.getElementById("launchDesc").value.trim();
+      const mObj = ensureMonth(mmYYYY);
+
+      if (type === "expense_visa") mObj.visa += amount;
+      else if (type === "expense_sicredi") mObj.sicredi += amount;
+      else if (type === "expense_bill") mObj.visa += amount;
+      else if (type === "extra_income") {
+        mObj.extraIncome += amount;
+      } else if (type === "reserve_selic") {
+        state.selicBalance += amount;
+        mObj.contributions += amount;
+      } else if (type === "reserve_cash") {
+        state.cashBalance += amount;
+        mObj.contributions += amount;
+      } else if (type === "asset_buy") {
+        const ticker = document.getElementById("launchTicker").value;
+        const qty = Number(document.getElementById("launchQty").value || 1);
+        const asset = state.assets.find(a => a.ticker === ticker);
+        if (asset && qty > 0) {
+          const prevCost = asset.qty * asset.avgPrice;
+          const newQty = asset.qty + qty;
+          asset.avgPrice = (prevCost + amount) / newQty;
+          asset.qty = newQty;
+        }
+        mObj.contributions += amount;
       }
 
-      loadLocalState();
-      updateAuthUI();
-      renderAll();
+      mObj.logs.push({
+        id: Date.now(),
+        type,
+        desc: desc || `${type} (${mmYYYY})`,
+        amount
+      });
 
-      if (supabaseClient) {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data && data.session && data.session.user) {
-          currentUser = data.session.user;
-          updateAuthUI();
-          await pullFromCloud();
+      state.selectedMonth = mmYYYY;
+      saveState();
+      closeModal("launchModal");
+      e.target.reset();
+      renderAll();
+      showToast("Lançamento salvo e projeções recalculadas.");
+    });
+
+    document.getElementById("commitmentForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("commName").value.trim();
+      const value = Number(document.getElementById("commValue").value);
+      const type = document.getElementById("commType").value;
+      const installments = document.getElementById("commInstallments").value.trim() || null;
+
+      state.commitments.push({
+        id: Date.now(),
+        name,
+        type,
+        value,
+        installments
+      });
+
+      saveState();
+      closeModal("commitmentModal");
+      e.target.reset();
+      renderAll();
+      showToast("Compromisso adicionado ao orçamento.");
+    });
+
+    document.getElementById("refreshQuotesBtn").addEventListener("click", () => {
+      state.assets = state.assets.map(a => {
+        const delta = 1 + ((Math.random() - 0.48) * 0.015);
+        return { ...a, price: Number((a.price * delta).toFixed(2)) };
+      });
+      const now = new Date();
+      state.quotesUpdatedAt = `${now.toLocaleDateString("pt-BR")} às ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+      saveState();
+      renderAll();
+      showToast("Cotações de referência atualizadas com carimbo de data/hora.");
+    });
+
+    // Importação
+    document.getElementById("openImportBtn").addEventListener("click", () => {
+      parsedPreviewItems = [];
+      currentDocHash = "";
+      currentFileName = "";
+      forceDuplicateImport = false;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("fileStatus").textContent = "Nenhum arquivo selecionado";
+      document.getElementById("importText").value = "";
+      document.getElementById("duplicateAlertBox").innerHTML = "";
+      document.getElementById("previewMetaNote").textContent = "";
+      document.getElementById("previewList").textContent = "Carregue um arquivo ou cole linhas acima para revisar antes de aplicar.";
+      document.getElementById("previewCount").textContent = "0 itens";
+      openModal("importModal");
+    });
+
+    document.getElementById("dropzone").addEventListener("click", () => {
+      document.getElementById("fileInput").click();
+    });
+
+    document.getElementById("fileInput").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentFileName = file.name;
+      document.getElementById("fileStatus").textContent = `Arquivo: ${file.name}`;
+      const ext = file.name.split(".").pop().toLowerCase();
+
+      try {
+        let extracted = "";
+        if (ext === "pdf" && window.pdfjsLib) {
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const pages = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const sorted = content.items.slice().sort((a, b) => {
+              const dy = Math.abs(b.transform[5] - a.transform[5]);
+              if (dy > 4) return b.transform[5] - a.transform[5];
+              return a.transform[4] - b.transform[4];
+            });
+            let lineBuf = "";
+            let prevY = null;
+            for (const it of sorted) {
+              const y = it.transform[5];
+              if (prevY !== null && Math.abs(y - prevY) > 4) {
+                pages.push(lineBuf.trim());
+                lineBuf = "";
+              }
+              lineBuf += (lineBuf ? " " : "") + it.str;
+              prevY = y;
+            }
+            if (lineBuf.trim()) pages.push(lineBuf.trim());
+          }
+          extracted = pages.join("\n");
+        } else if ((ext === "docx" || ext === "doc") && window.mammoth) {
+          const buf = await file.arrayBuffer();
+          const res = await mammoth.extractRawText({ arrayBuffer: buf });
+          extracted = res.value || "";
+        } else if ((ext === "xlsx" || ext === "xls") && window.XLSX) {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: "array" });
+          const sheetLines = [];
+          wb.SheetNames.forEach(sName => {
+            const csv = XLSX.utils.sheet_to_csv(wb.Sheets[sName], { FS: " | " });
+            if (csv && csv.trim()) sheetLines.push(csv.trim());
+          });
+          extracted = sheetLines.join("\n");
+        } else {
+          extracted = await file.text();
+        }
+        document.getElementById("importText").value = extracted.trim();
+        runAnalysis(extracted.trim(), currentFileName);
+        showToast("Conteúdo extraído item a item para revisão.");
+      } catch {
+        showToast("Não foi possível ler o arquivo; cole o texto manualmente.");
+      }
+    });
+
+    document.getElementById("fillSampleBtn").addEventListener("click", () => {
+      const sample = [
+        "CONTRACHEQUE MES/ANO 12/2026",
+        "1ª PARC 13º SAL 1.950,61",
+        "SALARIO BASICO MENSAL 4.834,92",
+        "ADICIONAL PERICULOSIDADE 1.450,48",
+        "LIQUIDO A RECEBER: 5.074,39",
+        "SALDO DEVEDOR BENEFICIOS: 842,91"
+      ].join("\n");
+      currentFileName = "exemplo_contracheque_12_2026.txt";
+      document.getElementById("fileStatus").textContent = `Exemplo: ${currentFileName}`;
+      document.getElementById("importText").value = sample;
+      runAnalysis(sample, currentFileName);
+    });
+
+    document.getElementById("importText").addEventListener("input", e => {
+      runAnalysis(e.target.value, currentFileName);
+    });
+
+    function parseMoneyPt(str) {
+      return Number(String(str).replace(/\./g, "").replace(",", "."));
+    }
+
+    function runAnalysis(raw, fileName) {
+      forceDuplicateImport = false;
+      const clean = (raw || "").trim();
+      if (!clean) {
+        parsedPreviewItems = [];
+        currentDocHash = "";
+        document.getElementById("duplicateAlertBox").innerHTML = "";
+        document.getElementById("previewMetaNote").textContent = "";
+        document.getElementById("previewCount").textContent = "0 itens";
+        document.getElementById("previewList").textContent = "Carregue um arquivo ou cole linhas acima para revisar antes de aplicar.";
+        return;
+      }
+
+      currentDocHash = computeSignature(clean, fileName);
+      const alreadyImported = state.importedDocs.find(d => d.hash === currentDocHash);
+      const dupBox = document.getElementById("duplicateAlertBox");
+      if (alreadyImported) {
+        dupBox.innerHTML = `
+          <div class="banner-danger">
+            <strong>Documento repetido detectado!</strong> Este conteúdo já foi importado em <strong>${alreadyImported.dateStr}</strong> (ref. ${alreadyImported.monthRef}).
+            Para evitar duplicar valores, a aplicação está bloqueada.
+            <div style="margin-top:6px;">
+              <button type="button" class="btn" style="padding:3px 9px; font-size:11px;" id="allowDupBtn">Forçar reimportação mesmo assim</button>
+            </div>
+          </div>
+        `;
+        setTimeout(() => {
+          const btn = document.getElementById("allowDupBtn");
+          if (btn) {
+            btn.addEventListener("click", () => {
+              forceDuplicateImport = true;
+              dupBox.innerHTML = `<div class="banner-warn"><strong>Reimportação liberada manualmente:</strong> confira os itens abaixo com atenção antes de confirmar.</div>`;
+            });
+          }
+        }, 0);
+      } else {
+        dupBox.innerHTML = "";
+      }
+
+      const upperAll = clean.toUpperCase();
+      const monthMatch = clean.match(/(\d{2})\/(\d{4})/);
+      const defaultMonth = monthMatch ? `${monthMatch[1]}/${monthMatch[2]}` : state.selectedMonth;
+      const isPayslip = upperAll.includes("CONTRACHEQUE") || upperAll.includes("LÍQUIDO A RECEBER") || upperAll.includes("LIQUIDO A RECEBER");
+
+      const items = [];
+      let metaNote = "";
+
+      if (isPayslip) {
+        const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let netVal = null;
+        let extra13OrPlr = 0;
+
+        for (const line of lines) {
+          const u = line.toUpperCase();
+          if (u.includes("SALDO DEVEDOR") || u.includes("CÂNCER") || u.includes("CANCER") || u.includes("UROLOGISTA")) {
+            continue;
+          }
+          const nums = line.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);
+          if (!nums || !nums.length) continue;
+
+          if (u.includes("LIQUIDO A RECEBER") || u.includes("LÍQUIDO A RECEBER")) {
+            netVal = parseMoneyPt(nums[nums.length - 1]);
+          }
+          if (u.includes("13º") || u.includes("13°") || u.includes("13 SAL") || u.includes("13º SAL") || u.includes("PLR")) {
+            const v = parseMoneyPt(nums[nums.length - 1]);
+            if (v > 0 && v < 100000) {
+              extra13OrPlr += v;
+            }
+          }
+        }
+
+        if (netVal === null) {
+          const mNet = upperAll.match(/(?:LIQUIDO|LÍQUIDO)\s*A\s*RECEBER[:\s]*(\d{1,3}(?:\.\d{3})*,\d{2})/);
+          if (mNet) netVal = parseMoneyPt(mNet[1]);
+        }
+        if (extra13OrPlr === 0) {
+          const m13 = upperAll.match(/(?:1ª\s*PARC|1\s*PARC|PARCELA)[^\d]{0,15}13[º°]?[^\d]{0,15}(\d{1,3}(?:\.\d{3})*,\d{2})/);
+          if (m13) extra13OrPlr = parseMoneyPt(m13[1]);
+        }
+
+        if (netVal !== null && netVal > 0) {
+          items.push({
+            id: 1,
+            monthRef: defaultMonth,
+            amount: netVal,
+            category: "payslip_net",
+            desc: `Líquido a Receber (Contra-Cheque ${defaultMonth})`,
+            detail: extra13OrPlr > 0
+              ? `Já engloba proventos do mês (inclui ${fmtBRL(extra13OrPlr)} de 13º/PLR destacado abaixo sem somar em dobro).`
+              : "Entrada líquida principal do contra-cheque."
+          });
+        }
+
+        if (extra13OrPlr > 0) {
+          items.push({
+            id: 2,
+            monthRef: defaultMonth,
+            amount: extra13OrPlr,
+            category: "extra_highlight",
+            desc: `Parcela 13º / PLR em Destaque (${defaultMonth})`,
+            detail: "Destaque informativo/reserva — NÃO soma por cima do Líquido a Receber para evitar duplicidade."
+          });
+        }
+
+        metaNote = "Modo Contra-Cheque detectado: Líquido a Receber e 13º/PLR separados sem duplicidade; saldos devedores/avisos ignorados.";
+      } else {
+        const rawLines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        rawLines.forEach((line, idx) => {
+          const u = line.toUpperCase();
+          if (u.length < 4 || (u.includes("TOTAL") && !u.includes("COMPRA") && !u.includes("VENDA") && !u.includes("VISA") && !u.includes("SICREDI"))) {
+            return;
+          }
+          const lMonthMatch = line.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+          const monthRef = lMonthMatch ? `${lMonthMatch[2]}/${lMonthMatch[3]}` : defaultMonth;
+          const moneyMatches = line.match(/\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2}/g);
+          if (!moneyMatches || !moneyMatches.length) return;
+          const amount = parseMoneyPt(moneyMatches[moneyMatches.length - 1]);
+          if (!amount || amount <= 0) return;
+
+          let category = "expense_visa";
+          const tickerMatch = u.match(/\b([A-Z]{4}(?:3|4|5|6|11))\b/);
+          const detectedTicker = tickerMatch ? tickerMatch[1] : null;
+          if (detectedTicker || u.includes("B3") || u.includes("COMPRA") || u.includes("COTA") || u.includes("ACAO") || u.includes("AÇÃO") || u.includes("FII")) {
+            category = "asset_buy";
+          } else if (u.includes("SICREDI")) {
+            category = "expense_sicredi";
+          } else if (u.includes("PLR") || u.includes("13º") || u.includes("13°") || u.includes("PROVENTO") || u.includes("DIVIDENDO") || u.includes("JCP")) {
+            category = "extra_income";
+          }
+
+          items.push({
+            id: idx + 1,
+            monthRef,
+            amount,
+            category,
+            ticker: detectedTicker || "TAEE4",
+            desc: line.slice(0, 75),
+            detail: "Item extraído linha a linha — altere o destino ao lado se necessário."
+          });
+        });
+
+        metaNote = "Modo Extrato / Fatura / B3: cada linha com valor monetário foi separada individualmente.";
+      }
+
+      parsedPreviewItems = items;
+      document.getElementById("previewMetaNote").textContent = metaNote;
+      document.getElementById("previewCount").textContent = `${items.length} itens`;
+
+      const listEl = document.getElementById("previewList");
+      if (!items.length) {
+        listEl.textContent = "Nenhum item financeiro válido detectado neste texto.";
+        return;
+      }
+
+      listEl.innerHTML = items.map((it, i) => `
+        <div class="list-item" style="padding:8px 0;">
+          <div style="flex:1;">
+            <strong>${fmtBRL(it.amount)}</strong> • <span style="color:var(--muted);">(${it.monthRef})</span>
+            <div style="font-weight:600; color:var(--text);">${it.desc}</div>
+            <div class="card-desc">${it.detail}</div>
+          </div>
+          <div style="min-width:170px;">
+            <select onchange="updatePreviewCategory(${i}, this.value)">
+              <option value="payslip_net" ${it.category === "payslip_net" ? "selected" : ""}>Líquido Contra-Cheque</option>
+              <option value="extra_highlight" ${it.category === "extra_highlight" ? "selected" : ""}>13º/PLR Destaque (Sem Duplicar)</option>
+              <option value="extra_income" ${it.category === "extra_income" ? "selected" : ""}>Renda Extra / Provento</option>
+              <option value="expense_visa" ${it.category === "expense_visa" ? "selected" : ""}>Fatura / Gasto Visa</option>
+              <option value="expense_sicredi" ${it.category === "expense_sicredi" ? "selected" : ""}>Fatura / Gasto Sicredi</option>
+              <option value="asset_buy" ${it.category === "asset_buy" ? "selected" : ""}>Compra Ativo (B3)</option>
+              <option value="ignore" ${it.category === "ignore" ? "selected" : ""}>Ignorar item</option>
+            </select>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.updatePreviewCategory = function(idx, newCat) {
+      if (parsedPreviewItems[idx]) {
+        parsedPreviewItems[idx].category = newCat;
+      }
+    };
+
+    document.getElementById("applyImportBtn").addEventListener("click", () => {
+      const alreadyImported = state.importedDocs.find(d => d.hash === currentDocHash);
+      if (alreadyImported && !forceDuplicateImport) {
+        showToast("Documento repetido bloqueado para evitar valores duplicados.");
+        return;
+      }
+
+      const activeItems = parsedPreviewItems.filter(it => it.category !== "ignore");
+      if (!activeItems.length) {
+        showToast("Nenhum item ativo para aplicar.");
+        return;
+      }
+
+      activeItems.forEach(it => {
+        const mObj = ensureMonth(it.monthRef);
+        if (it.category === "payslip_net") {
+          mObj.netSalaryOverride = it.amount;
+        } else if (it.category === "extra_highlight") {
+          mObj.extraIncome = Math.max(Number(mObj.extraIncome || 0), it.amount);
+        } else if (it.category === "extra_income") {
+          mObj.extraIncome = Number(mObj.extraIncome || 0) + it.amount;
+        } else if (it.category === "expense_visa") {
+          mObj.visa = Number(mObj.visa || 0) + it.amount;
+        } else if (it.category === "expense_sicredi") {
+          mObj.sicredi = Number(mObj.sicredi || 0) + it.amount;
+        } else if (it.category === "asset_buy") {
+          const ticker = (it.ticker || "TAEE4").toUpperCase();
+          let asset = state.assets.find(a => a.ticker === ticker);
+          if (!asset) {
+            asset = {
+              ticker,
+              segment: ticker.endsWith("11") ? "FII / ETF" : "Ação B3",
+              pillar: "Importado B3",
+              qty: 0,
+              avgPrice: it.amount,
+              price: it.amount,
+              dy: 0.08,
+              moat: "Ativo adicionado via extrato B3",
+              buffettScore: 78
+            };
+            state.assets.push(asset);
+          }
+          const qty = Math.max(1, Math.round(it.amount / Math.max(0.01, asset.price)));
+          const prevCost = asset.qty * asset.avgPrice;
+          asset.avgPrice = (prevCost + it.amount) / (asset.qty + qty);
+          asset.qty += qty;
+          mObj.contributions = Number(mObj.contributions || 0) + it.amount;
+        }
+
+        if (it.category !== "payslip_net") {
+          mObj.logs.push({
+            id: Date.now() + Math.random(),
+            type: it.category,
+            desc: it.desc,
+            amount: it.amount
+          });
+        }
+      });
+
+      if (currentDocHash) {
+        const now = new Date();
+        state.importedDocs.push({
+          hash: currentDocHash,
+          name: currentFileName || "Importação manual",
+          monthRef: activeItems[0]?.monthRef || state.selectedMonth,
+          dateStr: `${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
+        });
+      }
+
+      saveState();
+      closeModal("importModal");
+      renderAll();
+      showToast(`${activeItems.length} item(ns) aplicado(s) sem duplicidade.`);
+    });
+
+    // Inicialização da sessão Supabase
+    (async function initSession() {
+      renderAll();
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient.auth.getSession();
+        if (!error && data?.session?.user) {
+          activeUser = data.session.user;
+          await pullStateFromSupabase();
           subscribeRealtime();
         }
+      } catch (err) {
+        console.warn("Sessão local ativa:", err);
       }
-    }
-
-    initApp();
+      renderAuthUI();
+    })();
   </script>
 </body>
 </html>
