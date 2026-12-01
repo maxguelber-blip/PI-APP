@@ -9,7 +9,7 @@
   <link rel="icon" href="data:," />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -361,11 +361,20 @@
       align-items: center;
       gap: 12px;
       margin-top: 12px;
+      flex-wrap: wrap;
     }
 
     input[type="range"] {
       flex: 1;
+      min-width: 140px;
       accent-color: var(--accent);
+    }
+
+    .goal-num-input {
+      width: 125px !important;
+      padding: 5px 8px !important;
+      font-size: 12px !important;
+      font-weight: 700;
     }
 
     .mini-grid {
@@ -384,6 +393,18 @@
 
     .mini-label { font-size: 11px; color: var(--muted); font-weight: 600; }
     .mini-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
+
+    .top-pick-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
 
     .list-item {
       display: flex;
@@ -521,7 +542,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.6</span>
+            <span class="pill-version">v3.7</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência • Carteira Buffett &amp; Barsi</div>
@@ -567,7 +588,7 @@
           <div class="kpi-sub" id="kpiLiquidezSub">Tesouro Selic 2031 + Caixa disponível</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Previsão até a Meta (<span id="kpiGoalLabel">R$ 100.000</span>)</div>
+          <div class="kpi-label">Previsão até a Meta (<span id="kpiGoalLabel">R$ 1.000.000,00</span>)</div>
           <div class="kpi-value" id="kpiPrazoMeta">—</div>
           <div class="kpi-sub" id="kpiDataMeta">Data estimada: —</div>
         </div>
@@ -578,7 +599,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Radar de Evolução &amp; Constância de Aportes</h2>
-              <p class="card-desc">Acompanha a média real dos seus aportes mensais e simula variação de constância até a meta</p>
+              <p class="card-desc">Recalcula automaticamente a cada extrato ou aporte e projeta metas até R$ 1.000.000,00</p>
             </div>
             <span class="tag tag-ok" id="modeBadge">Média Real Ativa</span>
           </div>
@@ -595,13 +616,14 @@
             </div>
 
             <div class="slider-row">
-              <span style="font-size:12px; color:var(--muted); min-width:130px;">Aporte base (<strong id="simAmountText">R$ 1.000</strong>/mês):</span>
-              <input type="range" id="aporteSlider" min="100" max="5000" step="50" value="1000" />
+              <span style="font-size:12px; color:var(--muted); min-width:130px;">Aporte base (<strong id="simAmountText">R$ 1.000,00</strong>/mês):</span>
+              <input type="range" id="aporteSlider" min="100" max="10000" step="50" value="1000" />
             </div>
 
             <div class="slider-row">
-              <span style="font-size:12px; color:var(--muted); min-width:130px;">Meta financeira (<strong id="goalSliderText">R$ 100.000</strong>):</span>
-              <input type="range" id="goalSlider" min="20000" max="300000" step="5000" value="100000" />
+              <span style="font-size:12px; color:var(--muted); min-width:130px;">Meta financeira (<strong id="goalSliderText">R$ 1.000.000,00</strong>):</span>
+              <input type="range" id="goalSlider" min="20000" max="1000000" step="10000" value="1000000" />
+              <input type="number" id="goalExactInput" class="goal-num-input" min="1000" max="10000000" step="1000" value="1000000" title="Digite a meta exata em R$" />
             </div>
 
             <div class="seg-group">
@@ -618,6 +640,22 @@
         </div>
 
         <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Top 3 Ativos para Próximo Aporte (Dinâmico)</h2>
+                <p class="card-desc">Reage a preço teto, limite de 15%, cotações, câmbio e cenários de mercado/gestão</p>
+              </div>
+              <select id="marketScenarioSelect" style="width:auto; padding:6px 10px; font-size:12px; font-weight:600;">
+                <option value="base">Cenário Base / Neutro</option>
+                <option value="usd_up">Dólar em Alta / Bolsa em Queda</option>
+                <option value="usd_down">Dólar em Queda / Bolsa em Alta</option>
+                <option value="gov_shift">Troca de Gestão / Risco Regulatório</option>
+              </select>
+            </div>
+            <div id="topThreeAssetsBox"></div>
+          </div>
+
           <div class="card">
             <div class="card-header">
               <div>
@@ -980,7 +1018,7 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v36";
+    const STORAGE_KEY = "pi_planejamento_integrado_v37";
 
     const CLEAN_STATE = {
       selectedMonth: "12/2026",
@@ -988,13 +1026,15 @@
       selicBalance: 0,
       cashBalance: 0,
       quotesUpdatedAt: "Sem cotações carregadas",
+      marketScenario: "base",
       importedDocs: [],
       projection: {
         useRealAverage: true,
         manualAmount: 1000,
-        goalAmount: 100000,
+        goalAmount: 1000000,
         constancy: 1.0,
-        monthlyReturnRate: 0.0085
+        monthlyReturnRate: 0.0085,
+        lastAutoUpdateAt: "Aguardando novo extrato ou aporte"
       },
       incomeBase: {
         advance: 0,
@@ -1020,13 +1060,15 @@
       selicBalance: 2185.65,
       cashBalance: 842.66,
       quotesUpdatedAt: "Referência inicial (2026)",
+      marketScenario: "base",
       importedDocs: [],
       projection: {
         useRealAverage: true,
         manualAmount: 1000,
-        goalAmount: 100000,
+        goalAmount: 1000000,
         constancy: 1.0,
-        monthlyReturnRate: 0.0085
+        monthlyReturnRate: 0.0085,
+        lastAutoUpdateAt: "Inicializado com base histórica"
       },
       incomeBase: {
         advance: 1441.37,
@@ -1075,24 +1117,24 @@
         }
       },
       assets: [
-        { ticker: "KNCR11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 18, avgPrice: 105.90, price: 105.95, dy: 0.145, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
-        { ticker: "CMIG4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 113, avgPrice: 12.14, price: 12.37, dy: 0.115, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
-        { ticker: "SNCI11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 12, avgPrice: 90.27, price: 90.27, dy: 0.135, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
-        { ticker: "MXRF11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 81, avgPrice: 9.82, price: 9.87, dy: 0.122, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
-        { ticker: "ITUB4", segment: "Bancos", pillar: "BESST — Bancos", qty: 15, avgPrice: 39.77, price: 42.85, dy: 0.068, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
-        { ticker: "BBSE3", segment: "Seguros", pillar: "BESST — Seguros", qty: 15, avgPrice: 34.86, price: 33.73, dy: 0.105, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
-        { ticker: "TAEE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 35, avgPrice: 13.94, price: 14.31, dy: 0.088, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
-        { ticker: "ITSA4", segment: "Holding", pillar: "BESST — Bancos", qty: 26, avgPrice: 13.60, price: 13.63, dy: 0.082, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
-        { ticker: "KLBN4", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", qty: 131, avgPrice: 3.72, price: 3.55, dy: 0.072, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
-        { ticker: "HGBS11", segment: "FII Shoppings", pillar: "Renda Imobiliária", qty: 25, avgPrice: 20.25, price: 20.77, dy: 0.092, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
-        { ticker: "ISAE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 4, avgPrice: 28.17, price: 28.56, dy: 0.075, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
-        { ticker: "BBAS3", segment: "Bancos", pillar: "BESST — Bancos", qty: 3, avgPrice: 39.18, price: 21.80, dy: 0.095, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
-        { ticker: "CSMG3", segment: "Água e Saneamento", pillar: "BESST — Saneamento", qty: 1, avgPrice: 42.32, price: 53.85, dy: 0.065, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
-        { ticker: "ABEV3", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", qty: 6, avgPrice: 13.70, price: 14.27, dy: 0.062, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
-        { ticker: "PETR4", segment: "Petróleo e Gás", pillar: "Commodities / Energia", qty: 2, avgPrice: 30.83, price: 48.90, dy: 0.110, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
-        { ticker: "UNIP6", segment: "Químicos Diversos", pillar: "Cíclico Industrial", qty: 2, avgPrice: 56.70, price: 61.40, dy: 0.120, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
-        { ticker: "VIVT3", segment: "Telefonia", pillar: "BESST — Telecom", qty: 1, avgPrice: 32.74, price: 37.95, dy: 0.078, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
-        { ticker: "GPUS11", segment: "ETF S&P 500", pillar: "Diversificação Global", qty: 2, avgPrice: 113.60, price: 109.00, dy: 0.015, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
+        { ticker: "KNCR11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 18, avgPrice: 105.90, price: 105.95, dy: 0.145, usdSens: -0.2, govSens: -0.2, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
+        { ticker: "CMIG4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 113, avgPrice: 12.14, price: 12.37, dy: 0.115, usdSens: -0.3, govSens: -0.8, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
+        { ticker: "SNCI11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 12, avgPrice: 90.27, price: 90.27, dy: 0.135, usdSens: -0.2, govSens: -0.2, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
+        { ticker: "MXRF11", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 81, avgPrice: 9.82, price: 9.87, dy: 0.122, usdSens: -0.2, govSens: -0.2, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
+        { ticker: "ITUB4", segment: "Bancos", pillar: "BESST — Bancos", qty: 15, avgPrice: 39.77, price: 42.85, dy: 0.068, usdSens: -0.3, govSens: -0.4, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
+        { ticker: "BBSE3", segment: "Seguros", pillar: "BESST — Seguros", qty: 15, avgPrice: 34.86, price: 33.73, dy: 0.105, usdSens: -0.2, govSens: -0.5, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
+        { ticker: "TAEE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 35, avgPrice: 13.94, price: 14.31, dy: 0.088, usdSens: -0.2, govSens: -0.6, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
+        { ticker: "ITSA4", segment: "Holding", pillar: "BESST — Bancos", qty: 26, avgPrice: 13.60, price: 13.63, dy: 0.082, usdSens: -0.3, govSens: -0.4, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
+        { ticker: "KLBN4", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", qty: 131, avgPrice: 3.72, price: 3.55, dy: 0.072, usdSens: 0.8, govSens: -0.2, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
+        { ticker: "HGBS11", segment: "FII Shoppings", pillar: "Renda Imobiliária", qty: 25, avgPrice: 20.25, price: 20.77, dy: 0.092, usdSens: -0.2, govSens: -0.2, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
+        { ticker: "ISAE4", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 4, avgPrice: 28.17, price: 28.56, dy: 0.075, usdSens: -0.2, govSens: -0.6, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
+        { ticker: "BBAS3", segment: "Bancos", pillar: "BESST — Bancos", qty: 3, avgPrice: 39.18, price: 21.80, dy: 0.095, usdSens: -0.4, govSens: -0.8, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
+        { ticker: "CSMG3", segment: "Água e Saneamento", pillar: "BESST — Saneamento", qty: 1, avgPrice: 42.32, price: 53.85, dy: 0.065, usdSens: -0.2, govSens: -0.7, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
+        { ticker: "ABEV3", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", qty: 6, avgPrice: 13.70, price: 14.27, dy: 0.062, usdSens: -0.4, govSens: -0.2, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
+        { ticker: "PETR4", segment: "Petróleo e Gás", pillar: "Commodities / Energia", qty: 2, avgPrice: 30.83, price: 48.90, dy: 0.110, usdSens: 0.7, govSens: -0.8, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
+        { ticker: "UNIP6", segment: "Químicos Diversos", pillar: "Cíclico Industrial", qty: 2, avgPrice: 56.70, price: 61.40, dy: 0.120, usdSens: 0.6, govSens: -0.3, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
+        { ticker: "VIVT3", segment: "Telefonia", pillar: "BESST — Telecom", qty: 1, avgPrice: 32.74, price: 37.95, dy: 0.078, usdSens: -0.2, govSens: -0.3, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
+        { ticker: "GPUS11", segment: "ETF S&P 500", pillar: "Diversificação Global", qty: 2, avgPrice: 113.60, price: 109.00, dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
       ]
     };
 
@@ -1111,6 +1153,7 @@
       return {
         ...base,
         ...parsed,
+        marketScenario: parsed.marketScenario || base.marketScenario,
         projection: { ...base.projection, ...(parsed.projection || {}) },
         incomeBase: { ...base.incomeBase, ...(parsed.incomeBase || {}) },
         commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
@@ -1135,6 +1178,12 @@
       if (syncCloud && !isApplyingRemote && sbClient && activeUser) {
         pushStateToSupabase();
       }
+    }
+
+    function stampAutoRecalc(reason) {
+      const now = new Date();
+      const stamp = `${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+      state.projection.lastAutoUpdateAt = `${reason} (${stamp})`;
     }
 
     async function pushStateToSupabase() {
@@ -1333,12 +1382,13 @@
       const vals = Object.values(state.months)
         .map(m => Number(m.contributions || 0))
         .filter(v => v > 0);
-      if (!vals.length) return state.projection.manualAmount;
+      if (!vals.length) return Number(state.projection.manualAmount || 1000);
       return vals.reduce((a, b) => a + b, 0) / vals.length;
     }
 
     function calcMonthsToGoal(startWealth, monthlyAvg, monthlyRate, goal) {
       if (startWealth >= goal) return 0;
+      if (monthlyAvg <= 0 && monthlyRate <= 0) return 600;
       let w = startWealth;
       let months = 0;
       const limit = 600;
@@ -1347,6 +1397,118 @@
         months++;
       }
       return months;
+    }
+
+    function getScenarioAdjustment(asset, scenario) {
+      const usdSens = Number(asset.usdSens ?? 0);
+      const govSens = Number(asset.govSens ?? 0);
+      if (scenario === "usd_up") {
+        // Dólar sobe / bolsa recua: favorece ativos protegidos em dólar/commodities, pressiona sensíveis a câmbio
+        const scoreDelta = usdSens * 12;
+        const priceFactor = 1 + (usdSens * 0.04) - (usdSens < 0 ? 0.03 : 0);
+        return { scoreDelta, priceFactor, label: usdSens > 0.3 ? "Favorecido por câmbio/dólar" : "Pressionado por câmbio/bolsa" };
+      }
+      if (scenario === "usd_down") {
+        // Dólar cai / bolsa doméstica sobe: favorece ativos domésticos, reduz atratividade de dólar puro
+        const scoreDelta = (-usdSens) * 10;
+        const priceFactor = 1 - (usdSens * 0.03) + (usdSens < 0 ? 0.025 : 0);
+        return { scoreDelta, priceFactor, label: usdSens < 0 ? "Favorecido por bolsa/real" : "Ajuste cambial desfavorável" };
+      }
+      if (scenario === "gov_shift") {
+        // Troca de gestão / risco regulatório: penaliza exposição estatal/regulatória e valoriza governança/margem
+        const scoreDelta = govSens * 14;
+        const priceFactor = 1 + (govSens * 0.045);
+        return { scoreDelta, priceFactor, label: govSens < -0.4 ? "Sensível a gestão/regulação" : "Resiliente a troca de gestão" };
+      }
+      return { scoreDelta: 0, priceFactor: 1, label: "Cenário base" };
+    }
+
+    function evaluatePortfolioAssets(rvTotal) {
+      const scenario = state.marketScenario || "base";
+      return state.assets.map(a => {
+        const adj = getScenarioAdjustment(a, scenario);
+        const effectivePrice = Math.max(0.01, Number((a.price * adj.priceFactor).toFixed(2)));
+        const val = a.qty * effectivePrice;
+        const pct = rvTotal > 0 ? (val / rvTotal) * 100 : 0;
+        const dy = Number(a.dy || 0);
+        const dpa = effectivePrice * dy;
+        const ceilingPrice = dy > 0 ? dpa / 0.06 : 0;
+        const underCap = pct < 15;
+        const underCeiling = ceilingPrice <= 0 ? (a.ticker === "GPUS11") : (effectivePrice <= ceilingPrice);
+        const goodQuality = Number(a.buffettScore || 0) >= 75;
+        const eligible = underCap && underCeiling && goodQuality && (dy >= 0.05 || a.ticker === "GPUS11");
+
+        const discountPct = ceilingPrice > 0 ? ((ceilingPrice - effectivePrice) / ceilingPrice) * 100 : 0;
+        const capRoomPct = Math.max(0, 15 - pct);
+        const dynamicScore = Math.max(
+          0,
+          Number(a.buffettScore || 75) +
+          adj.scoreDelta +
+          (eligible ? 10 : -25) +
+          Math.min(15, Math.max(-10, discountPct * 0.4)) +
+          Math.min(8, capRoomPct * 0.5)
+        );
+
+        let note = "";
+        if (!underCap) {
+          note = `Concentração ${pct.toFixed(1)}% acima do teto de 15% — pausar aporte para rebalancear.`;
+        } else if (!underCeiling) {
+          note = `Acima do Preço Teto Barsi (${fmtBRL(ceilingPrice)}) — aguardar margem de segurança.`;
+        } else if (!goodQuality) {
+          note = `Score Buffett (${a.buffettScore}/100) abaixo do critério mínimo — acompanhar fundamentos.`;
+        } else {
+          note = `${a.moat} • ${adj.label} • Preço teto ${fmtBRL(ceilingPrice)} (Buffett ${a.buffettScore}/100).`;
+        }
+
+        return {
+          ...a,
+          effectivePrice,
+          val,
+          pct,
+          ceilingPrice,
+          eligible,
+          dynamicScore,
+          discountPct,
+          scenarioLabel: adj.label,
+          note
+        };
+      });
+    }
+
+    function renderTopThreeAssets(enriched) {
+      const box = document.getElementById("topThreeAssetsBox");
+      if (!box) return;
+      if (!enriched.length) {
+        box.innerHTML = `<div class="card-desc">Adicione ou importe ativos para ver os 3 principais candidatos ao próximo aporte.</div>`;
+        return;
+      }
+
+      const candidates = enriched
+        .slice()
+        .sort((a, b) => {
+          if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+          return b.dynamicScore - a.dynamicScore;
+        })
+        .slice(0, 3);
+
+      box.innerHTML = candidates.map((item, idx) => `
+        <div class="top-pick-card">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>#${idx + 1} ${item.ticker}</strong>
+              <span class="tag ${item.eligible ? "tag-ok" : "tag-warn"}">${item.eligible ? "Aportar" : "Aguardar"}</span>
+              <span class="card-desc">${item.segment} • ${item.pct.toFixed(1)}% da carteira</span>
+            </div>
+            <div class="card-desc" style="margin-top:4px;">
+              Cotação: <strong>${fmtBRL(item.effectivePrice)}</strong>${item.ceilingPrice > 0 ? ` • Teto: <strong>${fmtBRL(item.ceilingPrice)}</strong>` : ""} • ${item.scenarioLabel}
+            </div>
+          </div>
+          <div style="text-align:right; font-size:11px; color:var(--muted);">
+            <div>Score Dinâmico</div>
+            <strong style="font-size:13px; color:var(--text);">${item.dynamicScore.toFixed(0)}</strong>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderAll() {
@@ -1368,12 +1530,16 @@
         ? getRealAverageContribution()
         : Number(state.projection.manualAmount || 0);
       const effectiveMonthlyAporte = effectiveBaseAporte * Number(state.projection.constancy || 0);
-      const goalVal = Number(state.projection.goalAmount || 100000);
+      const goalVal = Math.max(1000, Number(state.projection.goalAmount || 1000000));
       const monthsNeeded = calcMonthsToGoal(totalPatrimony, effectiveMonthlyAporte, state.projection.monthlyReturnRate, goalVal);
 
       const years = Math.floor(monthsNeeded / 12);
       const remMonths = monthsNeeded % 12;
-      const prazoText = monthsNeeded >= 600 ? "50+ anos" : `${years}a ${remMonths}m`;
+      const prazoText = totalPatrimony >= goalVal
+        ? "Meta atingida!"
+        : monthsNeeded >= 600
+          ? "50+ anos"
+          : `${years}a ${remMonths}m`;
 
       const [mm, yy] = mKey.split("/").map(Number);
       const estDate = new Date(yy, (mm - 1) + monthsNeeded, 1);
@@ -1396,16 +1562,18 @@
 
       document.getElementById("kpiGoalLabel").textContent = fmtBRL(goalVal);
       document.getElementById("kpiPrazoMeta").textContent = prazoText;
-      document.getElementById("kpiDataMeta").textContent = `Estimativa: ${estLabel} (aporte médio: ${fmtBRL(effectiveMonthlyAporte)}/mês)`;
+      document.getElementById("kpiDataMeta").textContent = `Estimativa: ${estLabel} (aporte: ${fmtBRL(effectiveMonthlyAporte)}/mês)`;
 
       document.getElementById("modeRealBtn").classList.toggle("active", state.projection.useRealAverage);
       document.getElementById("modeSimBtn").classList.toggle("active", !state.projection.useRealAverage);
       document.getElementById("modeBadge").textContent = state.projection.useRealAverage ? "Média Real Ativa" : "Simulação Manual";
 
-      document.getElementById("aporteSlider").value = state.projection.manualAmount;
+      document.getElementById("aporteSlider").value = Math.min(10000, Math.max(100, Number(state.projection.manualAmount || 1000)));
       document.getElementById("simAmountText").textContent = fmtBRL(state.projection.manualAmount);
-      document.getElementById("goalSlider").value = state.projection.goalAmount;
-      document.getElementById("goalSliderText").textContent = fmtBRL(state.projection.goalAmount);
+      document.getElementById("goalSlider").value = Math.min(1000000, Math.max(20000, goalVal));
+      document.getElementById("goalExactInput").value = goalVal;
+      document.getElementById("goalSliderText").textContent = fmtBRL(goalVal);
+      document.getElementById("marketScenarioSelect").value = state.marketScenario || "base";
 
       document.querySelectorAll("[data-const]").forEach(btn => {
         btn.classList.toggle("active", Number(btn.dataset.const) === Number(state.projection.constancy));
@@ -1414,10 +1582,10 @@
       document.getElementById("radarBanner").innerHTML = `
         <strong>Ritmo considerado:</strong> ${fmtBRL(effectiveMonthlyAporte)}/mês
         (${state.projection.useRealAverage ? "calculado pela média real dos seus meses registrados" : `base ${fmtBRL(state.projection.manualAmount)} × ${Math.round(state.projection.constancy * 100)}% de constância`}).
-        Ao variar o aporte mensal no histórico ou na simulação, o horizonte até <strong>${fmtBRL(goalVal)}</strong> se ajusta automaticamente.
+        Meta atual: <strong>${fmtBRL(goalVal)}</strong> • Recálculo automático: <strong>${state.projection.lastAutoUpdateAt || "Ativo"}</strong>.
       `;
 
-      renderChart(totalPatrimony, effectiveBaseAporte);
+      renderChart(totalPatrimony, effectiveBaseAporte, goalVal);
 
       const resPct = state.reserveGoal > 0 ? Math.min(100, (liqTotal / state.reserveGoal) * 100) : 0;
       document.getElementById("reservaAtualTxt").textContent = fmtBRL(liqTotal);
@@ -1439,17 +1607,20 @@
       document.getElementById("sicrediVal").textContent = fmtBRL(mData.sicredi);
       document.getElementById("extraVal").textContent = fmtBRL(mData.extraIncome);
 
+      const enrichedAssets = evaluatePortfolioAssets(rvTotal);
+      renderTopThreeAssets(enrichedAssets);
       renderCommitments();
       renderMonthLogs(mData);
       renderImportedDocs();
-      renderPortfolio(rvTotal);
+      renderPortfolio(enrichedAssets);
       populateTickerSelect();
       renderAuthUI();
     }
 
-    function renderChart(startWealth, baseAporte) {
+    function renderChart(startWealth, baseAporte, goalVal) {
       const ctx = document.getElementById("radarChart").getContext("2d");
-      const horizonMonths = 120;
+      const horizonMonths = goalVal >= 500000 ? 300 : 180;
+      const stepMonths = horizonMonths >= 300 ? 12 : 6;
       const labels = [];
       const currentSeries = [];
       const fullConstSeries = [];
@@ -1467,15 +1638,16 @@
         : baseAporte;
       const halfAporte = fullAporte * 0.5;
 
-      for (let i = 0; i <= horizonMonths; i += 6) {
+      for (let i = 0; i <= horizonMonths; i += stepMonths) {
         if (i > 0) {
-          for (let s = 0; s < 6; s++) {
+          for (let s = 0; s < stepMonths; s++) {
             wCur = wCur * (1 + state.projection.monthlyReturnRate) + curAporte;
             wFull = wFull * (1 + state.projection.monthlyReturnRate) + fullAporte;
             wHalf = wHalf * (1 + state.projection.monthlyReturnRate) + halfAporte;
           }
         }
-        labels.push(i === 0 ? "Hoje" : `${i / 12}a`);
+        const yr = (i / 12).toFixed(1).replace(/\.0$/, "");
+        labels.push(i === 0 ? "Hoje" : `${yr}a`);
         currentSeries.push(Math.round(wCur));
         fullConstSeries.push(Math.round(wFull));
         halfConstSeries.push(Math.round(wHalf));
@@ -1553,6 +1725,7 @@
 
     window.closeCommitment = function(id) {
       state.commitments = state.commitments.filter(c => c.id !== id);
+      stampAutoRecalc("Compromisso encerrado");
       saveState();
       renderAll();
       showToast("Compromisso encerrado e saldo livre atualizado.");
@@ -1594,42 +1767,21 @@
       `).join("");
     }
 
-    function renderPortfolio(rvTotal) {
+    function renderPortfolio(enriched) {
       const tbody = document.getElementById("portfolioBody");
       document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
 
-      if (!state.assets.length) {
+      if (!enriched.length) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato B3 ou lance uma compra.</td></tr>`;
         return;
       }
 
-      const enriched = state.assets.map(a => {
-        const val = a.qty * a.price;
-        const pct = rvTotal > 0 ? (val / rvTotal) * 100 : 0;
-        const dpa = a.price * a.dy;
-        const ceilingPrice = a.dy > 0 ? dpa / 0.06 : 0;
-        const underCap = pct < 15;
-        const goodQuality = a.buffettScore >= 75;
-        const eligible = underCap && goodQuality && (a.dy >= 0.05 || a.ticker === "GPUS11");
-
-        let note = "";
-        if (!underCap) {
-          note = `Concentração ${pct.toFixed(1)}% acima do teto de 15% — pausar aporte para rebalancear.`;
-        } else if (ceilingPrice > 0 && a.price > ceilingPrice) {
-          note = `Acima do Preço Teto Barsi (${fmtBRL(ceilingPrice)}) — avaliar margem de segurança.`;
-        } else {
-          note = `${a.moat} • Preço teto ${fmtBRL(ceilingPrice)} (Buffett ${a.buffettScore}/100).`;
-        }
-
-        return { ...a, val, pct, ceilingPrice, eligible, note };
-      });
-
-      enriched.sort((a, b) => {
+      const sorted = enriched.slice().sort((a, b) => {
         if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
-        return b.buffettScore - a.buffettScore;
+        return b.dynamicScore - a.dynamicScore;
       });
 
-      tbody.innerHTML = enriched.map(a => `
+      tbody.innerHTML = sorted.map(a => `
         <tr>
           <td>
             <span class="tag ${a.eligible ? "tag-ok" : "tag-warn"}">
@@ -1640,7 +1792,7 @@
           <td>${a.segment}</td>
           <td>${a.qty}</td>
           <td>${fmtBRL(a.avgPrice)}</td>
-          <td>${fmtBRL(a.price)}</td>
+          <td>${fmtBRL(a.effectivePrice)}</td>
           <td>${a.ceilingPrice > 0 ? fmtBRL(a.ceilingPrice) : "—"}</td>
           <td>${a.pct.toFixed(1)}%</td>
           <td style="white-space:normal; min-width:240px; color:var(--muted); font-size:12px;">${a.note}</td>
@@ -1703,6 +1855,19 @@
 
     document.getElementById("goalSlider").addEventListener("input", e => {
       state.projection.goalAmount = Number(e.target.value);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("goalExactInput").addEventListener("change", e => {
+      const val = Math.max(1000, Number(e.target.value) || 1000000);
+      state.projection.goalAmount = val;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("marketScenarioSelect").addEventListener("change", e => {
+      state.marketScenario = e.target.value;
       saveState();
       renderAll();
     });
@@ -1834,6 +1999,7 @@
       try {
         const txt = await file.text();
         state = normalizeImportedState(JSON.parse(txt));
+        stampAutoRecalc("Backup restaurado");
         saveState(true);
         document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
         renderAll();
@@ -1847,6 +2013,7 @@
       try {
         const raw = document.getElementById("syncJsonBox").value;
         state = normalizeImportedState(JSON.parse(raw));
+        stampAutoRecalc("JSON aplicado");
         saveState(true);
         closeModal("syncModal");
         renderAll();
@@ -1920,6 +2087,7 @@
       });
 
       state.selectedMonth = mmYYYY;
+      stampAutoRecalc(`Novo lançamento em ${mmYYYY}`);
       saveState();
       closeModal("launchModal");
       e.target.reset();
@@ -1942,6 +2110,7 @@
         installments
       });
 
+      stampAutoRecalc("Novo compromisso fixo");
       saveState();
       closeModal("commitmentModal");
       e.target.reset();
@@ -1951,14 +2120,15 @@
 
     document.getElementById("refreshQuotesBtn").addEventListener("click", () => {
       state.assets = state.assets.map(a => {
-        const delta = 1 + ((Math.random() - 0.48) * 0.015);
+        const delta = 1 + ((Math.random() - 0.48) * 0.025);
         return { ...a, price: Number((a.price * delta).toFixed(2)) };
       });
       const now = new Date();
       state.quotesUpdatedAt = `${now.toLocaleDateString("pt-BR")} às ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+      stampAutoRecalc("Atualização de cotações");
       saveState();
       renderAll();
-      showToast("Cotações de referência atualizadas com carimbo de data/hora.");
+      showToast("Cotações atualizadas e ranking/meta recalculados.");
     });
 
     // Importação
@@ -2282,6 +2452,8 @@
               avgPrice: it.amount,
               price: it.amount,
               dy: 0.08,
+              usdSens: ticker.endsWith("11") ? 0.5 : -0.2,
+              govSens: -0.2,
               moat: "Ativo adicionado via extrato B3",
               buffettScore: 78
             };
@@ -2314,10 +2486,11 @@
         });
       }
 
+      stampAutoRecalc(`Anexo "${currentFileName || "importado"}"`);
       saveState();
       closeModal("importModal");
       renderAll();
-      showToast(`${activeItems.length} item(ns) aplicado(s) sem duplicidade.`);
+      showToast(`${activeItems.length} item(ns) aplicado(s) e meta recalculada.`);
     });
 
     // Inicialização da sessão Supabase
