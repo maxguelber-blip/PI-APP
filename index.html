@@ -213,7 +213,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -234,7 +234,7 @@
     }
 
     .kpi-value {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       letter-spacing: -0.4px;
     }
@@ -468,7 +468,7 @@
 
     .modal {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
@@ -543,7 +543,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.8</span>
+            <span class="pill-version">v3.9</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência • Carteira Buffett &amp; Barsi</div>
@@ -587,6 +587,11 @@
           <div class="kpi-label">Liquidez de Emergência</div>
           <div class="kpi-value" id="kpiLiquidez">R$ 0,00</div>
           <div class="kpi-sub" id="kpiLiquidezSub">Tesouro Selic 2031 + Caixa disponível</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Dividendos / Renda Passiva Est.</div>
+          <div class="kpi-value" id="kpiDividendos">R$ 0,00/mês</div>
+          <div class="kpi-sub" id="kpiDividendosSub">Projeção mensal pela carteira atual</div>
         </div>
         <div class="card">
           <div class="kpi-label">Previsão até a Meta (<span id="kpiGoalLabel">R$ 1.000.000,00</span>)</div>
@@ -699,6 +704,10 @@
                 <h2 class="card-title">Pulso do Orçamento Mensal</h2>
                 <p class="card-desc" id="pulsoDesc">Comprometimento da renda no mês selecionado</p>
               </div>
+              <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-size:12px; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="advanceToggleCheckbox" style="width:auto;" />
+                Recebe adiantamento dia 15
+              </label>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
               <span id="gastosMesTxt">Gastos: R$ 0,00</span>
@@ -727,7 +736,7 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Top 3 Ativos para Próximo Aporte (Dinâmico)</h2>
-                <p class="card-desc">Reage a preço teto, limite de 15%, cotações, câmbio e cenários de mercado/gestão</p>
+                <p class="card-desc">Reage a preço teto, limite de concentração, cotações, câmbio e cenários</p>
               </div>
               <select id="marketScenarioSelect" style="width:auto; padding:6px 10px; font-size:12px; font-weight:600;">
                 <option value="base">Cenário Base / Neutro</option>
@@ -765,7 +774,7 @@
           </div>
           <div id="monthHistoryList"></div>
           <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-            <strong style="font-size:13px;">Documentos Importados (Controle anti-duplicidade)</strong>
+            <strong style="font-size:13px;">Documentos Importados (Controle anti-duplicidade &amp; exclusão)</strong>
             <div id="importedDocsList" style="margin-top:6px;"></div>
           </div>
         </div>
@@ -777,10 +786,19 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Qualificação da Carteira — Buffett &amp; Barsi + Concentração Máxima (15%)</h2>
+            <h2 class="card-title">Qualificação da Carteira — Buffett &amp; Barsi</h2>
             <p class="card-desc">Ativos elegíveis para aporte aparecem primeiro; Preço Teto = DPA / 6% ao ano</p>
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-size:12px;">
+              Teto de posição:
+              <select id="concentrationCapSelect" style="width:auto; padding:5px 8px; font-size:12px;">
+                <option value="15">15% (Padrão)</option>
+                <option value="20">20% (Moderado)</option>
+                <option value="25">25% (Concentrado)</option>
+                <option value="100">Sem trava de % (Só Preço Teto)</option>
+              </select>
+            </label>
             <span class="card-desc" id="quotesTimestamp">Cotações: referência inicial</span>
             <button class="btn btn-accent" id="refreshQuotesBtn">Atualizar Cotações</button>
           </div>
@@ -863,8 +881,8 @@
     <div class="modal">
       <div class="card-header">
         <div>
-          <h3 class="card-title">Importar Anexo com Prévia Item a Item</h3>
-          <p class="card-desc">Lê PDF, DOCX, XLS/XLSX, CSV, TXT e JSON • Filtra saldos/totais e bloqueia duplicidade</p>
+          <h3 class="card-title">Importar Anexo com Prévia &amp; Cruzamento de Dados</h3>
+          <p class="card-desc">Lê proventos/descontos do contra-cheque, cruza com lançamentos existentes e bloqueia duplicidade</p>
         </div>
         <button class="btn" data-close="importModal">✕</button>
       </div>
@@ -879,7 +897,7 @@
 
       <div style="margin-top:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <label style="margin:0;">Conteúdo extraído / linhas do extrato</label>
+          <label style="margin:0;">Conteúdo extraído / linhas do documento</label>
           <button type="button" class="btn" id="fillSampleBtn" style="padding:4px 10px; font-size:11px;">Preencher exemplo</button>
         </div>
         <textarea id="importText" placeholder="Cole aqui o texto ou linhas do contra-cheque, fatura ou extrato..."></textarea>
@@ -887,7 +905,7 @@
 
       <div class="controls-box" style="margin-top:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:13px;">Prévia Detalhada (Ajuste o destino se necessário)</strong>
+          <strong style="font-size:13px;">Prévia Detalhada &amp; Cruzamento (Ajuste o destino se necessário)</strong>
           <span class="tag tag-ok" id="previewCount">0 itens</span>
         </div>
         <div id="previewMetaNote" class="card-desc" style="margin-top:4px;"></div>
@@ -1044,7 +1062,7 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v38";
+    const STORAGE_KEY = "pi_planejamento_integrado_v39";
 
     const CLEAN_STATE = {
       selectedMonth: "12/2026",
@@ -1053,6 +1071,7 @@
       cashBalance: 0,
       quotesUpdatedAt: "Sem cotações carregadas",
       marketScenario: "base",
+      concentrationCapPct: 15,
       importedDocs: [],
       projection: {
         useRealAverage: true,
@@ -1063,6 +1082,7 @@
         lastAutoUpdateAt: "Aguardando novo extrato ou aporte"
       },
       incomeBase: {
+        receivesAdvance: false,
         advance: 0,
         salary: 0
       },
@@ -1087,6 +1107,7 @@
       cashBalance: 842.66,
       quotesUpdatedAt: "Referência inicial (2026)",
       marketScenario: "base",
+      concentrationCapPct: 15,
       importedDocs: [],
       projection: {
         useRealAverage: true,
@@ -1097,6 +1118,7 @@
         lastAutoUpdateAt: "Inicializado com base histórica"
       },
       incomeBase: {
+        receivesAdvance: true,
         advance: 1441.37,
         salary: 3536.94
       },
@@ -1180,6 +1202,7 @@
         ...base,
         ...parsed,
         marketScenario: parsed.marketScenario || base.marketScenario,
+        concentrationCapPct: parsed.concentrationCapPct !== undefined ? Number(parsed.concentrationCapPct) : base.concentrationCapPct,
         projection: { ...base.projection, ...(parsed.projection || {}) },
         incomeBase: { ...base.incomeBase, ...(parsed.incomeBase || {}) },
         commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
@@ -1400,8 +1423,22 @@
       return state.assets.reduce((acc, a) => acc + a.qty * a.price, 0);
     }
 
+    function getEstimatedMonthlyDividends() {
+      const annual = state.assets.reduce((acc, a) => acc + (a.qty * a.price * Number(a.dy || 0)), 0);
+      return annual / 12;
+    }
+
     function getLiquidityTotal() {
       return state.selicBalance + state.cashBalance;
+    }
+
+    function getBaseMonthlySalary(mData) {
+      if (mData.netSalaryOverride !== null && mData.netSalaryOverride !== undefined) {
+        return Number(mData.netSalaryOverride);
+      }
+      const adv = state.incomeBase.receivesAdvance ? Number(state.incomeBase.advance || 0) : 0;
+      const sal = Number(state.incomeBase.salary || 0);
+      return adv + sal;
     }
 
     function getRealAverageContribution() {
@@ -1448,6 +1485,7 @@
 
     function evaluatePortfolioAssets(rvTotal) {
       const scenario = state.marketScenario || "base";
+      const capPct = Number(state.concentrationCapPct || 15);
       return state.assets.map(a => {
         const adj = getScenarioAdjustment(a, scenario);
         const effectivePrice = Math.max(0.01, Number((a.price * adj.priceFactor).toFixed(2)));
@@ -1456,13 +1494,13 @@
         const dy = Number(a.dy || 0);
         const dpa = effectivePrice * dy;
         const ceilingPrice = dy > 0 ? dpa / 0.06 : 0;
-        const underCap = pct < 15;
+        const underCap = capPct >= 100 ? true : (pct < capPct);
         const underCeiling = ceilingPrice <= 0 ? (a.ticker === "GPUS11") : (effectivePrice <= ceilingPrice);
         const goodQuality = Number(a.buffettScore || 0) >= 75;
         const eligible = underCap && underCeiling && goodQuality && (dy >= 0.05 || a.ticker === "GPUS11");
 
         const discountPct = ceilingPrice > 0 ? ((ceilingPrice - effectivePrice) / ceilingPrice) * 100 : 0;
-        const capRoomPct = Math.max(0, 15 - pct);
+        const capRoomPct = capPct >= 100 ? 10 : Math.max(0, capPct - pct);
         const dynamicScore = Math.max(
           0,
           Number(a.buffettScore || 75) +
@@ -1474,7 +1512,7 @@
 
         let note = "";
         if (!underCap) {
-          note = `Concentração ${pct.toFixed(1)}% acima do teto de 15% — pausar aporte para rebalancear.`;
+          note = `Concentração ${pct.toFixed(1)}% acima do teto configurado (${capPct}%) — pausar/reduzir ritmo.`;
         } else if (!underCeiling) {
           note = `Acima do Preço Teto Barsi (${fmtBRL(ceilingPrice)}) — aguardar margem de segurança.`;
         } else if (!goodQuality) {
@@ -1540,11 +1578,9 @@
       const rvTotal = getPortfolioTotal();
       const liqTotal = getLiquidityTotal();
       const totalPatrimony = rvTotal + liqTotal;
+      const estMonthlyDiv = getEstimatedMonthlyDividends();
 
-      const baseDefault = Number(state.incomeBase.advance || 0) + Number(state.incomeBase.salary || 0);
-      const receitaLiquidaMes = mData.netSalaryOverride !== null && mData.netSalaryOverride !== undefined
-        ? Number(mData.netSalaryOverride)
-        : baseDefault;
+      const receitaLiquidaMes = getBaseMonthlySalary(mData);
       const commTotal = state.commitments.reduce((acc, c) => acc + Number(c.value || 0), 0);
       const gastosMes = commTotal + Number(mData.visa || 0) + Number(mData.sicredi || 0);
       const saldoLivre = receitaLiquidaMes - gastosMes;
@@ -1583,6 +1619,9 @@
       document.getElementById("kpiLiquidez").textContent = fmtBRL(liqTotal);
       document.getElementById("kpiLiquidezSub").textContent = `Selic ${fmtBRL(state.selicBalance)} + Caixa ${fmtBRL(state.cashBalance)}`;
 
+      document.getElementById("kpiDividendos").textContent = `${fmtBRL(estMonthlyDiv)}/mês`;
+      document.getElementById("kpiDividendosSub").textContent = `Anual est.: ${fmtBRL(estMonthlyDiv * 12)} (DY médio ponderado)`;
+
       document.getElementById("kpiGoalLabel").textContent = fmtBRL(goalVal);
       document.getElementById("kpiPrazoMeta").textContent = prazoText;
       document.getElementById("kpiDataMeta").textContent = `Estimativa: ${estLabel} (aporte: ${fmtBRL(effectiveMonthlyAporte)}/mês)`;
@@ -1592,6 +1631,9 @@
       document.getElementById("gapToGoalVal").textContent = fmtBRL(gapToGoal);
       document.getElementById("goalProgressPctVal").textContent = `${goalPct.toFixed(1)}%`;
       document.getElementById("lastAutoMiniVal").textContent = state.projection.lastAutoUpdateAt || "Ativo";
+
+      document.getElementById("advanceToggleCheckbox").checked = Boolean(state.incomeBase.receivesAdvance);
+      document.getElementById("concentrationCapSelect").value = String(state.concentrationCapPct || 15);
 
       document.getElementById("modeRealBtn").classList.toggle("active", state.projection.useRealAverage);
       document.getElementById("modeSimBtn").classList.toggle("active", !state.projection.useRealAverage);
@@ -1785,16 +1827,30 @@
         wrap.innerHTML = `<div class="card-desc">Nenhum documento importado registrado ainda.</div>`;
         return;
       }
-      wrap.innerHTML = docs.slice().reverse().slice(0, 6).map(d => `
-        <div class="list-item" style="padding:7px 0;">
+      wrap.innerHTML = docs.slice().reverse().map(d => `
+        <div class="list-item" style="padding:8px 0;">
           <div>
             <strong style="font-size:12px;">${d.name || "Documento sem nome"}</strong>
             <div class="card-desc">${d.monthRef} • Hash ${d.hash} • ${d.dateStr}</div>
           </div>
-          <span class="tag tag-ok">Registrado</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="tag tag-ok">Registrado</span>
+            <button class="btn btn-danger-soft" style="padding:4px 8px; font-size:11px;" onclick="deleteImportedDoc('${d.hash}')">Eliminar</button>
+          </div>
         </div>
       `).join("");
     }
+
+    window.deleteImportedDoc = function(hash) {
+      const target = state.importedDocs.find(d => d.hash === hash);
+      if (!target) return;
+      if (!confirm(`Remover o registro do anexo "${target.name}"? (Os lançamentos já aplicados permanecem no histórico, salvo se você zerar/ajustar).`)) return;
+      state.importedDocs = state.importedDocs.filter(d => d.hash !== hash);
+      stampAutoRecalc(`Anexo "${target.name}" removido`);
+      saveState();
+      renderAll();
+      showToast("Anexo removido da lista de importados.");
+    };
 
     function renderPortfolio(enriched) {
       const tbody = document.getElementById("portfolioBody");
@@ -1858,6 +1914,20 @@
     document.getElementById("nextMonthBtn").addEventListener("click", () => {
       state.selectedMonth = shiftMonth(state.selectedMonth, 1);
       ensureMonth(state.selectedMonth);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("advanceToggleCheckbox").addEventListener("change", e => {
+      state.incomeBase.receivesAdvance = Boolean(e.target.checked);
+      stampAutoRecalc(state.incomeBase.receivesAdvance ? "Adiantamento dia 15 ativado" : "Adiantamento dia 15 desativado");
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("concentrationCapSelect").addEventListener("change", e => {
+      state.concentrationCapPct = Number(e.target.value);
+      stampAutoRecalc(`Teto de concentração ajustado (${state.concentrationCapPct}%)`);
       saveState();
       renderAll();
     });
@@ -2239,11 +2309,12 @@
     document.getElementById("fillSampleBtn").addEventListener("click", () => {
       const sample = [
         "CONTRACHEQUE MES/ANO 12/2026",
-        "1ª PARC 13º SAL 1.950,61",
-        "SALARIO BASICO MENSAL 4.834,92",
+        "SALARIO BASE 4.834,92",
         "ADICIONAL PERICULOSIDADE 1.450,48",
-        "LIQUIDO A RECEBER: 5.074,39",
-        "SALDO DEVEDOR BENEFICIOS: 842,91"
+        "1ª PARC 13º SAL 1.950,61",
+        "INSS -642,10",
+        "IRRF -519,52",
+        "LIQUIDO A RECEBER: 5.074,39"
       ].join("\n");
       currentFileName = "exemplo_contracheque_12_2026.txt";
       document.getElementById("fileStatus").textContent = `Exemplo: ${currentFileName}`;
@@ -2257,6 +2328,12 @@
 
     function parseMoneyPt(str) {
       return Number(String(str).replace(/\./g, "").replace(",", "."));
+    }
+
+    function hasExistingMatch(monthRef, amount) {
+      const mObj = state.months[monthRef];
+      if (!mObj || !Array.isArray(mObj.logs)) return false;
+      return mObj.logs.some(l => Math.abs(Number(l.amount || 0) - Number(amount || 0)) < 0.02);
     }
 
     function runAnalysis(raw, fileName) {
@@ -2310,6 +2387,8 @@
         const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         let netVal = null;
         let extra13OrPlr = 0;
+        let grossSum = 0;
+        let discountSum = 0;
 
         for (const line of lines) {
           const u = line.toUpperCase();
@@ -2318,15 +2397,18 @@
           }
           const nums = line.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);
           if (!nums || !nums.length) continue;
+          const lastVal = parseMoneyPt(nums[nums.length - 1]);
 
           if (u.includes("LIQUIDO A RECEBER") || u.includes("LÍQUIDO A RECEBER")) {
-            netVal = parseMoneyPt(nums[nums.length - 1]);
-          }
-          if (u.includes("13º") || u.includes("13°") || u.includes("13 SAL") || u.includes("13º SAL") || u.includes("PLR")) {
-            const v = parseMoneyPt(nums[nums.length - 1]);
-            if (v > 0 && v < 100000) {
-              extra13OrPlr += v;
+            netVal = lastVal;
+          } else if (u.includes("13º") || u.includes("13°") || u.includes("13 SAL") || u.includes("13º SAL") || u.includes("PLR")) {
+            if (lastVal > 0 && lastVal < 100000) {
+              extra13OrPlr += lastVal;
             }
+          } else if (line.includes("-") || u.includes("INSS") || u.includes("IRRF") || u.includes("DESC") || u.includes("PENSAO") || u.includes("PENSÃO")) {
+            discountSum += Math.abs(lastVal);
+          } else if (u.includes("SALARIO") || u.includes("SALÁRIO") || u.includes("ADICIONAL") || u.includes("HORA EXTRA") || u.includes("PROVENT")) {
+            grossSum += Math.abs(lastVal);
           }
         }
 
@@ -2339,16 +2421,24 @@
           if (m13) extra13OrPlr = parseMoneyPt(m13[1]);
         }
 
+        const computedCheck = grossSum > 0 ? Math.max(0, grossSum - discountSum) : null;
+        const diffCheck = (netVal !== null && computedCheck !== null) ? Math.abs(netVal - computedCheck) : 0;
+
         if (netVal !== null && netVal > 0) {
+          const advNote = state.incomeBase.receivesAdvance
+            ? "Adiantamento dia 15 ativo no cadastro; não soma em dobro sobre o líquido do contra-cheque."
+            : "Sem adiantamento dia 15 ativo (respeita quem não recebe adiantamento).";
+          const auditNote = computedCheck !== null
+            ? ` Conferência proventos (${fmtBRL(grossSum)}) − descontos (${fmtBRL(discountSum)}) = ${fmtBRL(computedCheck)}${diffCheck > 5 ? " (diferença por rubricas extras/parcelas)" : " (conferido)"}.`
+            : "";
+
           items.push({
             id: 1,
             monthRef: defaultMonth,
             amount: netVal,
             category: "payslip_net",
             desc: `Líquido a Receber (Contra-Cheque ${defaultMonth})`,
-            detail: extra13OrPlr > 0
-              ? `Substitui a base salarial do mês sem somar adiantamento à parte e já destaca ${fmtBRL(extra13OrPlr)} de 13º/PLR sem duplicar.`
-              : "Substitui a base salarial do mês sem somar adiantamento à parte."
+            detail: `${advNote}${auditNote}`
           });
         }
 
@@ -2363,7 +2453,7 @@
           });
         }
 
-        metaNote = "Modo Contra-Cheque: Líquido a Receber não soma o adiantamento quinzenal separadamente; saldos devedores/avisos ignorados.";
+        metaNote = "Modo Contra-Cheque: lê proventos e descontos, valida o Líquido a Receber e respeita a opção de adiantamento.";
       } else {
         const rawLines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         rawLines.forEach((line, idx) => {
@@ -2388,11 +2478,9 @@
 
           const lMonthMatch = line.match(/(\d{2})\/(\d{2})\/(\d{4})/);
           const monthRef = lMonthMatch ? `${lMonthMatch[2]}/${lMonthMatch[3]}` : defaultMonth;
-          // Captura apenas valores monetários com vírgula decimal (ex.: 1.250,00 ou 89,90), evitando datas/códigos/saldos soltos
           const moneyMatches = line.match(/(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}/g);
           if (!moneyMatches || !moneyMatches.length) return;
 
-          // Em extratos bancários, o penúltimo valor costuma ser o lançamento e o último o saldo; se houver só 1, usa ele
           const rawCandidate = moneyMatches.length >= 2
             ? moneyMatches[moneyMatches.length - 2]
             : moneyMatches[0];
@@ -2424,6 +2512,11 @@
             category = u.includes("SICREDI") ? "expense_sicredi" : "expense_visa";
           }
 
+          const matchedExisting = hasExistingMatch(monthRef, amount);
+          if (matchedExisting && category !== "ignore") {
+            category = "ignore";
+          }
+
           items.push({
             id: idx + 1,
             monthRef,
@@ -2431,13 +2524,15 @@
             category,
             ticker: detectedTicker || "TAEE4",
             desc: line.slice(0, 75),
-            detail: category === "ignore"
-              ? "Linha neutra/informativa — marcada como Ignorar (altere se for lançamento real)."
-              : "Lançamento detectado — confira ou ajuste o destino antes de aplicar."
+            detail: matchedExisting
+              ? "Cruzamento: já existe lançamento com valor similar neste mês — marcado como Ignorar para evitar duplicidade."
+              : category === "ignore"
+                ? "Linha neutra/informativa — marcada como Ignorar (altere se for lançamento real)."
+                : "Lançamento novo — confira ou ajuste o destino antes de aplicar."
           });
         });
 
-        metaNote = "Modo Extrato Bancário / Cartão / B3: saldos, dados cadastrais e linhas neutras são filtrados para evitar distorção no orçamento.";
+        metaNote = "Modo Extrato / Fatura: cruza valores já existentes no mês e ignora saldos/linhas neutras.";
       }
 
       parsedPreviewItems = items;
