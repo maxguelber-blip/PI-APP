@@ -256,6 +256,16 @@
       margin-bottom: 14px;
     }
 
+    .quote-banner {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
     .progress-track {
       height: 10px;
       background: #e2e8f0;
@@ -320,6 +330,11 @@
       color: var(--info);
     }
 
+    .pill-past {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
     .inline-input {
       width: 105px;
       padding: 5px 8px;
@@ -355,7 +370,7 @@
       background: var(--card);
       border-radius: 14px;
       width: 100%;
-      max-width: 620px;
+      max-width: 700px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 20px;
@@ -407,6 +422,35 @@
       color: #92400e;
     }
 
+    .alert-info {
+      background: var(--info-soft);
+      border-color: #bae6fd;
+      color: #075985;
+    }
+
+    .preview-list {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .preview-item {
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-item:last-child {
+      border-bottom: none;
+    }
+
     .divider {
       height: 1px;
       background: var(--border);
@@ -435,13 +479,13 @@
             <strong>Planejamento Integrado</strong>
             <span id="syncBadge" class="badge badge-warn">Modo Local</span>
           </div>
-          <div class="subtitle">Orçamento Mensal • Reserva de Emergência • Carteira</div>
+          <div class="subtitle">Alimentado por Anexos • Visão &amp; Radar • Compromissos &amp; Fluxo • Carteira</div>
         </div>
       </div>
 
       <nav class="nav-tabs" aria-label="Abas principais">
-        <button class="tab-btn active" data-tab="visao" onclick="switchTab('visao')">Visão & Radar</button>
-        <button class="tab-btn" data-tab="fluxo" onclick="switchTab('fluxo')">Compromissos & Fluxo</button>
+        <button class="tab-btn active" data-tab="visao" onclick="switchTab('visao')">Visão &amp; Radar</button>
+        <button class="tab-btn" data-tab="fluxo" onclick="switchTab('fluxo')">Compromissos &amp; Fluxo</button>
         <button class="tab-btn" data-tab="carteira" onclick="switchTab('carteira')">Carteira</button>
       </nav>
     </header>
@@ -454,9 +498,8 @@
       </div>
 
       <div class="action-box">
-        <button class="btn" onclick="openModal('cloudModal')">Nuvem & Backup</button>
-        <button class="btn" onclick="openModal('attachModal')">Importar Anexo</button>
-        <button class="btn btn-primary" onclick="openModal('txModal')">+ Lançamento</button>
+        <button class="btn" onclick="openModal('cloudModal')">Nuvem &amp; Backup</button>
+        <button class="btn btn-primary" onclick="openModal('attachModal')">+ Importar Anexo</button>
       </div>
     </div>
 
@@ -466,7 +509,7 @@
         <div class="card">
           <div class="card-label">Patrimônio Total Consolidado</div>
           <div class="card-value" id="kpiPatrimonio">R$ 0,00</div>
-          <div class="card-sub" id="kpiPatrimonioSub">RV R$ 0,00 + Liquidez R$ 0,00</div>
+          <div class="card-sub" id="kpiPatrimonioSub">Ativos/RV R$ 0,00 + Liquidez R$ 0,00</div>
         </div>
 
         <div class="card">
@@ -490,8 +533,8 @@
 
       <div class="grid-2">
         <div class="card">
-          <div class="section-title">Reserva de Emergência</div>
-          <div class="section-desc">Acompanhamento direto da liquidez disponível frente ao objetivo definido.</div>
+          <div class="section-title">Reserva &amp; Meta Patrimonial</div>
+          <div class="section-desc">Acompanhamento direto do patrimônio frente ao objetivo definido.</div>
           <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
             <span id="resAtualTexto">R$ 0,00</span>
             <span id="resMetaTexto">Meta: R$ 0,00</span>
@@ -512,13 +555,13 @@
           <div class="progress-track">
             <div class="progress-fill" id="pulsoBarra" style="width: 0%;"></div>
           </div>
-          <div class="card-sub" id="pulsoDetalhe">Abra "Compromissos & Fluxo" para conferir salários, faturas e pagamentos.</div>
+          <div class="card-sub" id="pulsoDetalhe">Alimentado automaticamente pelos anexos de contracheques, faturas e extratos.</div>
         </div>
       </div>
 
       <div class="card">
-        <div class="section-title">Projeção da Meta & Tempo Estimado</div>
-        <div class="section-desc">Estimativa de prazo para alcançar a meta definida com base na liquidez atual e no saldo livre positivo do mês.</div>
+        <div class="section-title">Projeção da Meta &amp; Tempo Estimado</div>
+        <div class="section-desc">Estimativa de prazo para alcançar a meta com base no patrimônio atual e no saldo livre positivo do mês.</div>
         <div class="grid-4" style="margin-bottom:0;">
           <div>
             <div class="card-label">Status do Mês</div>
@@ -550,12 +593,12 @@
         <div class="card">
           <div class="card-label">Receitas no Mês</div>
           <div class="card-value text-pos" id="fluxoReceitas">R$ 0,00</div>
-          <div class="card-sub">Salários e entradas registradas</div>
+          <div class="card-sub">Contracheques e entradas do mês</div>
         </div>
         <div class="card">
           <div class="card-label">Total Previsto / Faturas</div>
           <div class="card-value" id="fluxoPrevisto">R$ 0,00</div>
-          <div class="card-sub">Despesas e faturas do mês</div>
+          <div class="card-sub">Faturas e despesas do mês</div>
         </div>
         <div class="card">
           <div class="card-label">Total Pago no Mês</div>
@@ -572,19 +615,20 @@
       <div class="card" style="margin-bottom: 16px;">
         <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
-            <div class="section-title">Receitas, Despesas e Compromissos Detalhados</div>
-            <div class="section-desc" style="margin-bottom:0;">Salários/receitas e despesas/faturas do mês selecionado.</div>
+            <div class="section-title">Receitas, Despesas e Compromissos (Via Anexos)</div>
+            <div class="section-desc" style="margin-bottom:0;">Diferencia registros Novos, Passados (competência anterior) e repetidos.</div>
           </div>
-          <button class="btn btn-primary" onclick="openModal('txModal')">+ Nova Receita / Despesa</button>
+          <button class="btn btn-primary" onclick="openModal('attachModal')">+ Importar Anexo</button>
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Descrição / Tipo</th>
+                <th>Descrição / Origem</th>
                 <th>Modalidade</th>
-                <th>Valor Previsto</th>
+                <th>Temporalidade</th>
+                <th>Valor</th>
                 <th>Status</th>
                 <th>Valor Pago / Recebido</th>
                 <th>Ações</th>
@@ -597,15 +641,15 @@
 
       <div class="card">
         <div class="section-title">Anexos Importados</div>
-        <div class="section-desc">Direcionamento automático entre Compromissos & Fluxo e Carteira, com exclusão e controle de duplicidade.</div>
+        <div class="section-desc">Classificação entre Novo, Passado ou Repetido, com direcionamento automático e exclusão.</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Arquivo</th>
-                <th>Destino & Condição</th>
-                <th>Valor Identificado</th>
-                <th>Data</th>
+                <th>Destino &amp; Classificação</th>
+                <th>Situação Temporal</th>
+                <th>Valor</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -615,59 +659,66 @@
       </div>
     </section>
 
-    <!-- ABA 3: CARTEIRA & RESERVA -->
+    <!-- ABA 3: CARTEIRA -->
     <section id="tab-carteira" class="hidden">
-      <div class="grid-2">
-        <div class="card">
-          <div class="section-title">Liquidez & Meta</div>
-          <div class="section-desc">Ajuste saldos de liquidez e a meta para cálculo da projeção.</div>
-          <div class="form-grid">
-            <div>
-              <label>Reserva / Liquidez (R$)</label>
-              <input id="inputReserveBalance" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
-            </div>
-            <div>
-              <label>Caixa Disponível (R$)</label>
-              <input id="inputCashBalance" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
-            </div>
-            <div>
-              <label>Meta de Reserva / Patrimônio (R$)</label>
-              <input id="inputReserveGoal" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
-            </div>
-          </div>
-        </div>
+      <div class="quote-banner">
+        <strong>Filosofia de Carteira — Warren Buffett &amp; Luiz Barsi:</strong> foco em negócios sólidos, compra disciplinada de ativos geradores de valor e construção contínua de renda passiva via dividendos e proventos ao longo do tempo.
+      </div>
 
+      <div class="grid-4">
         <div class="card">
-          <div class="section-title">Adicionar Ativo (Renda Variável)</div>
-          <div class="section-desc">Cadastre posições para compor o patrimônio consolidado.</div>
-          <div class="form-grid">
-            <div>
-              <label>Ticker / Nome</label>
-              <input id="assetTicker" class="field-input" placeholder="Ex.: TAEE4" />
-            </div>
-            <div>
-              <label>Quantidade</label>
-              <input id="assetQty" class="field-input" type="number" step="any" placeholder="0" />
-            </div>
-            <div>
-              <label>Cotação Atual (R$)</label>
-              <input id="assetPrice" class="field-input" type="number" step="0.01" placeholder="0,00" />
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="addAsset()">Adicionar Ativo</button>
+          <div class="card-label">Total em Ativos / Posições</div>
+          <div class="card-value" id="carteiraTotalAtivos">R$ 0,00</div>
+          <div class="card-sub">Valor consolidado de aquisição/posição</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Dividendos &amp; Proventos Retornados</div>
+          <div class="card-value text-pos" id="carteiraTotalDividendos">R$ 0,00</div>
+          <div class="card-sub">Soma de dividendos, JCP e rendimentos</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Reserva / Liquidez</div>
+          <div class="card-value" id="carteiraLiquidez">R$ 0,00</div>
+          <div class="card-sub" id="carteiraLiquidezSub">Reserva + Caixa</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Meta Patrimonial</div>
+          <div class="card-value" id="carteiraMeta">R$ 0,00</div>
+          <div class="card-sub" id="carteiraMetaSub">Ajuste abaixo se desejar</div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom: 16px;">
-        <div class="section-title">Ativos Adquiridos / Posições em Carteira</div>
+        <div class="section-title">Parâmetros de Reserva &amp; Meta</div>
+        <div class="section-desc">Atualize reserva, caixa ou meta sempre que desejar calibrar o radar.</div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div>
+            <label>Reserva / Liquidez (R$)</label>
+            <input id="inputReserveBalance" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
+          </div>
+          <div>
+            <label>Caixa Disponível (R$)</label>
+            <input id="inputCashBalance" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
+          </div>
+          <div>
+            <label>Meta Patrimonial / Reserva (R$)</label>
+            <input id="inputReserveGoal" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="section-title">Ativos Existentes &amp; Adquiridos (Extratos de Investimentos)</div>
+        <div class="section-desc">Exibe ativos existentes, adquiridos via anexo, valor de aquisição e situação (Novo / Passado / Repetido).</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Ativo</th>
-                <th>Quantidade</th>
-                <th>Cotação</th>
+                <th>Ativo / Título</th>
+                <th>Qtd</th>
+                <th>Preço / Valor Aquisição</th>
                 <th>Total</th>
+                <th>Origem / Temporalidade</th>
                 <th>Ação</th>
               </tr>
             </thead>
@@ -677,14 +728,15 @@
       </div>
 
       <div class="card">
-        <div class="section-title">Movimentações & Proventos de Carteira / Reserva</div>
-        <div class="section-desc">Extratos da B3, compra/venda de ativos, proventos e aportes direcionados para Carteira.</div>
+        <div class="section-title">Dividendos, Proventos &amp; Movimentações de Investimentos</div>
+        <div class="section-desc">Registra dividendos retornados, compras de ações e movimentações extraídas dos anexos.</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Referência</th>
+                <th>Ativo / Referência</th>
                 <th>Tipo</th>
+                <th>Temporalidade</th>
                 <th>Valor</th>
                 <th>Mês</th>
                 <th>Ação</th>
@@ -697,124 +749,116 @@
     </section>
   </div>
 
-  <!-- MODAL 1: NOVO LANÇAMENTO -->
-  <div id="txModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <strong>Novo Lançamento</strong>
-        <button class="btn" onclick="closeModal('txModal')">Fechar</button>
-      </div>
-      <form onsubmit="saveTransaction(event)">
-        <div class="form-grid">
-          <div>
-            <label>Tipo</label>
-            <select id="txType" class="field-select" onchange="toggleTxFields()">
-              <option value="expense">Despesa / Fatura</option>
-              <option value="income">Receita / Salário</option>
-            </select>
-          </div>
-          <div>
-            <label>Descrição</label>
-            <input id="txDesc" class="field-input" required placeholder="Ex.: Salário / Fatura Cartão" />
-          </div>
-          <div>
-            <label>Valor (R$)</label>
-            <input id="txAmount" class="field-input" type="number" step="0.01" required placeholder="0,00" />
-          </div>
-          <div id="txModeWrap">
-            <label>Modalidade</label>
-            <select id="txMode" class="field-select">
-              <option value="avista">À vista</option>
-              <option value="parcelado">Parcelado</option>
-            </select>
-          </div>
-          <div id="txPaidWrap">
-            <label>Já está paga?</label>
-            <select id="txPaid" class="field-select">
-              <option value="false">Não (Pendente)</option>
-              <option value="true">Sim (Paga)</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Salvar Lançamento</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 2: IMPORTAR ANEXO -->
+  <!-- MODAL IMPORTAR ANEXO INTELIGENTE -->
   <div id="attachModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <strong>Importar Anexo</strong>
+        <strong>Importar Anexo (Automação Completa)</strong>
         <button class="btn" onclick="closeModal('attachModal')">Fechar</button>
       </div>
       <p class="subtitle" style="margin-bottom:10px;">
-        Selecione um arquivo (PDF, DOC, DOCX, XLS, XLSX, CSV, TXT, HTML ou JSON) ou cole o texto. O sistema identifica destino (<strong>Carteira</strong> ou <strong>Compromissos & Fluxo</strong>), tipo (<strong>Receita/Contracheque</strong> ou <strong>Despesa/Fatura</strong>), valor e duplicidades.
+        Anexe PDF, DOC/DOCX, XLS/XLSX, CSV ou TXT (contracheque, fatura de cartão, extrato B3, compra de ações ou dividendos). O app identifica destino, valores, ativos adquiridos, dividendos e se a informação é <strong>Nova</strong>, <strong>Passada</strong> ou <strong>Repetida</strong>.
       </p>
 
+      <div id="temporalAlertBox" class="alert-box alert-info hidden">
+        <strong id="temporalAlertTitle">Classificação Temporal</strong>
+        <div id="temporalAlertText" style="margin-top:4px;"></div>
+      </div>
+
       <div id="duplicateAlertBox" class="alert-box alert-warn hidden">
-        <strong>Atenção: possível arquivo duplicado!</strong>
+        <strong>Informação Repetida / Duplicada Detectada!</strong>
         <div id="duplicateAlertText" style="margin-top:4px;"></div>
       </div>
 
       <div style="margin-bottom:10px;">
-        <label>Arquivo</label>
+        <label>Arquivo do Anexo</label>
         <input id="attachFile" type="file" class="field-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json,.html,.htm,.log" onchange="handleFileRead(event)" />
       </div>
+
       <div style="margin-bottom:10px;">
-        <label>Texto / Conteúdo extraído</label>
-        <textarea id="attachText" rows="5" placeholder="Ex.: Contracheque / Líquido a receber / Movimentação B3 / Fatura..." oninput="analyzeAttachmentPreview()"></textarea>
+        <label>Conteúdo Lido (editável caso precise complementar)</label>
+        <textarea id="attachText" rows="5" placeholder="Ex.: Contracheque, Fatura Cartão, Extrato B3, Compra de ações, Dividendos..." oninput="analyzeAttachmentPreview()"></textarea>
       </div>
+
       <div id="attachDetectionBox" class="card" style="padding:12px; margin-bottom:12px; background:#f8fafc;">
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Reconhecimento Automático & Direcionamento</div>
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Leitura Automática — Conferência Rápida</div>
         <div class="form-grid" style="margin-bottom:0;">
           <div>
-            <label>Aba de Destino</label>
-            <select id="detectedTarget" class="field-select" onchange="updateActionButtonsLabel()">
-              <option value="fluxo">Compromissos & Fluxo</option>
-              <option value="carteira">Carteira (Investimentos / Reserva)</option>
+            <label>Destino</label>
+            <select id="detectedTarget" class="field-select" onchange="syncAttachmentControls()">
+              <option value="fluxo">Compromissos &amp; Fluxo</option>
+              <option value="carteira">Carteira (Investimentos / Dividendos)</option>
             </select>
           </div>
-          <div>
-            <label>Natureza no Fluxo</label>
-            <select id="detectedNature" class="field-select" onchange="updateActionButtonsLabel()">
+
+          <div id="natureFieldWrap">
+            <label>Tipo no Fluxo</label>
+            <select id="detectedNature" class="field-select" onchange="syncAttachmentControls()">
               <option value="income">Receita (Salário / Contracheque)</option>
               <option value="expense">Despesa / Fatura</option>
             </select>
           </div>
-          <div>
+
+          <div id="modeFieldWrap">
             <label>Modalidade</label>
             <select id="detectedMode" class="field-select">
               <option value="avista">À vista</option>
               <option value="parcelado">Parcelado</option>
             </select>
           </div>
-          <div>
-            <label>Status</label>
+
+          <div id="paidFieldWrap">
+            <label>Situação da Despesa</label>
             <select id="detectedPaid" class="field-select">
+              <option value="true">Paga / Confirmada</option>
               <option value="false">Em aberto / Pendente</option>
-              <option value="true">Confirmado / Pago / Recebido</option>
             </select>
           </div>
+
           <div>
-            <label>Valor Reconhecido (R$)</label>
+            <label>Temporalidade</label>
+            <select id="detectedTemporal" class="field-select">
+              <option value="novo">Novo (Mês / Registro Atual)</option>
+              <option value="passado">Passado (Competência Anterior)</option>
+              <option value="repetido">Repetido (Já Consta / Duplicado)</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="amountLabel">Valor Principal (R$)</label>
             <input id="detectedAmount" class="field-input" type="number" step="0.01" placeholder="0,00" />
           </div>
+
+          <div id="dividendFieldWrap" class="hidden">
+            <label>Dividendos / Proventos (R$)</label>
+            <input id="detectedDividends" class="field-input" type="number" step="0.01" placeholder="0,00" />
+          </div>
         </div>
-        <div id="detectedNotes" class="card-sub" style="margin-top:8px;">Aguardando texto ou arquivo para análise...</div>
+
+        <div id="detectedNotes" class="card-sub" style="margin-top:8px;">Aguardando arquivo ou texto para análise...</div>
+
+        <div id="extractedAssetsPreview" class="preview-list hidden">
+          <div style="font-weight:700; margin-bottom:4px;">Ativos / Aquisições identificados no extrato:</div>
+          <div id="extractedAssetsList"></div>
+          <label style="margin-top:6px; display:flex; align-items:center; gap:6px; color:var(--text); cursor:pointer;">
+            <input id="includeExtractedAssets" type="checkbox" checked />
+            Lançar automaticamente esses ativos na aba Carteira ao confirmar
+          </label>
+        </div>
       </div>
+
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn" onclick="saveAttachment(false)">Apenas Registrar Anexo</button>
-        <button id="btnApplyAttachment" class="btn btn-success" onclick="saveAttachment(true)">Registrar e Aplicar no Mês</button>
+        <button id="btnConfirmApply" class="btn btn-success" onclick="saveAttachment(true)">Confirmar e Aplicar Automaticamente</button>
+        <button class="btn" onclick="saveAttachment(false)">Registrar Sem Lançar Valores</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: NUVEM, BACKUP E ZERAR DADOS -->
+  <!-- MODAL NUVEM, BACKUP E ZERAR DADOS -->
   <div id="cloudModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <strong>Nuvem, Backup & Modo Limpo</strong>
+        <strong>Nuvem, Backup &amp; Modo Limpo</strong>
         <button class="btn" onclick="closeModal('cloudModal')">Fechar</button>
       </div>
 
@@ -887,6 +931,14 @@
       return `${m}/${now.getFullYear()}`;
     }
 
+    function compareMonthKeys(a, b) {
+      const [ma, ya] = String(a || "").split("/").map(Number);
+      const [mb, yb] = String(b || "").split("/").map(Number);
+      if (!ya || !yb) return 0;
+      if (ya !== yb) return ya - yb;
+      return (ma || 0) - (mb || 0);
+    }
+
     function createCleanState() {
       return {
         selectedMonth: getCurrentMonthKey(),
@@ -917,6 +969,7 @@
               mode: tx && tx.mode === "parcelado" ? "parcelado" : "avista",
               paid: Boolean(tx && tx.paid),
               paidAmount: Math.max(0, Number(tx && tx.paidAmount) || 0),
+              temporal: ["novo", "passado", "repetido"].includes(tx && tx.temporal) ? tx.temporal : "novo",
               sourceAttachmentId: tx && tx.sourceAttachmentId ? String(tx.sourceAttachmentId) : ""
             }))
           };
@@ -928,25 +981,40 @@
         name: att && att.name ? String(att.name) : "Anexo",
         target: att && att.target === "carteira" ? "carteira" : "fluxo",
         nature: att && att.nature === "income" ? "income" : "expense",
+        temporal: ["novo", "passado", "repetido"].includes(att && att.temporal) ? att.temporal : "novo",
         mode: att && att.mode === "parcelado" ? "parcelado" : "avista",
         paid: Boolean(att && att.paid),
         amount: Math.max(0, Number(att && att.amount) || 0),
+        dividends: Math.max(0, Number(att && att.dividends) || 0),
         date: att && att.date ? String(att.date) : new Date().toLocaleDateString("pt-BR"),
         monthKey: att && att.monthKey ? String(att.monthKey) : base.selectedMonth,
         signature: att && att.signature ? String(att.signature) : "",
         fileSize: Math.max(0, Number(att && att.fileSize) || 0),
         linkedTxId: att && att.linkedTxId ? String(att.linkedTxId) : "",
-        linkedInvId: att && att.linkedInvId ? String(att.linkedInvId) : "",
+        linkedInvIds: Array.isArray(att && att.linkedInvIds) ? att.linkedInvIds.map(String) : [],
+        linkedAssetIds: Array.isArray(att && att.linkedAssetIds) ? att.linkedAssetIds.map(String) : [],
         linkedReserveAdded: Math.max(0, Number(att && att.linkedReserveAdded) || 0)
       }));
 
       const normalizedInvLogs = (Array.isArray(src.investmentLogs) ? src.investmentLogs : []).map(log => ({
         id: log && log.id ? String(log.id) : ("inv_" + Math.random().toString(36).slice(2, 8)),
         title: log && log.title ? String(log.title) : "Movimentação de Carteira",
-        kind: log && log.kind ? String(log.kind) : "Investimento / B3",
+        kind: log && log.kind ? String(log.kind) : "Aquisição / B3",
+        isDividend: Boolean(log && log.isDividend),
+        temporal: ["novo", "passado", "repetido"].includes(log && log.temporal) ? log.temporal : "novo",
         amount: Math.max(0, Number(log && log.amount) || 0),
         monthKey: log && log.monthKey ? String(log.monthKey) : base.selectedMonth,
         sourceAttachmentId: log && log.sourceAttachmentId ? String(log.sourceAttachmentId) : ""
+      }));
+
+      const normalizedAssets = (Array.isArray(src.assets) ? src.assets : []).map(a => ({
+        id: a && a.id ? String(a.id) : ("as_" + Math.random().toString(36).slice(2, 8)),
+        ticker: a && a.ticker ? String(a.ticker).toUpperCase() : "ATIVO",
+        qty: Math.max(0, Number(a && a.qty) || 0),
+        price: Math.max(0, Number(a && a.price) || 0),
+        statusLabel: a && a.statusLabel ? String(a.statusLabel) : "Adquirido",
+        temporal: ["novo", "passado", "repetido"].includes(a && a.temporal) ? a.temporal : "novo",
+        sourceAttachmentId: a && a.sourceAttachmentId ? String(a.sourceAttachmentId) : ""
       }));
 
       return {
@@ -956,7 +1024,7 @@
         reserveGoal: Math.max(0, Number(src.reserveGoal) || 0),
         months: normalizedMonths,
         attachments: normalizedAttachments,
-        assets: Array.isArray(src.assets) ? src.assets : [],
+        assets: normalizedAssets,
         investmentLogs: normalizedInvLogs
       };
     }
@@ -965,6 +1033,7 @@
     let currentUser = null;
     let realtimeChannel = null;
     let currentFileMeta = { name: "", size: 0, text: "" };
+    let lastExtractedAssets = [];
 
     function ensureMonth(monthKey) {
       if (!state.months || typeof state.months !== "object") {
@@ -982,6 +1051,12 @@
     function formatBRL(val) {
       const n = Number(val) || 0;
       return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function temporalBadge(temporal) {
+      if (temporal === "passado") return `<span class="pill pill-past">Passado</span>`;
+      if (temporal === "repetido") return `<span class="pill pill-open">Repetido</span>`;
+      return `<span class="pill pill-paid">Novo</span>`;
     }
 
     function setSyncBadge(mode, text) {
@@ -1014,17 +1089,23 @@
     function openModal(id) {
       if (id === "attachModal") {
         currentFileMeta = { name: "", size: 0, text: "" };
+        lastExtractedAssets = [];
         document.getElementById("attachFile").value = "";
         document.getElementById("attachText").value = "";
         document.getElementById("detectedTarget").value = "fluxo";
         document.getElementById("detectedNature").value = "expense";
         document.getElementById("detectedMode").value = "avista";
-        document.getElementById("detectedPaid").value = "false";
+        document.getElementById("detectedPaid").value = "true";
+        document.getElementById("detectedTemporal").value = "novo";
         document.getElementById("detectedAmount").value = "";
+        document.getElementById("detectedDividends").value = "";
+        document.getElementById("includeExtractedAssets").checked = true;
+        document.getElementById("extractedAssetsPreview").classList.add("hidden");
+        document.getElementById("extractedAssetsList").innerHTML = "";
+        document.getElementById("temporalAlertBox").classList.add("hidden");
         document.getElementById("duplicateAlertBox").classList.add("hidden");
-        document.getElementById("duplicateAlertText").textContent = "";
-        document.getElementById("detectedNotes").textContent = "Aguardando texto ou arquivo (PDF, DOC/DOCX, XLS/XLSX, CSV ou TXT) para análise...";
-        updateActionButtonsLabel();
+        document.getElementById("detectedNotes").textContent = "Aguardando arquivo ou texto para análise...";
+        syncAttachmentControls();
       }
       if (id === "cloudModal") {
         cancelCleanReset();
@@ -1036,52 +1117,15 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    function toggleTxFields() {
-      const isExpense = document.getElementById("txType").value === "expense";
-      document.getElementById("txModeWrap").classList.toggle("hidden", !isExpense);
-      document.getElementById("txPaidWrap").classList.toggle("hidden", !isExpense);
-    }
-
-    function saveTransaction(e) {
-      e.preventDefault();
-      const type = document.getElementById("txType").value;
-      const desc = document.getElementById("txDesc").value.trim();
-      const amount = Math.max(0, Number(document.getElementById("txAmount").value) || 0);
-      const mode = type === "expense" ? document.getElementById("txMode").value : "avista";
-      const paid = type === "expense" ? document.getElementById("txPaid").value === "true" : true;
-
-      if (!desc) return;
-
-      const monthData = ensureMonth(state.selectedMonth);
-      monthData.transactions.push({
-        id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        type,
-        desc,
-        amount,
-        mode,
-        paid,
-        paidAmount: paid ? amount : 0,
-        sourceAttachmentId: ""
-      });
-
-      e.target.reset();
-      toggleTxFields();
-      closeModal("txModal");
-      persistState(true);
-      renderAll();
-    }
-
     function togglePaidStatus(txId) {
       const monthData = ensureMonth(state.selectedMonth);
       const tx = monthData.transactions.find(item => item.id === txId);
       if (!tx || tx.type !== "expense") return;
 
       tx.paid = !tx.paid;
-      if (tx.paid) {
-        tx.paidAmount = (Number(tx.paidAmount) > 0) ? Number(tx.paidAmount) : Number(tx.amount);
-      } else {
-        tx.paidAmount = 0;
-      }
+      tx.paidAmount = tx.paid
+        ? ((Number(tx.paidAmount) > 0) ? Number(tx.paidAmount) : Number(tx.amount))
+        : 0;
 
       persistState(true);
       renderAll();
@@ -1105,7 +1149,7 @@
       const monthData = ensureMonth(state.selectedMonth);
       const tx = monthData.transactions.find(item => item.id === txId);
       if (!tx) return;
-      tx.mode = mode;
+      tx.mode = mode === "parcelado" ? "parcelado" : "avista";
       persistState(true);
       renderAll();
     }
@@ -1129,12 +1173,99 @@
       return Number(cleaned) || 0;
     }
 
-    function extractContextualAmount(text) {
+    function detectCompetenceMonth(text) {
+      const m1 = String(text || "").match(/\b(0?[1-9]|1[0-2])\s*\/\s*(20\d{2})\b/);
+      if (m1) {
+        return `${String(m1[1]).padStart(2, "0")}/${m1[2]}`;
+      }
+      const m2 = String(text || "").match(/\b(0?[1-9]|1[0-2])\s*\/\s*(\d{2})\b/);
+      if (m2) {
+        return `${String(m2[1]).padStart(2, "0")}/20${m2[2]}`;
+      }
+      return null;
+    }
+
+    function extractDividendsAmount(text) {
+      const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let divSum = 0;
+      for (const line of lines) {
+        if (/\b(dividendo|dividendos|jcp|juros\s*sobre\s*capital|provento|proventos|rendimento|rendimentos)\b/i.test(line)) {
+          const matches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)];
+          if (matches.length > 0) {
+            const v = parseBrazilianMoney(matches[matches.length - 1][1]);
+            if (v > 0 && !(v >= 1900 && v <= 2100)) {
+              divSum += v;
+            }
+          }
+        }
+      }
+      return Number(divSum.toFixed(2));
+    }
+
+    function extractPortfolioPositions(text) {
+      const clean = String(text || "");
+      const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const positions = [];
+      const seen = new Set();
+
+      const tickerRegex = /\b([A-Z]{4}(?:3|4|5|6|11))\b/g;
+
+      for (const line of lines) {
+        const tickerMatches = [...line.matchAll(tickerRegex)];
+        const moneyMatches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)];
+        const values = moneyMatches.map(m => parseBrazilianMoney(m[1])).filter(v => v > 0 && !(v >= 1900 && v <= 2100));
+
+        const isBuy = /\b(compra|comprado|aquisição|aquisicao|posição\s*comprada|posicao\s*comprada)\b/i.test(line);
+        const statusLabel = isBuy ? "Adquirido" : "Existente / Posição";
+
+        if (tickerMatches.length > 0 && values.length > 0) {
+          const ticker = tickerMatches[0][1].toUpperCase();
+          const qtyMatch = line.match(/\b(\d+(?:,\d+)?)\s*(?:un|unid|cotas|ações|acoes|qty|qtde)?\b/i);
+          const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1].replace(",", ".")) || 1) : 1;
+          const totalVal = values[values.length - 1];
+          const unitVal = values.length > 1 ? values[values.length - 2] : Number((totalVal / qty).toFixed(2));
+          const key = `${ticker}::${totalVal}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            positions.push({
+              ticker,
+              qty,
+              price: unitVal > 0 ? unitVal : Number((totalVal / qty).toFixed(2)),
+              total: totalVal,
+              statusLabel
+            });
+          }
+        } else if (/\b(tesouro\s*(selic|ipca\+?|prefixado)?|cdb|lci|lca|debênture|debenture)\b/i.test(line) && values.length > 0) {
+          const titleMatch = line.match(/\b(tesouro\s*(?:selic|ipca\+?|prefixado)?|cdb|lci|lca|debênture|debenture)\b/i);
+          const label = titleMatch ? titleMatch[0].toUpperCase() : "TÍTULO RENDA FIXA";
+          const totalVal = values[values.length - 1];
+          const key = `${label}::${totalVal}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            positions.push({
+              ticker: label,
+              qty: 1,
+              price: totalVal,
+              total: totalVal,
+              statusLabel
+            });
+          }
+        }
+      }
+
+      return positions;
+    }
+
+    function extractContextualAmount(text, isPayroll = false, isPortfolio = false) {
       const clean = String(text || "");
       const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-      const positiveKeywords = /(liquido\s*a\s*receber|líquido\s*a\s*receber|salario\s*liquido|salário\s*líquido|total\s*(geral|a\s*pagar|da\s*fatura|liquido|líquido)?|valor\s*(liquido|líquido|da\s*operacao|da\s*operação|total|pago|fatura|provento|rendimento|dividendo|jcp)|saldo\s*liquido|saldo\s*líquido)/i;
-      const negativeKeywords = /(taxa\s*de\s*juros|iof|cet|limite\s*(de\s*credito|de\s*crédito|total)|parcela\s*\d+\s*\/\s*\d+|vencimento|emissao|emissão|cnpj|cpf|protocolo|codigo|código|cep|fgts\s*do\s*mes|base\s*inss|base\s*irrf)/i;
+      const payrollKeywords = /(liquido\s*a\s*receber|líquido\s*a\s*receber|valor\s*liquido|valor\s*líquido|salario\s*liquido|salário\s*líquido|rendimentos\s*tributaveis|rendimentos\s*tributáveis|total\s*de\s*vencimentos|salario\s*base|salário\s*base)/i;
+      const portfolioKeywords = /(total\s*(geral|liquido|líquido|em\s*ativos|investido|da\s*carteira)?|valor\s*(liquido|líquido|da\s*operacao|da\s*operação|total|investido|provento|rendimento|dividendo|jcp)|saldo\s*bruto|saldo\s*liquido|saldo\s*líquido)/i;
+      const billKeywords = /(total\s*(geral|a\s*pagar|da\s*fatura)?|valor\s*(total|da\s*fatura|a\s*pagar|pago)|vencimento)/i;
+      const deprioritizeKeywords = /(desconto|inss|irrf|fgts|base\s*inss|base\s*irrf|taxa|iof|cet|cnpj|cpf|matricula|matrícula|conta|agencia|agência|0,00)/i;
+
+      const posRegex = isPayroll ? payrollKeywords : (isPortfolio ? portfolioKeywords : billKeywords);
 
       let bestScore = -999;
       let bestValue = 0;
@@ -1145,8 +1276,8 @@
         const matches = [...line.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)];
         if (!matches.length) continue;
 
-        const lineHasPos = positiveKeywords.test(line);
-        const lineHasNeg = negativeKeywords.test(line);
+        const lineHasPos = posRegex.test(line);
+        const lineHasDep = deprioritizeKeywords.test(line);
 
         for (let idx = 0; idx < matches.length; idx++) {
           const m = matches[idx];
@@ -1160,9 +1291,9 @@
           let score = 0;
           if (/r\$/i.test(m[0])) score += 3;
           if (/[.,]\d{2}$/.test(m[1])) score += 2;
-          if (lineHasPos) score += 8;
-          if (lineHasNeg) score -= 5;
-          if (idx === matches.length - 1 && lineHasPos) score += 2;
+          if (lineHasPos) score += 10;
+          if (lineHasDep && !lineHasPos) score -= 6;
+          if (isPayroll && /liquido|líquido/i.test(line)) score += 6;
 
           if (score > bestScore) {
             bestScore = score;
@@ -1173,57 +1304,122 @@
 
       if (bestValue > 0) return bestValue;
 
-      const fallbackMatches = [...clean.matchAll(/r\$\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)];
-      if (fallbackMatches.length > 0) {
-        return parseBrazilianMoney(fallbackMatches[0][1]);
+      const allMoney = [...clean.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/gi)]
+        .map(m => parseBrazilianMoney(m[1]))
+        .filter(v => v > 0 && !(v >= 1900 && v <= 2100));
+
+      if (isPayroll && allMoney.length > 0) {
+        return Math.max(...allMoney);
       }
 
-      const decimalMatches = [...clean.matchAll(/\b(\d{1,3}(?:\.\d{3})*,\d{2})\b/g)];
-      if (decimalMatches.length > 0) {
-        return parseBrazilianMoney(decimalMatches[0][1]);
+      if (allMoney.length > 0) {
+        return allMoney[0];
       }
 
       return 0;
     }
 
-    function detectAttachmentConditions(text, fileName = "") {
+    function detectTemporalStatus(text, fileName, isDuplicate) {
+      if (isDuplicate) return "repetido";
+      const docMonth = detectCompetenceMonth(text);
+      if (docMonth && state.selectedMonth && compareMonthKeys(docMonth, state.selectedMonth) < 0) {
+        return "passado";
+      }
+      if (/\b(anterior|passado|competência\s*anterior|competencia\s*anterior|histórico|historico)\b/i.test(`${fileName} ${text}`)) {
+        return "passado";
+      }
+      return "novo";
+    }
+
+    function detectAttachmentConditions(text, fileName = "", fileSize = 0) {
       const clean = String(text || "");
       const combined = `${fileName} ${clean}`.toLowerCase();
 
-      const hasPortfolioContext = /\b(b3|ceisa|cetip|tesouro\s*direto|acao|ação|acoes|ações|fii|fiis|etf|provento|proventos|dividendo|dividendos|jcp|juros\s*sobre\s*capital|rendimento|rendimentos|aporte|investimento|investimentos|corretora|custodia|custódia|reserva\s*de\s*emergencia|reserva\s*de\s*emergência|liquidez\s*diaria|liquidez\s*diária|cdb|lci|lca|taee4|petr4|vale3|mxrf11)\b/i.test(combined);
-      const hasPayrollContext = /\b(contracheque|contra-cheque|contra\s*cheque|holerite|folha\s*de\s*pagamento|salario|salário|vencimentos|liquido\s*a\s*receber|líquido\s*a\s*receber|proventos\s*de\s*trabalho|13\s*o\s*salario|13º\s*salário|ferias|férias)\b/i.test(combined);
-      const hasBillContext = /\b(fatura|cartao|cartão|credito|crédito|boleto|energia|luz|agua|água|internet|telefone|condominio|condomínio|aluguel|debito\s*automatico|débito\s*automático|vencimento)\b/i.test(combined);
+      const hasPayrollContext = /\b(contracheque|contra-cheque|contra\s*cheque|holerite|folha\s*de\s*pagamento|salario\s*base|salário\s*base|rendimentos\s*tributaveis|rendimentos\s*tributáveis|liquido\s*a\s*receber|líquido\s*a\s*receber|13\s*o\s*salario|13º\s*salário|ferias|férias)\b/i.test(combined);
+      const hasBillContext = /\b(fatura|cartao|cartão|credito|crédito|boleto|energia|luz|agua|água|internet|telefone|condominio|condomínio|aluguel|debito\s*automatico|débito\s*automático)\b/i.test(combined);
+      const hasPortfolioContext = /\b(b3|ceisa|cetip|tesouro\s*(direto|selic|ipca|prefixado)?|acao|ação|acoes|ações|fii|fiis|etf|provento|proventos|dividendo|dividendos|jcp|juros\s*sobre\s*capital|rendimento|rendimentos|aporte|investimento|investimentos|corretora|custodia|custódia|reserva\s*de\s*emergencia|reserva\s*de\s*emergência|liquidez\s*diaria|liquidez\s*diária|cdb|lci|lca|taee4|petr4|vale3|mxrf11)\b/i.test(combined) || /\b[A-Z]{4}(?:3|4|5|6|11)\b/.test(clean);
 
       const target = (hasPortfolioContext && !hasBillContext && !hasPayrollContext) ? "carteira" : "fluxo";
       const nature = (hasPayrollContext && !hasBillContext) ? "income" : "expense";
 
-      // Evita confundir datas como 29/11, 01/12 ou 12/2026 com parcelas
       const explicitInstallment = clean.match(/\b(?:parcela|parc\.?)\s*(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})\b/i);
       const hasParcelWord = /\b(parcelado|parcelamento|encargos\s*de\s*parcelamento|financiado)\b/i.test(combined);
       const mode = (target === "fluxo" && nature === "expense" && (explicitInstallment || hasParcelWord)) ? "parcelado" : "avista";
 
-      const hasPaidWord = /\b(pago|liquidado|quitado|pagamento\s*confirmado|comprovante\s*de\s*pagamento|débito\s*efetuado|debito\s*efetuado|creditado|recebido|liquido\s*a\s*receber|líquido\s*a\s*receber)\b/i.test(combined);
       const hasUnpaidWord = /\b(em\s*aberto|não\s*pago|nao\s*pago|a\s*pagar|pendente)\b/i.test(combined);
-      const paid = nature === "income" ? true : (hasPaidWord && !hasUnpaidWord);
+      const paid = (nature === "income") || !hasUnpaidWord;
 
-      const amount = extractContextualAmount(clean);
+      const dup = checkDuplicateAttachment(fileName, fileSize, clean);
+      const temporal = detectTemporalStatus(clean, fileName, Boolean(dup));
+
+      const positions = target === "carteira" ? extractPortfolioPositions(clean) : [];
+      const positionsSum = positions.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
+      const dividends = target === "carteira" ? extractDividendsAmount(clean) : 0;
+      const extractedVal = extractContextualAmount(clean, nature === "income", target === "carteira");
+      const amount = (target === "carteira" && positionsSum > 0 && extractedVal === 0) ? positionsSum : extractedVal;
 
       const notes = [];
-      notes.push(target === "carteira"
-        ? "Destino: Carteira (investimentos, proventos, B3 ou reserva)."
-        : (nature === "income"
-          ? "Destino: Compromissos & Fluxo como Receita (contracheque/salário)."
-          : "Destino: Compromissos & Fluxo como Despesa/Fatura."));
-      if (target === "fluxo" && nature === "expense") {
+      if (target === "carteira") {
+        notes.push(positions.length > 0
+          ? `${positions.length} ativo(s)/posição(ões) identificado(s) para Carteira.`
+          : "Documento de investimento/B3 identificado para Carteira.");
+        if (dividends > 0) {
+          notes.push(`Dividendos/proventos detectados: ${formatBRL(dividends)}.`);
+        }
+      } else if (nature === "income") {
+        notes.push("Contracheque/salário identificado como Receita.");
+      } else {
         notes.push(mode === "parcelado"
-          ? (explicitInstallment ? `Parcelamento identificado (${explicitInstallment[0]}).` : "Termos de parcelamento identificados.")
-          : "Classificado como à vista (datas não são tratadas como parcela).");
+          ? "Fatura/despesa parcelada identificada para Compromissos & Fluxo."
+          : "Fatura/despesa à vista identificada para Compromissos & Fluxo.");
       }
-      notes.push(amount > 0
-        ? `Valor reconhecido: ${formatBRL(amount)}.`
-        : "Nenhum valor em reais identificado automaticamente; informe se necessário.");
 
-      return { target, nature, mode, paid, amount, notes: notes.join(" ") };
+      if (temporal === "passado") notes.push("Marcado como Passado (competência anterior ao mês selecionado).");
+      else if (temporal === "repetido") notes.push("Marcado como Repetido (já importado anteriormente).");
+      else notes.push("Marcado como Novo.");
+
+      return { target, nature, mode, paid, temporal, amount, dividends, positions, duplicateRecord: dup, notes: notes.join(" ") };
+    }
+
+    function syncAttachmentControls() {
+      const target = document.getElementById("detectedTarget").value;
+      const isCarteira = target === "carteira";
+      const nature = document.getElementById("detectedNature").value;
+      const isExpense = !isCarteira && nature === "expense";
+
+      document.getElementById("natureFieldWrap").classList.toggle("hidden", isCarteira);
+      document.getElementById("modeFieldWrap").classList.toggle("hidden", !isExpense);
+      document.getElementById("paidFieldWrap").classList.toggle("hidden", !isExpense);
+      document.getElementById("dividendFieldWrap").classList.toggle("hidden", !isCarteira);
+
+      const amountLabel = document.getElementById("amountLabel");
+      const btn = document.getElementById("btnConfirmApply");
+
+      if (isCarteira) {
+        amountLabel.textContent = "Valor dos Ativos / Aquisição (R$)";
+        btn.textContent = "Confirmar e Atualizar Carteira";
+      } else {
+        amountLabel.textContent = nature === "income" ? "Valor Líquido / Receita (R$)" : "Valor da Fatura / Despesa (R$)";
+        btn.textContent = nature === "income" ? "Confirmar e Lançar Receita" : "Confirmar e Lançar Despesa";
+      }
+    }
+
+    function renderExtractedAssetsPreview(positions) {
+      const box = document.getElementById("extractedAssetsPreview");
+      const listEl = document.getElementById("extractedAssetsList");
+      if (!positions || !positions.length) {
+        box.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      listEl.innerHTML = positions.map(p => `
+        <div class="preview-item">
+          <span><strong>${escapeHtml(p.ticker)}</strong> • Qtd: ${p.qty} • Aquisição: ${formatBRL(p.price)} <span class="pill pill-info">${escapeHtml(p.statusLabel)}</span></span>
+          <span><strong>${formatBRL(p.total)}</strong></span>
+        </div>
+      `).join("");
+      box.classList.remove("hidden");
     }
 
     function buildAttachmentSignature(name, size, text) {
@@ -1249,55 +1445,44 @@
       }) || null;
     }
 
-    function refreshDuplicateAlert() {
-      const text = document.getElementById("attachText").value;
-      const fileInput = document.getElementById("attachFile");
-      const file = fileInput.files && fileInput.files[0];
-      const name = file ? file.name : (currentFileMeta.name || "");
-      const size = file ? file.size : (currentFileMeta.size || 0);
+    function refreshAlerts(res, name, size, text) {
+      const dupBox = document.getElementById("duplicateAlertBox");
+      const dupText = document.getElementById("duplicateAlertText");
+      const tempBox = document.getElementById("temporalAlertBox");
+      const tempTitle = document.getElementById("temporalAlertTitle");
+      const tempText = document.getElementById("temporalAlertText");
 
-      const dup = checkDuplicateAttachment(name, size, text);
-      const box = document.getElementById("duplicateAlertBox");
-      const msg = document.getElementById("duplicateAlertText");
-
+      const dup = res.duplicateRecord || checkDuplicateAttachment(name, size, text);
       if (dup) {
-        msg.textContent = `O arquivo "${dup.name}" já consta na lista de anexos (importado em ${dup.date} com valor ${formatBRL(dup.amount)}). Se registrar novamente, ficará duplicado.`;
-        box.classList.remove("hidden");
+        dupText.textContent = `O arquivo "${dup.name}" já foi importado anteriormente (${dup.date}). Se confirmar novamente, será marcado como Repetido.`;
+        dupBox.classList.remove("hidden");
       } else {
-        msg.textContent = "";
-        box.classList.add("hidden");
+        dupText.textContent = "";
+        dupBox.classList.add("hidden");
       }
-    }
 
-    function updateActionButtonsLabel() {
-      const target = document.getElementById("detectedTarget").value;
-      const nature = document.getElementById("detectedNature").value;
-      const modeWrap = document.getElementById("detectedMode").closest("div");
-      if (modeWrap) {
-        modeWrap.classList.toggle("hidden", target === "carteira" || nature === "income");
-      }
-      const btn = document.getElementById("btnApplyAttachment");
-      if (target === "carteira") {
-        btn.textContent = "Registrar e Enviar para Carteira";
-      } else if (nature === "income") {
-        btn.textContent = "Registrar e Lançar Receita no Mês";
+      if (res.temporal === "passado") {
+        tempTitle.textContent = "Informação de Período Passado";
+        tempText.textContent = "Este documento indica competência anterior ao mês selecionado. Ele será marcado como Passado.";
+        tempBox.classList.remove("hidden");
+      } else if (res.temporal === "novo" && !dup) {
+        tempTitle.textContent = "Informação Nova Identificada";
+        tempText.textContent = "Documento novo para o período atual, pronto para aplicar automaticamente.";
+        tempBox.classList.remove("hidden");
       } else {
-        btn.textContent = "Registrar e Criar Despesa no Mês";
+        tempBox.classList.add("hidden");
       }
     }
 
     async function extractPdfText(file) {
-      if (!window.pdfjsLib) {
-        throw new Error("Biblioteca PDF não carregada.");
-      }
+      if (!window.pdfjsLib) throw new Error("Biblioteca PDF não carregada.");
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const pages = [];
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        const pageText = content.items.map(item => item.str || "").join(" ");
-        pages.push(pageText);
+        pages.push(content.items.map(item => item.str || "").join(" "));
       }
       return pages.join("\n").trim();
     }
@@ -1315,9 +1500,7 @@
     }
 
     async function extractSpreadsheetText(file) {
-      if (!window.XLSX) {
-        throw new Error("Biblioteca de planilhas não carregada.");
-      }
+      if (!window.XLSX) throw new Error("Biblioteca de planilhas não carregada.");
       const arrayBuffer = await file.arrayBuffer();
       const workbook = window.XLSX.read(arrayBuffer, { type: "array" });
       const lines = [];
@@ -1338,7 +1521,7 @@
       currentFileMeta = { name: file.name, size: file.size, text: "" };
       const lowerName = file.name.toLowerCase();
       const notesEl = document.getElementById("detectedNotes");
-      notesEl.textContent = `Lendo arquivo "${file.name}"...`;
+      notesEl.textContent = `Lendo "${file.name}"...`;
 
       try {
         let extracted = "";
@@ -1352,7 +1535,7 @@
           extracted = await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = e => resolve(String(e.target && e.target.result ? e.target.result : ""));
-            reader.onerror = () => reject(new Error("Falha ao ler o arquivo de texto."));
+            reader.onerror = () => reject(new Error("Falha ao ler arquivo."));
             reader.readAsText(file, "utf-8");
           });
         }
@@ -1362,31 +1545,39 @@
         analyzeAttachmentPreview();
 
         if (!extracted) {
-          notesEl.textContent = "Arquivo lido sem texto extraível (ex.: PDF digitalizado/imagem). Cole o texto no campo acima ou preencha o valor e o destino manualmente.";
+          notesEl.textContent = "PDF/arquivo sem texto extraível (ex.: imagem). Cole o texto ou informe o valor e confirme.";
         }
       } catch (err) {
         console.error(err);
-        notesEl.textContent = `Não foi possível ler automaticamente (${err.message || "erro de leitura"}). Cole o texto manualmente ou informe o valor.`;
-        refreshDuplicateAlert();
+        notesEl.textContent = `Leitura automática falhou (${err.message || "erro"}). Cole o texto ou informe o valor.`;
       }
     }
 
     function analyzeAttachmentPreview() {
       const text = document.getElementById("attachText").value;
       const fileInput = document.getElementById("attachFile");
-      const fileName = (fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : currentFileMeta.name;
-      const res = detectAttachmentConditions(text, fileName);
+      const file = fileInput.files && fileInput.files[0];
+      const fileName = file ? file.name : currentFileMeta.name;
+      const fileSize = file ? file.size : currentFileMeta.size;
+
+      const res = detectAttachmentConditions(text, fileName, fileSize);
+      lastExtractedAssets = res.positions || [];
 
       document.getElementById("detectedTarget").value = res.target;
       document.getElementById("detectedNature").value = res.nature;
       document.getElementById("detectedMode").value = res.mode;
       document.getElementById("detectedPaid").value = String(res.paid);
+      document.getElementById("detectedTemporal").value = res.temporal;
       if (res.amount > 0) {
         document.getElementById("detectedAmount").value = res.amount.toFixed(2);
       }
+      if (res.dividends > 0) {
+        document.getElementById("detectedDividends").value = res.dividends.toFixed(2);
+      }
       document.getElementById("detectedNotes").textContent = res.notes;
-      updateActionButtonsLabel();
-      refreshDuplicateAlert();
+      renderExtractedAssetsPreview(lastExtractedAssets);
+      syncAttachmentControls();
+      refreshAlerts(res, fileName, fileSize, text);
     }
 
     function saveAttachment(applyToTarget) {
@@ -1396,64 +1587,104 @@
       const fileName = file ? file.name : (currentFileMeta.name || `Anexo_${state.selectedMonth.replace("/", "-")}.txt`);
       const fileSize = file ? file.size : (currentFileMeta.size || 0);
 
-      const dup = checkDuplicateAttachment(fileName, fileSize, text);
-      if (dup) {
-        const proceed = confirm(`O arquivo "${fileName}" já foi importado anteriormente (${dup.date}). Deseja registrar mesmo assim?`);
-        if (!proceed) return;
-      }
-
       const target = document.getElementById("detectedTarget").value;
       const nature = document.getElementById("detectedNature").value;
       const mode = document.getElementById("detectedMode").value;
       const paid = document.getElementById("detectedPaid").value === "true";
+      const temporal = document.getElementById("detectedTemporal").value;
       const amount = Math.max(0, Number(document.getElementById("detectedAmount").value) || 0);
+      const dividends = Math.max(0, Number(document.getElementById("detectedDividends").value) || 0);
+      const includeAssets = Boolean(document.getElementById("includeExtractedAssets") && document.getElementById("includeExtractedAssets").checked);
 
-      if (!Array.isArray(state.attachments)) {
-        state.attachments = [];
+      if (temporal === "repetido") {
+        const okDup = confirm(`Este arquivo/informação está marcado como REPETIDO. Deseja registrar mesmo assim?`);
+        if (!okDup) return;
       }
-      if (!Array.isArray(state.investmentLogs)) {
-        state.investmentLogs = [];
-      }
+
+      if (!Array.isArray(state.attachments)) state.attachments = [];
+      if (!Array.isArray(state.investmentLogs)) state.investmentLogs = [];
+      if (!Array.isArray(state.assets)) state.assets = [];
 
       const attId = "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       let linkedTxId = "";
-      let linkedInvId = "";
+      let linkedInvIds = [];
+      let linkedAssetIds = [];
       let linkedReserveAdded = 0;
 
-      if (applyToTarget && amount > 0) {
+      if (applyToTarget) {
         if (target === "carteira") {
           const lowerAll = `${fileName} ${text}`.toLowerCase();
           const isReserve = /\b(reserva\s*de\s*emergencia|reserva\s*de\s*emergência|liquidez\s*diaria|liquidez\s*diária)\b/i.test(lowerAll);
-          const isProvento = /\b(provento|proventos|dividendo|dividendos|jcp|juros\s*sobre\s*capital|rendimento|rendimentos)\b/i.test(lowerAll);
-          const kind = isReserve ? "Reserva de Emergência" : (isProvento ? "Provento / Rendimento" : "Investimento / B3");
 
-          if (isReserve) {
+          if (isReserve && amount > 0) {
             state.reserveBalance = (Number(state.reserveBalance) || 0) + amount;
             linkedReserveAdded = amount;
           }
 
-          linkedInvId = "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-          state.investmentLogs.unshift({
-            id: linkedInvId,
-            title: fileName,
-            kind,
-            amount,
-            monthKey: state.selectedMonth,
-            sourceAttachmentId: attId
-          });
-        } else {
+          if (includeAssets && Array.isArray(lastExtractedAssets) && lastExtractedAssets.length > 0) {
+            lastExtractedAssets.forEach((pos, idx) => {
+              const newAssetId = "as_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5);
+              state.assets.push({
+                id: newAssetId,
+                ticker: pos.ticker,
+                qty: pos.qty,
+                price: pos.price,
+                statusLabel: pos.statusLabel || "Adquirido",
+                temporal,
+                sourceAttachmentId: attId
+              });
+              linkedAssetIds.push(newAssetId);
+            });
+          }
+
+          if (dividends > 0) {
+            const divId = "inv_div_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+            state.investmentLogs.unshift({
+              id: divId,
+              title: `Dividendos / Proventos — ${fileName}`,
+              kind: "Dividendo / Provento",
+              isDividend: true,
+              temporal,
+              amount: dividends,
+              monthKey: state.selectedMonth,
+              sourceAttachmentId: attId
+            });
+            linkedInvIds.push(divId);
+          }
+
+          const assetOrMovVal = amount > 0
+            ? amount
+            : (linkedAssetIds.length === 0 ? lastExtractedAssets.reduce((s, p) => s + (Number(p.total) || 0), 0) : 0);
+
+          if (assetOrMovVal > 0 && linkedAssetIds.length === 0) {
+            const movId = "inv_mov_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+            state.investmentLogs.unshift({
+              id: movId,
+              title: fileName,
+              kind: isReserve ? "Reserva de Emergência" : "Aquisição / Extrato B3",
+              isDividend: false,
+              temporal,
+              amount: assetOrMovVal,
+              monthKey: state.selectedMonth,
+              sourceAttachmentId: attId
+            });
+            linkedInvIds.push(movId);
+          }
+        } else if (amount > 0) {
           const monthData = ensureMonth(state.selectedMonth);
           linkedTxId = "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-          const txType = nature === "income" ? "income" : "expense";
-          const prefix = txType === "income" ? "Receita / Contracheque" : "Fatura / Despesa";
+          const isIncome = nature === "income";
+          const prefix = isIncome ? "Receita / Contracheque" : "Fatura / Despesa";
+          const isConfirmedPaid = isIncome ? true : paid;
           monthData.transactions.push({
             id: linkedTxId,
-            type: txType,
+            type: isIncome ? "income" : "expense",
             desc: `${prefix} — ${fileName}`,
             amount,
-            mode: txType === "income" ? "avista" : mode,
-            paid: txType === "income" ? true : paid,
-            paidAmount: (txType === "income" || paid) ? amount : 0,
+            mode: isIncome ? "avista" : mode,
+            paid: isConfirmedPaid,
+            paidAmount: isConfirmedPaid ? amount : 0,
+            temporal,
             sourceAttachmentId: attId
           });
         }
@@ -1464,15 +1695,18 @@
         name: fileName,
         target,
         nature,
+        temporal,
         mode,
-        paid,
-        amount,
+        paid: nature === "income" ? true : paid,
+        amount: amount > 0 ? amount : dividends,
+        dividends,
         date: new Date().toLocaleDateString("pt-BR"),
         monthKey: state.selectedMonth,
         signature: buildAttachmentSignature(fileName, fileSize, text),
         fileSize,
         linkedTxId,
-        linkedInvId,
+        linkedInvIds,
+        linkedAssetIds,
         linkedReserveAdded
       });
 
@@ -1486,9 +1720,15 @@
       const att = list.find(item => item.id === attId);
       if (!att) return;
 
-      const hasLinked = Boolean(att.linkedTxId || att.linkedInvId || (Number(att.linkedReserveAdded) > 0));
+      const hasLinked = Boolean(
+        att.linkedTxId ||
+        (Array.isArray(att.linkedInvIds) && att.linkedInvIds.length > 0) ||
+        (Array.isArray(att.linkedAssetIds) && att.linkedAssetIds.length > 0) ||
+        (Number(att.linkedReserveAdded) > 0)
+      );
+
       if (hasLinked) {
-        const removeLinked = confirm(`Excluir o anexo "${att.name}" e também desfazer o lançamento/movimentação criado por ele?`);
+        const removeLinked = confirm(`Excluir o anexo "${att.name}" e também desfazer os lançamentos, ativos ou dividendos vinculados a ele?`);
         if (removeLinked) {
           if (att.linkedTxId) {
             for (const mKey of Object.keys(state.months || {})) {
@@ -1498,8 +1738,13 @@
               }
             }
           }
-          if (att.linkedInvId) {
-            state.investmentLogs = (state.investmentLogs || []).filter(log => log.id !== att.linkedInvId);
+          if (Array.isArray(att.linkedInvIds) && att.linkedInvIds.length > 0) {
+            const invSet = new Set(att.linkedInvIds);
+            state.investmentLogs = (state.investmentLogs || []).filter(log => !invSet.has(log.id));
+          }
+          if (Array.isArray(att.linkedAssetIds) && att.linkedAssetIds.length > 0) {
+            const assetSet = new Set(att.linkedAssetIds);
+            state.assets = (state.assets || []).filter(a => !assetSet.has(a.id));
           }
           if (Number(att.linkedReserveAdded) > 0) {
             state.reserveBalance = Math.max(0, (Number(state.reserveBalance) || 0) - Number(att.linkedReserveAdded));
@@ -1528,30 +1773,6 @@
       state.reserveBalance = Math.max(0, Number(document.getElementById("inputReserveBalance").value) || 0);
       state.cashBalance = Math.max(0, Number(document.getElementById("inputCashBalance").value) || 0);
       state.reserveGoal = Math.max(0, Number(document.getElementById("inputReserveGoal").value) || 0);
-      persistState(true);
-      renderAll();
-    }
-
-    function addAsset() {
-      const ticker = document.getElementById("assetTicker").value.trim().toUpperCase();
-      const qty = Number(document.getElementById("assetQty").value) || 0;
-      const price = Number(document.getElementById("assetPrice").value) || 0;
-      if (!ticker || qty <= 0 || price < 0) return;
-
-      if (!Array.isArray(state.assets)) {
-        state.assets = [];
-      }
-
-      state.assets.push({
-        id: "as_" + Date.now(),
-        ticker,
-        qty,
-        price
-      });
-
-      document.getElementById("assetTicker").value = "";
-      document.getElementById("assetQty").value = "";
-      document.getElementById("assetPrice").value = "";
       persistState(true);
       renderAll();
     }
@@ -1605,13 +1826,17 @@
       document.getElementById("monthLabel").textContent = state.selectedMonth;
 
       const assets = Array.isArray(state.assets) ? state.assets : [];
+      const invLogs = Array.isArray(state.investmentLogs) ? state.investmentLogs : [];
       const rvTotal = assets.reduce((acc, a) => acc + ((Number(a && a.qty) || 0) * (Number(a && a.price) || 0)), 0);
+      const totalDividendos = invLogs
+        .filter(l => l && l.isDividend)
+        .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
       const liquidezTotal = (Number(state.reserveBalance) || 0) + (Number(state.cashBalance) || 0);
       const patrimonioTotal = rvTotal + liquidezTotal;
       const sum = getMonthSummary();
 
       document.getElementById("kpiPatrimonio").textContent = formatBRL(patrimonioTotal);
-      document.getElementById("kpiPatrimonioSub").textContent = `RV ${formatBRL(rvTotal)} + Liquidez ${formatBRL(liquidezTotal)}`;
+      document.getElementById("kpiPatrimonioSub").textContent = `Ativos/RV ${formatBRL(rvTotal)} + Liquidez ${formatBRL(liquidezTotal)}`;
 
       const saldoLivreEl = document.getElementById("kpiSaldoLivre");
       saldoLivreEl.textContent = formatBRL(sum.saldoLivre);
@@ -1626,11 +1851,11 @@
       document.getElementById("kpiCompromissosSub").textContent = `Pago no mês: ${formatBRL(sum.pagoDespesas)}`;
 
       const goal = Number(state.reserveGoal) || 0;
-      const pctRes = goal > 0 ? Math.min(100, Math.round((liquidezTotal / goal) * 100)) : 0;
-      document.getElementById("resAtualTexto").textContent = formatBRL(liquidezTotal);
+      const pctRes = goal > 0 ? Math.min(100, Math.round((patrimonioTotal / goal) * 100)) : 0;
+      document.getElementById("resAtualTexto").textContent = formatBRL(patrimonioTotal);
       document.getElementById("resMetaTexto").textContent = `Meta: ${formatBRL(goal)}`;
       document.getElementById("resBarra").style.width = `${pctRes}%`;
-      document.getElementById("resPercentTexto").textContent = `${pctRes}% concluído`;
+      document.getElementById("resPercentTexto").textContent = `${pctRes}% concluído do objetivo`;
 
       const pctPulso = sum.receitas > 0 ? Math.min(100, Math.round((sum.comprometidoEfetivo / sum.receitas) * 100)) : (sum.comprometidoEfetivo > 0 ? 100 : 0);
       const pulsoBarra = document.getElementById("pulsoBarra");
@@ -1649,7 +1874,6 @@
       document.getElementById("pulsoGastoTexto").textContent = `Comprometido: ${formatBRL(sum.comprometidoEfetivo)}`;
       document.getElementById("pulsoReceitaTexto").textContent = `Receitas: ${formatBRL(sum.receitas)}`;
 
-      // Projeção da Meta & Tempo Estimado
       const projStatusEl = document.getElementById("projStatusMes");
       const projAporteEl = document.getElementById("projAporteBase");
       const projFaltanteEl = document.getElementById("projFaltante");
@@ -1681,9 +1905,9 @@
         projDataEl.textContent = "—";
         projDataSubEl.textContent = "Configure a meta para calcular";
       } else {
-        const faltante = Math.max(0, goal - liquidezTotal);
+        const faltante = Math.max(0, goal - patrimonioTotal);
         projFaltanteEl.textContent = formatBRL(faltante);
-        projMetaRefEl.textContent = `Meta: ${formatBRL(goal)} • Atual: ${formatBRL(liquidezTotal)}`;
+        projMetaRefEl.textContent = `Meta: ${formatBRL(goal)} • Atual: ${formatBRL(patrimonioTotal)}`;
 
         if (faltante === 0) {
           projTempoEl.textContent = "Concluída";
@@ -1701,7 +1925,7 @@
           projTempoEl.textContent = "Sem prazo";
           projTempoSubEl.textContent = sum.saldoLivre < 0
             ? "Saldo livre negativo impede avanço"
-            : "Registre receita ou reduza despesas";
+            : "Importe contracheque ou ajuste despesas";
           projDataEl.textContent = "—";
           projDataSubEl.textContent = "Requer saldo livre > R$ 0,00";
         }
@@ -1723,7 +1947,7 @@
       const txs = Array.isArray(monthData.transactions) ? monthData.transactions : [];
       const txBody = document.getElementById("txTableBody");
       if (!txs.length) {
-        txBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum lançamento neste mês. Use "+ Lançamento" ou "Importar Anexo".</td></tr>`;
+        txBody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum lançamento neste mês. Use "+ Importar Anexo".</td></tr>`;
       } else {
         txBody.innerHTML = txs.map(tx => {
           const isExpense = tx.type === "expense";
@@ -1749,8 +1973,9 @@
 
           return `
             <tr>
-              <td><strong>${escapeHtml(tx.desc)}</strong><div class="card-sub">${isExpense ? "Despesa / Fatura" : "Receita / Salário"}</div></td>
+              <td><strong>${escapeHtml(tx.desc)}</strong><div class="card-sub">${isExpense ? "Despesa / Fatura" : "Receita / Contracheque"}</div></td>
               <td>${modeSelect}</td>
+              <td>${temporalBadge(tx.temporal)}</td>
               <td>${formatBRL(tx.amount)}</td>
               <td>${statusBadge}</td>
               <td>${paidInput}</td>
@@ -1770,23 +1995,25 @@
           const targetPill = isCarteira
             ? `<span class="pill pill-info">Carteira</span>`
             : `<span class="pill ${att.nature === "income" ? "pill-paid" : "pill-open"}">${att.nature === "income" ? "Receita" : "Compromissos"}</span>`;
-          const condText = isCarteira
-            ? "Investimento / Reserva"
-            : (att.nature === "income"
-              ? "Entrada / Contracheque"
-              : `${att.mode === "parcelado" ? "Parcelado" : "À vista"} • ${att.paid ? "Paga" : "Pendente"}`);
 
           return `
             <tr>
-              <td><strong>${escapeHtml(att.name)}</strong></td>
-              <td>${targetPill} <span class="card-sub" style="margin-left:4px;">${condText}</span></td>
+              <td><strong>${escapeHtml(att.name)}</strong><div class="card-sub">${escapeHtml(att.date)}</div></td>
+              <td>${targetPill}</td>
+              <td>${temporalBadge(att.temporal)}</td>
               <td>${formatBRL(att.amount)}</td>
-              <td>${escapeHtml(att.date)}</td>
               <td><button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteAttachment('${att.id}')">Excluir</button></td>
             </tr>
           `;
         }).join("");
       }
+
+      document.getElementById("carteiraTotalAtivos").textContent = formatBRL(rvTotal);
+      document.getElementById("carteiraTotalDividendos").textContent = formatBRL(totalDividendos);
+      document.getElementById("carteiraLiquidez").textContent = formatBRL(liquidezTotal);
+      document.getElementById("carteiraLiquidezSub").textContent = `Reserva ${formatBRL(state.reserveBalance)} + Caixa ${formatBRL(state.cashBalance)}`;
+      document.getElementById("carteiraMeta").textContent = formatBRL(goal);
+      document.getElementById("carteiraMetaSub").textContent = goal > 0 ? `${pctRes}% atingido` : "Sem meta definida";
 
       document.getElementById("inputReserveBalance").value = Number(state.reserveBalance || 0);
       document.getElementById("inputCashBalance").value = Number(state.cashBalance || 0);
@@ -1794,7 +2021,7 @@
 
       const assetBody = document.getElementById("assetTableBody");
       if (!assets.length) {
-        assetBody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhum ativo cadastrado. Use o formulário acima para adicionar posições (ex.: TAEE4).</td></tr>`;
+        assetBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum ativo carregado ainda. Importe um extrato da B3 ou de investimentos via "+ Importar Anexo".</td></tr>`;
       } else {
         assetBody.innerHTML = assets.map(a => {
           const total = (Number(a.qty) || 0) * (Number(a.price) || 0);
@@ -1804,21 +2031,22 @@
               <td>${a.qty}</td>
               <td>${formatBRL(a.price)}</td>
               <td>${formatBRL(total)}</td>
+              <td>${temporalBadge(a.temporal)} <span class="card-sub" style="margin-left:4px;">${escapeHtml(a.statusLabel || "Adquirido")}</span></td>
               <td><button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="removeAsset('${a.id}')">Remover</button></td>
             </tr>
           `;
         }).join("");
       }
 
-      const invLogs = Array.isArray(state.investmentLogs) ? state.investmentLogs : [];
       const invBody = document.getElementById("invLogTableBody");
       if (!invLogs.length) {
-        invBody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhuma movimentação de carteira ou provento registrada por anexo.</td></tr>`;
+        invBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum dividendo ou movimentação de investimento importado ainda.</td></tr>`;
       } else {
         invBody.innerHTML = invLogs.map(log => `
           <tr>
             <td><strong>${escapeHtml(log.title)}</strong></td>
-            <td><span class="pill pill-info">${escapeHtml(log.kind)}</span></td>
+            <td><span class="pill ${log.isDividend ? "pill-paid" : "pill-info"}">${escapeHtml(log.kind)}</span></td>
+            <td>${temporalBadge(log.temporal)}</td>
             <td>${formatBRL(log.amount)}</td>
             <td>${escapeHtml(log.monthKey)}</td>
             <td><button class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteInvestmentLog('${log.id}')">Excluir</button></td>
