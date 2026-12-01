@@ -7,6 +7,9 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -669,11 +672,11 @@
         <button class="btn" onclick="closeModal('attachModal')">Fechar</button>
       </div>
       <p class="subtitle" style="margin-bottom:10px;">
-        Selecione um arquivo (TXT, CSV, HTML ou JSON) ou cole o texto da fatura para reconhecer automaticamente se é à vista, parcelada ou já paga.
+        Selecione um arquivo (PDF, DOC, DOCX, XLS, XLSX, CSV, TXT, HTML ou JSON) ou cole o texto da fatura para reconhecer automaticamente se é à vista, parcelada ou já paga.
       </p>
       <div style="margin-bottom:10px;">
         <label>Arquivo da fatura</label>
-        <input id="attachFile" type="file" class="field-input" accept=".txt,.csv,.json,.html,.htm,.log" onchange="handleFileRead(event)" />
+        <input id="attachFile" type="file" class="field-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json,.html,.htm,.log" onchange="handleFileRead(event)" />
       </div>
       <div style="margin-bottom:10px;">
         <label>Texto / Conteúdo da fatura</label>
@@ -771,7 +774,11 @@
 
   <script>
     const SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co".trim();
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubm52bWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzk0OTYsImV4cCI6MjExMTY1NTQ5Nn0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQWzyYHUqeMMNA".trim();
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubnZtdWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwMzY1MTQsImV4cCI6MjA4NTYxMjUxNH0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQwZyYHUqeMMNA".trim();
+
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     const supabaseClient = (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 0)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -783,7 +790,6 @@
       return `${m}/${now.getFullYear()}`;
     }
 
-    // Estado inicial sempre limpo para novos usuários e modo zerado
     function createCleanState() {
       return {
         selectedMonth: getCurrentMonthKey(),
@@ -796,13 +802,52 @@
       };
     }
 
+    function normalizeState(rawState) {
+      const base = createCleanState();
+      const src = (rawState && typeof rawState === "object") ? rawState : {};
+      const normalizedMonths = {};
+
+      if (src.months && typeof src.months === "object") {
+        for (const [mKey, mVal] of Object.entries(src.months)) {
+          const txs = Array.isArray(mVal && mVal.transactions) ? mVal.transactions : [];
+          normalizedMonths[mKey] = {
+            transactions: txs.map(tx => ({
+              id: tx && tx.id ? String(tx.id) : ("tx_" + Math.random().toString(36).slice(2, 8)),
+              type: tx && tx.type === "income" ? "income" : "expense",
+              desc: tx && tx.desc ? String(tx.desc) : "Lançamento",
+              amount: Math.max(0, Number(tx && tx.amount) || 0),
+              mode: tx && tx.mode === "parcelado" ? "parcelado" : "avista",
+              paid: Boolean(tx && tx.paid),
+              paidAmount: Math.max(0, Number(tx && tx.paidAmount) || 0)
+            }))
+          };
+        }
+      }
+
+      return {
+        selectedMonth: typeof src.selectedMonth === "string" && src.selectedMonth ? src.selectedMonth : base.selectedMonth,
+        reserveBalance: Math.max(0, Number(src.reserveBalance) || 0),
+        cashBalance: Math.max(0, Number(src.cashBalance) || 0),
+        reserveGoal: Math.max(0, Number(src.reserveGoal) || 0),
+        months: normalizedMonths,
+        attachments: Array.isArray(src.attachments) ? src.attachments : [],
+        assets: Array.isArray(src.assets) ? src.assets : []
+      };
+    }
+
     let state = createCleanState();
     let currentUser = null;
     let realtimeChannel = null;
 
     function ensureMonth(monthKey) {
-      if (!state.months[monthKey]) {
+      if (!state.months || typeof state.months !== "object") {
+        state.months = {};
+      }
+      if (!state.months[monthKey] || typeof state.months[monthKey] !== "object") {
         state.months[monthKey] = { transactions: [] };
+      }
+      if (!Array.isArray(state.months[monthKey].transactions)) {
+        state.months[monthKey].transactions = [];
       }
       return state.months[monthKey];
     }
@@ -832,8 +877,8 @@
     }
 
     function changeMonth(delta) {
-      const [mm, yyyy] = state.selectedMonth.split("/").map(Number);
-      const d = new Date(yyyy, (mm - 1) + delta, 1);
+      const [mm, yyyy] = String(state.selectedMonth || getCurrentMonthKey()).split("/").map(Number);
+      const d = new Date(yyyy || new Date().getFullYear(), ((mm || 1) - 1) + delta, 1);
       const nextM = String(d.getMonth() + 1).padStart(2, "0");
       state.selectedMonth = `${nextM}/${d.getFullYear()}`;
       renderAll();
@@ -846,7 +891,7 @@
         document.getElementById("detectedMode").value = "avista";
         document.getElementById("detectedPaid").value = "false";
         document.getElementById("detectedAmount").value = "";
-        document.getElementById("detectedNotes").textContent = "Aguardando texto ou arquivo para análise...";
+        document.getElementById("detectedNotes").textContent = "Aguardando texto ou arquivo (PDF, DOC/DOCX, XLS/XLSX, CSV ou TXT) para análise...";
       }
       if (id === "cloudModal") {
         cancelCleanReset();
@@ -938,7 +983,6 @@
       renderAll();
     }
 
-    // Reconhecimento automático ao importar anexo
     function detectAttachmentConditions(text) {
       const clean = String(text || "");
       const lower = clean.toLowerCase();
@@ -967,15 +1011,86 @@
       return { mode, paid, amount, notes: notes.join(" ") };
     }
 
-    function handleFileRead(event) {
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) {
+        throw new Error("Biblioteca PDF não carregada.");
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str || "").join(" ");
+        pages.push(pageText);
+      }
+      return pages.join("\n").trim();
+    }
+
+    async function extractWordText(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      if (window.mammoth && typeof window.mammoth.extractRawText === "function") {
+        const result = await window.mammoth.extractRawText({ arrayBuffer });
+        if (result && typeof result.value === "string" && result.value.trim()) {
+          return result.value.trim();
+        }
+      }
+      const decoder = new TextDecoder("utf-8", { fatal: false });
+      return decoder.decode(arrayBuffer).replace(/[^\x20-\x7EÀ-ÿ\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    async function extractSpreadsheetText(file) {
+      if (!window.XLSX) {
+        throw new Error("Biblioteca de planilhas não carregada.");
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const workbook = window.XLSX.read(arrayBuffer, { type: "array" });
+      const lines = [];
+      for (const sheetName of workbook.SheetNames) {
+        const sheet = workbook.Sheets[sheetName];
+        const csv = window.XLSX.utils.sheet_to_csv(sheet, { FS: " | " });
+        if (csv && csv.trim()) {
+          lines.push(`[${sheetName}]\n${csv.trim()}`);
+        }
+      }
+      return lines.join("\n").trim();
+    }
+
+    async function handleFileRead(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        document.getElementById("attachText").value = e.target.result || "";
+
+      const lowerName = file.name.toLowerCase();
+      const notesEl = document.getElementById("detectedNotes");
+      notesEl.textContent = `Lendo arquivo "${file.name}"...`;
+
+      try {
+        let extracted = "";
+        if (lowerName.endsWith(".pdf")) {
+          extracted = await extractPdfText(file);
+        } else if (lowerName.endsWith(".docx") || lowerName.endsWith(".doc")) {
+          extracted = await extractWordText(file);
+        } else if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls")) {
+          extracted = await extractSpreadsheetText(file);
+        } else {
+          extracted = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = e => resolve(String(e.target && e.target.result ? e.target.result : ""));
+            reader.onerror = () => reject(new Error("Falha ao ler o arquivo de texto."));
+            reader.readAsText(file, "utf-8");
+          });
+        }
+
+        document.getElementById("attachText").value = extracted;
         analyzeAttachmentPreview();
-      };
-      reader.readAsText(file, "utf-8");
+
+        if (!extracted) {
+          notesEl.textContent = "Arquivo lido sem texto extraível (ex.: PDF digitalizado/imagem). Cole o texto da fatura no campo acima ou preencha os campos manualmente.";
+        }
+      } catch (err) {
+        console.error(err);
+        notesEl.textContent = `Não foi possível ler automaticamente (${err.message || "erro de leitura"}). Cole o texto da fatura manualmente ou informe o valor.`;
+      }
     }
 
     function analyzeAttachmentPreview() {
@@ -998,6 +1113,10 @@
       const mode = document.getElementById("detectedMode").value;
       const paid = document.getElementById("detectedPaid").value === "true";
       const amount = Math.max(0, Number(document.getElementById("detectedAmount").value) || 0);
+
+      if (!Array.isArray(state.attachments)) {
+        state.attachments = [];
+      }
 
       state.attachments.unshift({
         id: "att_" + Date.now(),
@@ -1040,6 +1159,10 @@
       const price = Number(document.getElementById("assetPrice").value) || 0;
       if (!ticker || qty <= 0 || price < 0) return;
 
+      if (!Array.isArray(state.assets)) {
+        state.assets = [];
+      }
+
       state.assets.push({
         id: "as_" + Date.now(),
         ticker,
@@ -1055,19 +1178,21 @@
     }
 
     function removeAsset(id) {
-      state.assets = state.assets.filter(a => a.id !== id);
+      state.assets = (Array.isArray(state.assets) ? state.assets : []).filter(a => a.id !== id);
       persistState(true);
       renderAll();
     }
 
     function getMonthSummary() {
       const monthData = ensureMonth(state.selectedMonth);
+      const txs = Array.isArray(monthData.transactions) ? monthData.transactions : [];
       let receitas = 0;
       let previstoDespesas = 0;
       let pagoDespesas = 0;
       let abertoDespesas = 0;
 
-      for (const tx of monthData.transactions) {
+      for (const tx of txs) {
+        if (!tx || typeof tx !== "object") continue;
         const amt = Number(tx.amount) || 0;
         if (tx.type === "income") {
           receitas += amt;
@@ -1090,9 +1215,11 @@
     }
 
     function renderAll() {
+      state = normalizeState(state);
       document.getElementById("monthLabel").textContent = state.selectedMonth;
 
-      const rvTotal = state.assets.reduce((acc, a) => acc + ((Number(a.qty) || 0) * (Number(a.price) || 0)), 0);
+      const assets = Array.isArray(state.assets) ? state.assets : [];
+      const rvTotal = assets.reduce((acc, a) => acc + ((Number(a && a.qty) || 0) * (Number(a && a.price) || 0)), 0);
       const liquidezTotal = (Number(state.reserveBalance) || 0) + (Number(state.cashBalance) || 0);
       const patrimonioTotal = rvTotal + liquidezTotal;
       const sum = getMonthSummary();
@@ -1129,11 +1256,12 @@
       document.getElementById("fluxoSaldoLivre").textContent = formatBRL(sum.saldoLivre);
 
       const monthData = ensureMonth(state.selectedMonth);
+      const txs = Array.isArray(monthData.transactions) ? monthData.transactions : [];
       const txBody = document.getElementById("txTableBody");
-      if (!monthData.transactions.length) {
+      if (!txs.length) {
         txBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum lançamento neste mês. Use "+ Lançamento" ou "Importar Anexo".</td></tr>`;
       } else {
-        txBody.innerHTML = monthData.transactions.map(tx => {
+        txBody.innerHTML = txs.map(tx => {
           const isExpense = tx.type === "expense";
           const modeSelect = isExpense
             ? `<select class="inline-select" onchange="updateTxMode('${tx.id}', this.value)">
@@ -1168,11 +1296,12 @@
         }).join("");
       }
 
+      const attachments = Array.isArray(state.attachments) ? state.attachments : [];
       const attBody = document.getElementById("attachTableBody");
-      if (!state.attachments.length) {
+      if (!attachments.length) {
         attBody.innerHTML = `<tr><td colspan="4" class="empty-state">Nenhum anexo importado ainda.</td></tr>`;
       } else {
-        attBody.innerHTML = state.attachments.map(att => `
+        attBody.innerHTML = attachments.map(att => `
           <tr>
             <td><strong>${escapeHtml(att.name)}</strong></td>
             <td>${att.mode === "parcelado" ? "Parcelado" : "À vista"} • ${att.paid ? "Paga" : "Pendente"}</td>
@@ -1187,10 +1316,10 @@
       document.getElementById("inputReserveGoal").value = Number(state.reserveGoal || 0);
 
       const assetBody = document.getElementById("assetTableBody");
-      if (!state.assets.length) {
+      if (!assets.length) {
         assetBody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhum ativo cadastrado.</td></tr>`;
       } else {
-        assetBody.innerHTML = state.assets.map(a => {
+        assetBody.innerHTML = assets.map(a => {
           const total = (Number(a.qty) || 0) * (Number(a.price) || 0);
           return `
             <tr>
@@ -1218,7 +1347,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem(getLocalStorageKey(), JSON.stringify(state));
+      localStorage.setItem(getLocalStorageKey(), JSON.stringify(normalizeState(state)));
     }
 
     function loadLocalState() {
@@ -1229,7 +1358,7 @@
       }
       try {
         const parsed = JSON.parse(raw);
-        state = { ...createCleanState(), ...parsed };
+        state = normalizeState(parsed);
         return true;
       } catch {
         state = createCleanState();
@@ -1238,6 +1367,7 @@
     }
 
     async function persistState(syncCloud = false) {
+      state = normalizeState(state);
       saveLocalState();
       if (syncCloud && currentUser && supabaseClient) {
         await pushToCloud();
@@ -1247,15 +1377,18 @@
     async function pushToCloud() {
       if (!supabaseClient || !currentUser) return;
       try {
+        const cleanPayload = normalizeState(state);
         const { error } = await supabaseClient
           .from("pi_user_state")
           .upsert({
             user_id: currentUser.id,
-            state,
+            state: cleanPayload,
             updated_at: new Date().toISOString()
           }, { onConflict: "user_id" });
 
         if (error) throw error;
+        state = cleanPayload;
+        saveLocalState();
         setSyncBadge("ok", "Tempo Real Ativo");
       } catch (err) {
         console.error(err);
@@ -1275,7 +1408,7 @@
         if (error) throw error;
 
         if (data && data.state) {
-          state = { ...createCleanState(), ...data.state };
+          state = normalizeState(data.state);
           saveLocalState();
         } else {
           state = createCleanState();
@@ -1303,7 +1436,7 @@
           filter: `user_id=eq.${currentUser.id}`
         }, payload => {
           if (payload.new && payload.new.state) {
-            state = { ...createCleanState(), ...payload.new.state };
+            state = normalizeState(payload.new.state);
             saveLocalState();
             renderAll();
           }
@@ -1382,7 +1515,7 @@
     }
 
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(normalizeState(state), null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
