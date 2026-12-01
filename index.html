@@ -451,7 +451,7 @@
         <div class="card">
           <div class="card-label">Resumo de Compromissos</div>
           <div class="card-value" id="kpiCompromissosAberto">R$ 0,00</div>
-          <div class="card-sub" id="kpiCompromissosSub">Em aberto no mês selecionado</div>
+          <div class="card-sub" id="kpiCompromissosSub">Pago no mês: R$ 0,00</div>
         </div>
       </div>
 
@@ -770,10 +770,10 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co/rest/v1/";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubm52bWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzk0OTYsImV4cCI6MjExMTY1NTQ5Nn0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQWzyYHUqeMMNA";
+    const SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co".trim();
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubm52bWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzk0OTYsImV4cCI6MjExMTY1NTQ5Nn0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQWzyYHUqeMMNA".trim();
 
-    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith("http"))
+    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 0)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
@@ -1083,7 +1083,6 @@
         }
       }
 
-      // Saldo livre considera o que já foi pago no mês ou o previsto em aberto
       const comprometidoEfetivo = pagoDespesas + abertoDespesas;
       const saldoLivre = receitas - comprometidoEfetivo;
 
@@ -1098,7 +1097,6 @@
       const patrimonioTotal = rvTotal + liquidezTotal;
       const sum = getMonthSummary();
 
-      // Aba 1: Visão & Radar (consulta rápida)
       document.getElementById("kpiPatrimonio").textContent = formatBRL(patrimonioTotal);
       document.getElementById("kpiPatrimonioSub").textContent = `RV ${formatBRL(rvTotal)} + Liquidez ${formatBRL(liquidezTotal)}`;
 
@@ -1125,7 +1123,6 @@
       document.getElementById("pulsoGastoTexto").textContent = `Comprometido: ${formatBRL(sum.comprometidoEfetivo)}`;
       document.getElementById("pulsoReceitaTexto").textContent = `Receitas: ${formatBRL(sum.receitas)}`;
 
-      // Aba 2: Compromissos & Fluxo
       document.getElementById("fluxoReceitas").textContent = formatBRL(sum.receitas);
       document.getElementById("fluxoPrevisto").textContent = formatBRL(sum.previstoDespesas);
       document.getElementById("fluxoPago").textContent = formatBRL(sum.pagoDespesas);
@@ -1185,7 +1182,6 @@
         `).join("");
       }
 
-      // Aba 3: Carteira
       document.getElementById("inputReserveBalance").value = Number(state.reserveBalance || 0);
       document.getElementById("inputCashBalance").value = Number(state.cashBalance || 0);
       document.getElementById("inputReserveGoal").value = Number(state.reserveGoal || 0);
@@ -1255,7 +1251,7 @@
           .from("pi_user_state")
           .upsert({
             user_id: currentUser.id,
-            state: state,
+            state,
             updated_at: new Date().toISOString()
           }, { onConflict: "user_id" });
 
@@ -1282,7 +1278,6 @@
           state = { ...createCleanState(), ...data.state };
           saveLocalState();
         } else {
-          // Conta nova ou sem registro: começa estritamente limpa
           state = createCleanState();
           saveLocalState();
         }
@@ -1328,7 +1323,10 @@
     }
 
     async function signInCloud() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        alert("Configure SUPABASE_ANON_KEY no código antes de conectar.");
+        return;
+      }
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -1343,7 +1341,10 @@
     }
 
     async function signUpCloud() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        alert("Configure SUPABASE_ANON_KEY no código antes de criar conta.");
+        return;
+      }
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const { data, error } = await supabaseClient.auth.signUp({
