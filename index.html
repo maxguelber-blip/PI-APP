@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<link rel="icon" href="data:," />
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Planejamento Integrado</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:," />
   <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -230,6 +231,14 @@
       margin-bottom: 4px;
     }
 
+    .text-pos {
+      color: var(--accent);
+    }
+
+    .text-neg {
+      color: var(--danger);
+    }
+
     .card-sub {
       font-size: 12px;
       color: var(--muted);
@@ -346,7 +355,7 @@
       background: var(--card);
       border-radius: 14px;
       width: 100%;
-      max-width: 600px;
+      max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 20px;
@@ -362,7 +371,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -451,7 +460,7 @@
       </div>
     </div>
 
-    <!-- ABA 1: VISÃO & RADAR (ESSENCIAL / CONSULTA RÁPIDA) -->
+    <!-- ABA 1: VISÃO & RADAR -->
     <section id="tab-visao">
       <div class="grid-4">
         <div class="card">
@@ -495,7 +504,7 @@
 
         <div class="card">
           <div class="section-title">Pulso do Mês</div>
-          <div class="section-desc">Visão rápida do comprometimento da renda. Detalhes na aba Compromissos & Fluxo.</div>
+          <div class="section-desc" id="pulsoStatusLabel">Balanço mensal: Neutro</div>
           <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
             <span id="pulsoGastoTexto">Comprometido: R$ 0,00</span>
             <span id="pulsoReceitaTexto">Receitas: R$ 0,00</span>
@@ -503,18 +512,45 @@
           <div class="progress-track">
             <div class="progress-fill" id="pulsoBarra" style="width: 0%;"></div>
           </div>
-          <div class="card-sub" id="pulsoDetalhe">Abra "Compromissos & Fluxo" para marcar faturas como pagas e conferir parcelas.</div>
+          <div class="card-sub" id="pulsoDetalhe">Abra "Compromissos & Fluxo" para conferir salários, faturas e pagamentos.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Projeção da Meta & Tempo Estimado</div>
+        <div class="section-desc">Estimativa de prazo para alcançar a meta definida com base na liquidez atual e no saldo livre positivo do mês.</div>
+        <div class="grid-4" style="margin-bottom:0;">
+          <div>
+            <div class="card-label">Status do Mês</div>
+            <div class="card-value" id="projStatusMes" style="font-size:20px;">Neutro</div>
+            <div class="card-sub" id="projAporteBase">Aporte base: R$ 0,00/mês</div>
+          </div>
+          <div>
+            <div class="card-label">Valor Restante p/ Meta</div>
+            <div class="card-value" id="projFaltante" style="font-size:20px;">R$ 0,00</div>
+            <div class="card-sub" id="projMetaRef">Defina a meta na aba Carteira</div>
+          </div>
+          <div>
+            <div class="card-label">Tempo Estimado</div>
+            <div class="card-value" id="projTempo" style="font-size:20px;">—</div>
+            <div class="card-sub" id="projTempoSub">Depende de saldo livre positivo</div>
+          </div>
+          <div>
+            <div class="card-label">Previsão Aproximada</div>
+            <div class="card-value" id="projData" style="font-size:20px;">—</div>
+            <div class="card-sub" id="projDataSub">Ajuste na aba Carteira</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 2: COMPROMISSOS & FLUXO (DETALHES DE DESPESAS, FATURAS E PAGAMENTOS) -->
+    <!-- ABA 2: COMPROMISSOS & FLUXO -->
     <section id="tab-fluxo" class="hidden">
       <div class="grid-4">
         <div class="card">
           <div class="card-label">Receitas no Mês</div>
-          <div class="card-value" id="fluxoReceitas">R$ 0,00</div>
-          <div class="card-sub">Entradas registradas</div>
+          <div class="card-value text-pos" id="fluxoReceitas">R$ 0,00</div>
+          <div class="card-sub">Salários e entradas registradas</div>
         </div>
         <div class="card">
           <div class="card-label">Total Previsto / Faturas</div>
@@ -529,15 +565,15 @@
         <div class="card">
           <div class="card-label">Saldo Livre Atualizado</div>
           <div class="card-value" id="fluxoSaldoLivre">R$ 0,00</div>
-          <div class="card-sub">Considera valores pagos no mês</div>
+          <div class="card-sub" id="fluxoBalancoSub">Positivo / Negativo no mês</div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom: 16px;">
         <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
-            <div class="section-title">Despesas, Faturas e Compromissos Detalhados</div>
-            <div class="section-desc" style="margin-bottom:0;">Confirme pagamentos, informe o valor pago e ajuste se foi à vista ou parcelado.</div>
+            <div class="section-title">Receitas, Despesas e Compromissos Detalhados</div>
+            <div class="section-desc" style="margin-bottom:0;">Salários/receitas e despesas/faturas do mês selecionado.</div>
           </div>
           <button class="btn btn-primary" onclick="openModal('txModal')">+ Nova Receita / Despesa</button>
         </div>
@@ -550,7 +586,7 @@
                 <th>Modalidade</th>
                 <th>Valor Previsto</th>
                 <th>Status</th>
-                <th>Valor Pago</th>
+                <th>Valor Pago / Recebido</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -583,8 +619,8 @@
     <section id="tab-carteira" class="hidden">
       <div class="grid-2">
         <div class="card">
-          <div class="section-title">Liquidez & Reserva</div>
-          <div class="section-desc">Ajuste saldos de liquidez e meta de reserva.</div>
+          <div class="section-title">Liquidez & Meta</div>
+          <div class="section-desc">Ajuste saldos de liquidez e a meta para cálculo da projeção.</div>
           <div class="form-grid">
             <div>
               <label>Reserva / Liquidez (R$)</label>
@@ -595,7 +631,7 @@
               <input id="inputCashBalance" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
             </div>
             <div>
-              <label>Meta de Reserva (R$)</label>
+              <label>Meta de Reserva / Patrimônio (R$)</label>
               <input id="inputReserveGoal" class="field-input" type="number" step="0.01" onchange="updateBalances()" />
             </div>
           </div>
@@ -623,7 +659,7 @@
       </div>
 
       <div class="card" style="margin-bottom: 16px;">
-        <div class="section-title">Posições em Carteira</div>
+        <div class="section-title">Ativos Adquiridos / Posições em Carteira</div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -674,12 +710,12 @@
             <label>Tipo</label>
             <select id="txType" class="field-select" onchange="toggleTxFields()">
               <option value="expense">Despesa / Fatura</option>
-              <option value="income">Receita</option>
+              <option value="income">Receita / Salário</option>
             </select>
           </div>
           <div>
             <label>Descrição</label>
-            <input id="txDesc" class="field-input" required placeholder="Ex.: Fatura Cartão / Energia" />
+            <input id="txDesc" class="field-input" required placeholder="Ex.: Salário / Fatura Cartão" />
           </div>
           <div>
             <label>Valor (R$)</label>
@@ -705,7 +741,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: IMPORTAR ANEXO COM ROTEAMENTO, DUPLICIDADE E EXTRAÇÃO INTELIGENTE -->
+  <!-- MODAL 2: IMPORTAR ANEXO -->
   <div id="attachModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -713,7 +749,7 @@
         <button class="btn" onclick="closeModal('attachModal')">Fechar</button>
       </div>
       <p class="subtitle" style="margin-bottom:10px;">
-        Selecione um arquivo (PDF, DOC, DOCX, XLS, XLSX, CSV, TXT, HTML ou JSON) ou cole o texto. O sistema identifica automaticamente o destino (<strong>Carteira</strong> ou <strong>Compromissos & Fluxo</strong>), condição, valor e possíveis duplicidades.
+        Selecione um arquivo (PDF, DOC, DOCX, XLS, XLSX, CSV, TXT, HTML ou JSON) ou cole o texto. O sistema identifica destino (<strong>Carteira</strong> ou <strong>Compromissos & Fluxo</strong>), tipo (<strong>Receita/Contracheque</strong> ou <strong>Despesa/Fatura</strong>), valor e duplicidades.
       </p>
 
       <div id="duplicateAlertBox" class="alert-box alert-warn hidden">
@@ -727,7 +763,7 @@
       </div>
       <div style="margin-bottom:10px;">
         <label>Texto / Conteúdo extraído</label>
-        <textarea id="attachText" rows="5" placeholder="Ex.: Extrato B3 / Proventos / Compra ação ou Fatura cartão - Parcela 02/06 - Total R$ 450,00" oninput="analyzeAttachmentPreview()"></textarea>
+        <textarea id="attachText" rows="5" placeholder="Ex.: Contracheque / Líquido a receber / Movimentação B3 / Fatura..." oninput="analyzeAttachmentPreview()"></textarea>
       </div>
       <div id="attachDetectionBox" class="card" style="padding:12px; margin-bottom:12px; background:#f8fafc;">
         <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Reconhecimento Automático & Direcionamento</div>
@@ -740,17 +776,24 @@
             </select>
           </div>
           <div>
-            <label>Condição / Modalidade</label>
+            <label>Natureza no Fluxo</label>
+            <select id="detectedNature" class="field-select" onchange="updateActionButtonsLabel()">
+              <option value="income">Receita (Salário / Contracheque)</option>
+              <option value="expense">Despesa / Fatura</option>
+            </select>
+          </div>
+          <div>
+            <label>Modalidade</label>
             <select id="detectedMode" class="field-select">
               <option value="avista">À vista</option>
               <option value="parcelado">Parcelado</option>
             </select>
           </div>
           <div>
-            <label>Status de Pagamento</label>
+            <label>Status</label>
             <select id="detectedPaid" class="field-select">
               <option value="false">Em aberto / Pendente</option>
-              <option value="true">Confirmado / Pago</option>
+              <option value="true">Confirmado / Pago / Recebido</option>
             </select>
           </div>
           <div>
@@ -761,13 +804,13 @@
         <div id="detectedNotes" class="card-sub" style="margin-top:8px;">Aguardando texto ou arquivo para análise...</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="saveAttachment(false)">Registrar Anexo</button>
-        <button id="btnApplyAttachment" class="btn btn-success" onclick="saveAttachment(true)">Registrar Anexo + Lançar em Compromissos</button>
+        <button class="btn" onclick="saveAttachment(false)">Apenas Registrar Anexo</button>
+        <button id="btnApplyAttachment" class="btn btn-success" onclick="saveAttachment(true)">Registrar e Aplicar no Mês</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: NUVEM, BACKUP E ZERAR DADOS (MODO LIMPO) -->
+  <!-- MODAL 3: NUVEM, BACKUP E ZERAR DADOS -->
   <div id="cloudModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -828,7 +871,7 @@
 
   <script>
     const SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co".trim();
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubm52bWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzk0OTYsImV4cCI6MjExMTY1NTQ5Nn0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQWzyYHUqeMMNA".trim();
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubnZtdWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwMzY1MTQsImV4cCI6MjA4NTYxMjUxNH0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQwZyYHUqeMMNA".trim();
 
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -884,6 +927,7 @@
         id: att && att.id ? String(att.id) : ("att_" + Math.random().toString(36).slice(2, 8)),
         name: att && att.name ? String(att.name) : "Anexo",
         target: att && att.target === "carteira" ? "carteira" : "fluxo",
+        nature: att && att.nature === "income" ? "income" : "expense",
         mode: att && att.mode === "parcelado" ? "parcelado" : "avista",
         paid: Boolean(att && att.paid),
         amount: Math.max(0, Number(att && att.amount) || 0),
@@ -973,6 +1017,7 @@
         document.getElementById("attachFile").value = "";
         document.getElementById("attachText").value = "";
         document.getElementById("detectedTarget").value = "fluxo";
+        document.getElementById("detectedNature").value = "expense";
         document.getElementById("detectedMode").value = "avista";
         document.getElementById("detectedPaid").value = "false";
         document.getElementById("detectedAmount").value = "";
@@ -1088,8 +1133,8 @@
       const clean = String(text || "");
       const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-      const positiveKeywords = /(total\s*(geral|a\s*pagar|da\s*fatura|liquido|líquido)?|valor\s*(liquido|líquido|da\s*operacao|da\s*operação|total|pago|fatura|provento|rendimento|dividendo|jcp)|liquido\s*a\s*receber|saldo\s*liquido|saldo\s*líquido)/i;
-      const negativeKeywords = /(taxa\s*de\s*juros|iof|cet|limite\s*(de\s*credito|de\s*crédito|total)|parcela\s*\d+\s*\/\s*\d+|vencimento|emissao|emissão|cnpj|cpf|protocolo|codigo|código|cep)/i;
+      const positiveKeywords = /(liquido\s*a\s*receber|líquido\s*a\s*receber|salario\s*liquido|salário\s*líquido|total\s*(geral|a\s*pagar|da\s*fatura|liquido|líquido)?|valor\s*(liquido|líquido|da\s*operacao|da\s*operação|total|pago|fatura|provento|rendimento|dividendo|jcp)|saldo\s*liquido|saldo\s*líquido)/i;
+      const negativeKeywords = /(taxa\s*de\s*juros|iof|cet|limite\s*(de\s*credito|de\s*crédito|total)|parcela\s*\d+\s*\/\s*\d+|vencimento|emissao|emissão|cnpj|cpf|protocolo|codigo|código|cep|fgts\s*do\s*mes|base\s*inss|base\s*irrf)/i;
 
       let bestScore = -999;
       let bestValue = 0;
@@ -1108,7 +1153,6 @@
           const val = parseBrazilianMoney(m[1]);
           if (val <= 0) continue;
 
-          // Evita capturar anos soltos como 2026 quando não há R$ ou decimais
           if (!/r\$/i.test(m[0]) && !/[.,]\d{2}$/.test(m[1]) && val >= 1900 && val <= 2100) {
             continue;
           }
@@ -1147,34 +1191,39 @@
       const combined = `${fileName} ${clean}`.toLowerCase();
 
       const hasPortfolioContext = /\b(b3|ceisa|cetip|tesouro\s*direto|acao|ação|acoes|ações|fii|fiis|etf|provento|proventos|dividendo|dividendos|jcp|juros\s*sobre\s*capital|rendimento|rendimentos|aporte|investimento|investimentos|corretora|custodia|custódia|reserva\s*de\s*emergencia|reserva\s*de\s*emergência|liquidez\s*diaria|liquidez\s*diária|cdb|lci|lca|taee4|petr4|vale3|mxrf11)\b/i.test(combined);
-      const hasBillContext = /\b(fatura|cartao|cartão|credito|crédito|boleto|energia|luz|agua|água|internet|telefone|condominio|condomínio|aluguel|extrato\s*de\s*conta|conta\s*corrente|debito\s*automatico|débito\s*automático|vencimento)\b/i.test(combined);
+      const hasPayrollContext = /\b(contracheque|contra-cheque|contra\s*cheque|holerite|folha\s*de\s*pagamento|salario|salário|vencimentos|liquido\s*a\s*receber|líquido\s*a\s*receber|proventos\s*de\s*trabalho|13\s*o\s*salario|13º\s*salário|ferias|férias)\b/i.test(combined);
+      const hasBillContext = /\b(fatura|cartao|cartão|credito|crédito|boleto|energia|luz|agua|água|internet|telefone|condominio|condomínio|aluguel|debito\s*automatico|débito\s*automático|vencimento)\b/i.test(combined);
 
-      const target = (hasPortfolioContext && !hasBillContext) ? "carteira" : "fluxo";
+      const target = (hasPortfolioContext && !hasBillContext && !hasPayrollContext) ? "carteira" : "fluxo";
+      const nature = (hasPayrollContext && !hasBillContext) ? "income" : "expense";
 
-      const installmentMatch = clean.match(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b/);
-      const hasParcelWord = /\b(parcela|parcelado|parcelamento|entrada|encargos de parcelamento|financiado)\b/i.test(combined);
-      const mode = (target === "fluxo" && (installmentMatch || hasParcelWord)) ? "parcelado" : "avista";
+      // Evita confundir datas como 29/11, 01/12 ou 12/2026 com parcelas
+      const explicitInstallment = clean.match(/\b(?:parcela|parc\.?)\s*(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})\b/i);
+      const hasParcelWord = /\b(parcelado|parcelamento|encargos\s*de\s*parcelamento|financiado)\b/i.test(combined);
+      const mode = (target === "fluxo" && nature === "expense" && (explicitInstallment || hasParcelWord)) ? "parcelado" : "avista";
 
-      const hasPaidWord = /\b(pago|liquidado|quitado|pagamento confirmado|comprovante de pagamento|débito efetuado|debito efetuado|creditado|recebido)\b/i.test(combined);
-      const hasUnpaidWord = /\b(em aberto|não pago|nao pago|vence em|vencimento|a pagar|pendente)\b/i.test(combined);
-      const paid = hasPaidWord && !hasUnpaidWord;
+      const hasPaidWord = /\b(pago|liquidado|quitado|pagamento\s*confirmado|comprovante\s*de\s*pagamento|débito\s*efetuado|debito\s*efetuado|creditado|recebido|liquido\s*a\s*receber|líquido\s*a\s*receber)\b/i.test(combined);
+      const hasUnpaidWord = /\b(em\s*aberto|não\s*pago|nao\s*pago|a\s*pagar|pendente)\b/i.test(combined);
+      const paid = nature === "income" ? true : (hasPaidWord && !hasUnpaidWord);
 
       const amount = extractContextualAmount(clean);
 
       const notes = [];
       notes.push(target === "carteira"
-        ? "Classificado para Carteira (contexto de investimentos, proventos, B3 ou reserva)."
-        : "Classificado para Compromissos & Fluxo (fatura, conta ou movimentação mensal).");
-      if (target === "fluxo") {
+        ? "Destino: Carteira (investimentos, proventos, B3 ou reserva)."
+        : (nature === "income"
+          ? "Destino: Compromissos & Fluxo como Receita (contracheque/salário)."
+          : "Destino: Compromissos & Fluxo como Despesa/Fatura."));
+      if (target === "fluxo" && nature === "expense") {
         notes.push(mode === "parcelado"
-          ? (installmentMatch ? `Parcelamento identificado (${installmentMatch[0]}).` : "Termos de parcelamento identificados.")
-          : "Sem indício de parcelamento: à vista.");
+          ? (explicitInstallment ? `Parcelamento identificado (${explicitInstallment[0]}).` : "Termos de parcelamento identificados.")
+          : "Classificado como à vista (datas não são tratadas como parcela).");
       }
       notes.push(amount > 0
-        ? `Valor principal identificado: ${formatBRL(amount)}.`
+        ? `Valor reconhecido: ${formatBRL(amount)}.`
         : "Nenhum valor em reais identificado automaticamente; informe se necessário.");
 
-      return { target, mode, paid, amount, notes: notes.join(" ") };
+      return { target, nature, mode, paid, amount, notes: notes.join(" ") };
     }
 
     function buildAttachmentSignature(name, size, text) {
@@ -1222,10 +1271,19 @@
 
     function updateActionButtonsLabel() {
       const target = document.getElementById("detectedTarget").value;
+      const nature = document.getElementById("detectedNature").value;
+      const modeWrap = document.getElementById("detectedMode").closest("div");
+      if (modeWrap) {
+        modeWrap.classList.toggle("hidden", target === "carteira" || nature === "income");
+      }
       const btn = document.getElementById("btnApplyAttachment");
-      btn.textContent = target === "carteira"
-        ? "Registrar Anexo + Enviar para Carteira"
-        : "Registrar Anexo + Criar Despesa no Mês";
+      if (target === "carteira") {
+        btn.textContent = "Registrar e Enviar para Carteira";
+      } else if (nature === "income") {
+        btn.textContent = "Registrar e Lançar Receita no Mês";
+      } else {
+        btn.textContent = "Registrar e Criar Despesa no Mês";
+      }
     }
 
     async function extractPdfText(file) {
@@ -1304,7 +1362,7 @@
         analyzeAttachmentPreview();
 
         if (!extracted) {
-          notesEl.textContent = "Arquivo lido sem texto extraível (ex.: PDF digitalizado/imagem). Cole o texto da fatura ou extrato no campo acima ou preencha manualmente.";
+          notesEl.textContent = "Arquivo lido sem texto extraível (ex.: PDF digitalizado/imagem). Cole o texto no campo acima ou preencha o valor e o destino manualmente.";
         }
       } catch (err) {
         console.error(err);
@@ -1320,6 +1378,7 @@
       const res = detectAttachmentConditions(text, fileName);
 
       document.getElementById("detectedTarget").value = res.target;
+      document.getElementById("detectedNature").value = res.nature;
       document.getElementById("detectedMode").value = res.mode;
       document.getElementById("detectedPaid").value = String(res.paid);
       if (res.amount > 0) {
@@ -1344,6 +1403,7 @@
       }
 
       const target = document.getElementById("detectedTarget").value;
+      const nature = document.getElementById("detectedNature").value;
       const mode = document.getElementById("detectedMode").value;
       const paid = document.getElementById("detectedPaid").value === "true";
       const amount = Math.max(0, Number(document.getElementById("detectedAmount").value) || 0);
@@ -1384,14 +1444,16 @@
         } else {
           const monthData = ensureMonth(state.selectedMonth);
           linkedTxId = "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          const txType = nature === "income" ? "income" : "expense";
+          const prefix = txType === "income" ? "Receita / Contracheque" : "Fatura / Despesa";
           monthData.transactions.push({
             id: linkedTxId,
-            type: "expense",
-            desc: `Fatura — ${fileName}`,
+            type: txType,
+            desc: `${prefix} — ${fileName}`,
             amount,
-            mode,
-            paid,
-            paidAmount: paid ? amount : 0,
+            mode: txType === "income" ? "avista" : mode,
+            paid: txType === "income" ? true : paid,
+            paidAmount: (txType === "income" || paid) ? amount : 0,
             sourceAttachmentId: attId
           });
         }
@@ -1401,6 +1463,7 @@
         id: attId,
         name: fileName,
         target,
+        nature,
         mode,
         paid,
         amount,
@@ -1424,10 +1487,8 @@
       if (!att) return;
 
       const hasLinked = Boolean(att.linkedTxId || att.linkedInvId || (Number(att.linkedReserveAdded) > 0));
-      let removeLinked = false;
-
       if (hasLinked) {
-        removeLinked = confirm(`Excluir o anexo "${att.name}" e também desfazer o lançamento/movimentação criado por ele?`);
+        const removeLinked = confirm(`Excluir o anexo "${att.name}" e também desfazer o lançamento/movimentação criado por ele?`);
         if (removeLinked) {
           if (att.linkedTxId) {
             for (const mKey of Object.keys(state.months || {})) {
@@ -1532,6 +1593,13 @@
       return { receitas, previstoDespesas, pagoDespesas, abertoDespesas, comprometidoEfetivo, saldoLivre };
     }
 
+    function formatProjectionDate(monthsAhead) {
+      const now = new Date();
+      const targetDate = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1);
+      const mm = String(targetDate.getMonth() + 1).padStart(2, "0");
+      return `${mm}/${targetDate.getFullYear()}`;
+    }
+
     function renderAll() {
       state = normalizeState(state);
       document.getElementById("monthLabel").textContent = state.selectedMonth;
@@ -1545,7 +1613,10 @@
       document.getElementById("kpiPatrimonio").textContent = formatBRL(patrimonioTotal);
       document.getElementById("kpiPatrimonioSub").textContent = `RV ${formatBRL(rvTotal)} + Liquidez ${formatBRL(liquidezTotal)}`;
 
-      document.getElementById("kpiSaldoLivre").textContent = formatBRL(sum.saldoLivre);
+      const saldoLivreEl = document.getElementById("kpiSaldoLivre");
+      saldoLivreEl.textContent = formatBRL(sum.saldoLivre);
+      saldoLivreEl.classList.toggle("text-pos", sum.saldoLivre > 0);
+      saldoLivreEl.classList.toggle("text-neg", sum.saldoLivre < 0);
       document.getElementById("kpiSaldoLivreSub").textContent = `Receitas ${formatBRL(sum.receitas)} — Comprometido ${formatBRL(sum.comprometidoEfetivo)}`;
 
       document.getElementById("kpiLiquidez").textContent = formatBRL(liquidezTotal);
@@ -1561,17 +1632,92 @@
       document.getElementById("resBarra").style.width = `${pctRes}%`;
       document.getElementById("resPercentTexto").textContent = `${pctRes}% concluído`;
 
-      const pctPulso = sum.receitas > 0 ? Math.min(100, Math.round((sum.comprometidoEfetivo / sum.receitas) * 100)) : 0;
+      const pctPulso = sum.receitas > 0 ? Math.min(100, Math.round((sum.comprometidoEfetivo / sum.receitas) * 100)) : (sum.comprometidoEfetivo > 0 ? 100 : 0);
       const pulsoBarra = document.getElementById("pulsoBarra");
       pulsoBarra.style.width = `${pctPulso}%`;
-      pulsoBarra.classList.toggle("warn", pctPulso > 85);
+      pulsoBarra.classList.toggle("warn", sum.saldoLivre < 0 || pctPulso > 85);
+
+      const pulsoStatusEl = document.getElementById("pulsoStatusLabel");
+      if (sum.saldoLivre > 0) {
+        pulsoStatusEl.textContent = `Balanço mensal: Positivo (+${formatBRL(sum.saldoLivre)})`;
+      } else if (sum.saldoLivre < 0) {
+        pulsoStatusEl.textContent = `Balanço mensal: Negativo (${formatBRL(sum.saldoLivre)})`;
+      } else {
+        pulsoStatusEl.textContent = "Balanço mensal: Neutro (R$ 0,00)";
+      }
+
       document.getElementById("pulsoGastoTexto").textContent = `Comprometido: ${formatBRL(sum.comprometidoEfetivo)}`;
       document.getElementById("pulsoReceitaTexto").textContent = `Receitas: ${formatBRL(sum.receitas)}`;
+
+      // Projeção da Meta & Tempo Estimado
+      const projStatusEl = document.getElementById("projStatusMes");
+      const projAporteEl = document.getElementById("projAporteBase");
+      const projFaltanteEl = document.getElementById("projFaltante");
+      const projMetaRefEl = document.getElementById("projMetaRef");
+      const projTempoEl = document.getElementById("projTempo");
+      const projTempoSubEl = document.getElementById("projTempoSub");
+      const projDataEl = document.getElementById("projData");
+      const projDataSubEl = document.getElementById("projDataSub");
+
+      projStatusEl.classList.remove("text-pos", "text-neg");
+      if (sum.saldoLivre > 0) {
+        projStatusEl.textContent = "Positivo";
+        projStatusEl.classList.add("text-pos");
+        projAporteEl.textContent = `Saldo livre: +${formatBRL(sum.saldoLivre)}/mês`;
+      } else if (sum.saldoLivre < 0) {
+        projStatusEl.textContent = "Negativo";
+        projStatusEl.classList.add("text-neg");
+        projAporteEl.textContent = `Déficit: ${formatBRL(sum.saldoLivre)}/mês`;
+      } else {
+        projStatusEl.textContent = "Neutro";
+        projAporteEl.textContent = "Sem sobra ou déficit no mês";
+      }
+
+      if (goal <= 0) {
+        projFaltanteEl.textContent = "R$ 0,00";
+        projMetaRefEl.textContent = "Defina a meta na aba Carteira";
+        projTempoEl.textContent = "—";
+        projTempoSubEl.textContent = "Meta não configurada";
+        projDataEl.textContent = "—";
+        projDataSubEl.textContent = "Configure a meta para calcular";
+      } else {
+        const faltante = Math.max(0, goal - liquidezTotal);
+        projFaltanteEl.textContent = formatBRL(faltante);
+        projMetaRefEl.textContent = `Meta: ${formatBRL(goal)} • Atual: ${formatBRL(liquidezTotal)}`;
+
+        if (faltante === 0) {
+          projTempoEl.textContent = "Concluída";
+          projTempoSubEl.textContent = "Meta atingida";
+          projDataEl.textContent = "Hoje";
+          projDataSubEl.textContent = "Objetivo alcançado";
+        } else if (sum.saldoLivre > 0) {
+          const meses = Math.ceil(faltante / sum.saldoLivre);
+          const anos = (meses / 12).toFixed(1).replace(".", ",");
+          projTempoEl.textContent = meses === 1 ? "1 mês" : `${meses} meses`;
+          projTempoSubEl.textContent = `Aprox. ${anos} ano(s) a ${formatBRL(sum.saldoLivre)}/mês`;
+          projDataEl.textContent = formatProjectionDate(meses);
+          projDataSubEl.textContent = "Estimativa linear sem juros";
+        } else {
+          projTempoEl.textContent = "Sem prazo";
+          projTempoSubEl.textContent = sum.saldoLivre < 0
+            ? "Saldo livre negativo impede avanço"
+            : "Registre receita ou reduza despesas";
+          projDataEl.textContent = "—";
+          projDataSubEl.textContent = "Requer saldo livre > R$ 0,00";
+        }
+      }
 
       document.getElementById("fluxoReceitas").textContent = formatBRL(sum.receitas);
       document.getElementById("fluxoPrevisto").textContent = formatBRL(sum.previstoDespesas);
       document.getElementById("fluxoPago").textContent = formatBRL(sum.pagoDespesas);
-      document.getElementById("fluxoSaldoLivre").textContent = formatBRL(sum.saldoLivre);
+
+      const fluxoSaldoEl = document.getElementById("fluxoSaldoLivre");
+      fluxoSaldoEl.textContent = formatBRL(sum.saldoLivre);
+      fluxoSaldoEl.classList.toggle("text-pos", sum.saldoLivre > 0);
+      fluxoSaldoEl.classList.toggle("text-neg", sum.saldoLivre < 0);
+      document.getElementById("fluxoBalancoSub").textContent = sum.saldoLivre > 0
+        ? "Mês positivo"
+        : (sum.saldoLivre < 0 ? "Mês negativo" : "Mês zerado");
 
       const monthData = ensureMonth(state.selectedMonth);
       const txs = Array.isArray(monthData.transactions) ? monthData.transactions : [];
@@ -1586,11 +1732,11 @@
                  <option value="avista" ${tx.mode === "avista" ? "selected" : ""}>À vista</option>
                  <option value="parcelado" ${tx.mode === "parcelado" ? "selected" : ""}>Parcelado</option>
                </select>`
-            : `<span class="card-sub">Receita</span>`;
+            : `<span class="pill pill-paid">Receita</span>`;
 
           const statusBadge = isExpense
             ? `<span class="pill ${tx.paid ? "pill-paid" : "pill-open"}">${tx.paid ? "Paga" : "Pendente"}</span>`
-            : `<span class="pill pill-paid">Entrada</span>`;
+            : `<span class="pill pill-paid">Recebida</span>`;
 
           const paidInput = isExpense
             ? `<input type="number" step="0.01" class="inline-input" value="${Number(tx.paidAmount || 0).toFixed(2)}" onchange="updatePaidAmount('${tx.id}', this.value)" />`
@@ -1603,7 +1749,7 @@
 
           return `
             <tr>
-              <td><strong>${escapeHtml(tx.desc)}</strong><div class="card-sub">${isExpense ? "Despesa / Fatura" : "Receita"}</div></td>
+              <td><strong>${escapeHtml(tx.desc)}</strong><div class="card-sub">${isExpense ? "Despesa / Fatura" : "Receita / Salário"}</div></td>
               <td>${modeSelect}</td>
               <td>${formatBRL(tx.amount)}</td>
               <td>${statusBadge}</td>
@@ -1623,10 +1769,12 @@
           const isCarteira = att.target === "carteira";
           const targetPill = isCarteira
             ? `<span class="pill pill-info">Carteira</span>`
-            : `<span class="pill pill-open">Compromissos</span>`;
+            : `<span class="pill ${att.nature === "income" ? "pill-paid" : "pill-open"}">${att.nature === "income" ? "Receita" : "Compromissos"}</span>`;
           const condText = isCarteira
             ? "Investimento / Reserva"
-            : `${att.mode === "parcelado" ? "Parcelado" : "À vista"} • ${att.paid ? "Paga" : "Pendente"}`;
+            : (att.nature === "income"
+              ? "Entrada / Contracheque"
+              : `${att.mode === "parcelado" ? "Parcelado" : "À vista"} • ${att.paid ? "Paga" : "Pendente"}`);
 
           return `
             <tr>
@@ -1646,7 +1794,7 @@
 
       const assetBody = document.getElementById("assetTableBody");
       if (!assets.length) {
-        assetBody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhum ativo cadastrado.</td></tr>`;
+        assetBody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhum ativo cadastrado. Use o formulário acima para adicionar posições (ex.: TAEE4).</td></tr>`;
       } else {
         assetBody.innerHTML = assets.map(a => {
           const total = (Number(a.qty) || 0) * (Number(a.price) || 0);
