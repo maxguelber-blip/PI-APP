@@ -1255,7 +1255,7 @@
           .from("pi_user_state")
           .upsert({
             user_id: currentUser.id,
-            state_json: state,
+            state: state,
             updated_at: new Date().toISOString()
           }, { onConflict: "user_id" });
 
@@ -1272,14 +1272,14 @@
       try {
         const { data, error } = await supabaseClient
           .from("pi_user_state")
-          .select("state_json")
+          .select("state")
           .eq("user_id", currentUser.id)
           .maybeSingle();
 
         if (error) throw error;
 
-        if (data && data.state_json) {
-          state = { ...createCleanState(), ...data.state_json };
+        if (data && data.state) {
+          state = { ...createCleanState(), ...data.state };
           saveLocalState();
         } else {
           // Conta nova ou sem registro: começa estritamente limpa
@@ -1307,8 +1307,8 @@
           table: "pi_user_state",
           filter: `user_id=eq.${currentUser.id}`
         }, payload => {
-          if (payload.new && payload.new.state_json) {
-            state = { ...createCleanState(), ...payload.new.state_json };
+          if (payload.new && payload.new.state) {
+            state = { ...createCleanState(), ...payload.new.state };
             saveLocalState();
             renderAll();
           }
