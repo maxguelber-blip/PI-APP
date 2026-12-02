@@ -340,7 +340,7 @@
 
     .modal {
       width: 100%;
-      max-width: 740px;
+      max-width: 760px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
@@ -361,7 +361,7 @@
       background: #fff;
       color: var(--text);
     }
-    textarea { min-height: 105px; }
+    textarea { min-height: 115px; }
 
     .dropzone {
       border: 2px dashed #cbd5e1;
@@ -399,7 +399,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.12</span>
+            <span class="pill-version">v3.13</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência • Carteira Buffett &amp; Barsi</div>
@@ -432,7 +432,7 @@
         <div class="card">
           <div class="kpi-label">Patrimônio Total Consolidado</div>
           <div class="kpi-value" id="kpiPatrimonio">R$ 0,00</div>
-          <div class="kpi-sub" id="kpiPatrimonioSub">Carteira B3 + Caixa/Reserva</div>
+          <div class="kpi-sub" id="kpiPatrimonioSub">Carteira B3 + Liquidez</div>
         </div>
         <div class="card">
           <div class="kpi-label">Saldo Livre no Mês (<span id="kpiMonthName">Dez/2026</span>)</div>
@@ -442,12 +442,12 @@
         <div class="card">
           <div class="kpi-label">Liquidez de Emergência</div>
           <div class="kpi-value" id="kpiLiquidez">R$ 0,00</div>
-          <div class="kpi-sub" id="kpiLiquidezSub">Tesouro Selic 2031 + Caixa disponível</div>
+          <div class="kpi-sub" id="kpiLiquidezSub">Tesouro Selic + Caixa disponível</div>
         </div>
         <div class="card">
           <div class="kpi-label">Dividendos / Renda Passiva Est.</div>
           <div class="kpi-value" id="kpiDividendos">R$ 0,00/mês</div>
-          <div class="kpi-sub" id="kpiDividendosSub">Recebidos 90d (B3): R$ 204,82</div>
+          <div class="kpi-sub" id="kpiDividendosSub">Recebidos registrados: R$ 0,00</div>
         </div>
         <div class="card">
           <div class="kpi-label">Previsão até a Meta (<span id="kpiGoalLabel">R$ 1.000.000,00</span>)</div>
@@ -536,20 +536,20 @@
               <button class="btn btn-accent" id="quickReserveBtn">+ Aportar Reserva</button>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-              <span id="reservaAtualTxt">R$ 3.028,31</span>
+              <span id="reservaAtualTxt">R$ 0,00</span>
               <span id="reservaMetaTxt">Meta: R$ 18.000,00</span>
             </div>
             <div class="progress-track">
-              <div class="progress-fill" id="reservaBar" style="width:16.8%"></div>
+              <div class="progress-fill" id="reservaBar" style="width:0%"></div>
             </div>
             <div class="mini-grid">
               <div class="mini-box">
-                <div class="mini-label">Tesouro Selic 2031</div>
-                <div class="mini-val" id="selicVal">R$ 2.185,65</div>
+                <div class="mini-label">Tesouro Selic</div>
+                <div class="mini-val" id="selicVal">R$ 0,00</div>
               </div>
               <div class="mini-box">
                 <div class="mini-label">Caixa Disponível</div>
-                <div class="mini-val" id="caixaVal">R$ 842,66</div>
+                <div class="mini-val" id="caixaVal">R$ 0,00</div>
               </div>
             </div>
           </div>
@@ -566,8 +566,8 @@
               </label>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-              <span id="gastosMesTxt">Gastos: R$ 0,00</span>
-              <span id="rendaBaseTxt">Receita Líquida: R$ 4.978,31</span>
+              <span id="gastosMesTxt">Comprometido: R$ 0,00</span>
+              <span id="rendaBaseTxt">Receita Líquida: R$ 0,00</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" id="pulsoBar" style="width:0%"></div>
@@ -655,7 +655,7 @@
                 <option value="100">Sem trava de % (Só Preço Teto)</option>
               </select>
             </label>
-            <span class="card-desc" id="quotesTimestamp">Cotações: referência inicial</span>
+            <span class="card-desc" id="quotesTimestamp">Cotações: aguardando importação</span>
             <button class="btn btn-accent" id="refreshQuotesBtn">Atualizar Cotações</button>
           </div>
         </div>
@@ -674,7 +674,7 @@
             <div class="mini-val" id="b3IntlVal">R$ 0,00</div>
           </div>
           <div class="mini-box">
-            <div class="mini-label">Proventos Recebidos (90d)</div>
+            <div class="mini-label">Proventos Recebidos</div>
             <div class="mini-val" id="b3Div90Val">R$ 0,00</div>
           </div>
         </div>
@@ -757,8 +757,8 @@
     <div class="modal">
       <div class="card-header">
         <div>
-          <h3 class="card-title">Importar Anexo com Prévia &amp; Cruzamento de Dados</h3>
-          <p class="card-desc">Lê B3, extratos bancários, faturas e contracheques; cruza dados existentes e atualiza tudo</p>
+          <h3 class="card-title">Importar Anexo com Detecção de Mês &amp; Cruzamento</h3>
+          <p class="card-desc">Direciona cada documento para seu mês (ex.: Mar/2026, Ago/2026, Out/2026, Nov/2026) e atualiza tudo</p>
         </div>
         <button class="btn" data-close="importModal">✕</button>
       </div>
@@ -780,8 +780,8 @@
       </div>
 
       <div class="controls-box" style="margin-top:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:13px;">Prévia Detalhada &amp; Cruzamento (Ajuste o destino se necessário)</strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:13px;">Prévia Detalhada &amp; Mês de Destino</strong>
           <span class="tag tag-ok" id="previewCount">0 itens</span>
         </div>
         <div id="previewMetaNote" class="card-desc" style="margin-top:4px;"></div>
@@ -851,11 +851,11 @@
 
       <div class="controls-box">
         <strong style="font-size:13px;">Chave API Supabase (Anon / Publishable Key)</strong>
-        <div class="card-desc" style="margin-top:2px;">Cole a chave válida do painel API Keys do Supabase e clique em Salvar Chave.</div>
+        <div class="card-desc" style="margin-top:2px;">Chave ativa configurada; altere aqui apenas se precisar rotacionar no futuro.</div>
         <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
           <input type="text" id="customAnonKeyInput" style="flex:1; min-width:220px;" placeholder="Cole aqui a chave Anon / Publishable do Supabase" />
           <button type="button" class="btn btn-accent" id="saveCustomKeyBtn">Salvar Chave</button>
-          <button type="button" class="btn" id="resetCustomKeyBtn">Limpar</button>
+          <button type="button" class="btn" id="resetCustomKeyBtn">Restaurar Padrão</button>
         </div>
       </div>
 
@@ -880,15 +880,6 @@
         </div>
       </div>
 
-      <div class="controls-box">
-        <strong style="font-size:13px;">Conciliação do Patrimônio Total com a B3</strong>
-        <div class="card-desc" style="margin-top:2px;">Define o valor exato da carteira B3 (ex.: 13687.98) para o Patrimônio Total acompanhar a B3.</div>
-        <div style="display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap;">
-          <input type="number" step="0.01" id="targetPatrimonyInput" style="width:180px;" placeholder="13687.98" />
-          <button type="button" class="btn btn-accent" id="applyTargetPatrimonyBtn">Alinhar com B3 / Total</button>
-        </div>
-      </div>
-
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
         <button type="button" class="btn btn-accent" id="downloadBackupBtn">Baixar Backup (.JSON)</button>
         <label class="btn" style="margin:0; cursor:pointer;">
@@ -905,7 +896,7 @@
       <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-danger-soft" id="cleanZeroBtn">Zerar Tudo (Modo Limpo)</button>
-          <button type="button" class="btn" id="resetDefaultBtn">Restaurar Base Planilha</button>
+          <button type="button" class="btn" id="resetDefaultBtn">Restaurar Base Limpa</button>
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn" data-close="syncModal">Fechar</button>
@@ -930,12 +921,12 @@
     }
 
     const DEFAULT_SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co";
-const CUSTOM_KEY_STORAGE = "pi_custom_supabase_anon_key";
-const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_s2xMGFsaTjbee7wkA1KBUg_OL-oqJxJ";
+    const CUSTOM_KEY_STORAGE = "pi_custom_supabase_anon_key";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_s2xMGFsaTjbee7wkA1KBUg_OL-oqJxJ";
 
-function getActiveAnonKey() {
-  return (localStorage.getItem(CUSTOM_KEY_STORAGE) || DEFAULT_SUPABASE_ANON_KEY || "").trim();
-}
+    function getActiveAnonKey() {
+      return (localStorage.getItem(CUSTOM_KEY_STORAGE) || DEFAULT_SUPABASE_ANON_KEY || "").trim();
+    }
 
     function createSupabaseInstance() {
       const url = DEFAULT_SUPABASE_URL.trim();
@@ -946,8 +937,9 @@ function getActiveAnonKey() {
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v312";
+    const STORAGE_KEY = "pi_planejamento_integrado_v313";
 
+    // Estado inicial limpo e corrigido (sem valores inflados de teste)
     const CLEAN_STATE = {
       selectedMonth: "12/2026",
       reserveGoal: 18000,
@@ -955,7 +947,7 @@ function getActiveAnonKey() {
       cashBalance: 0,
       b3ExternalOverride: null,
       dividends90d: 0,
-      quotesUpdatedAt: "Sem cotações carregadas",
+      quotesUpdatedAt: "Aguardando importação da B3",
       marketScenario: "base",
       concentrationCapPct: 15,
       importedDocs: [],
@@ -965,17 +957,17 @@ function getActiveAnonKey() {
         goalAmount: 1000000,
         constancy: 1.0,
         monthlyReturnRate: 0.0085,
-        lastAutoUpdateAt: "Aguardando novo extrato ou aporte"
+        lastAutoUpdateAt: "Pronto para receber anexos"
       },
       incomeBase: {
-        receivesAdvance: false,
+        receivesAdvance: true,
         advance: 0,
         salary: 0
       },
       commitments: [],
       months: {
         "12/2026": {
-          netSalaryOverride: 0,
+          netSalaryOverride: null,
           visa: 0,
           sicredi: 0,
           extraIncome: 0,
@@ -986,95 +978,28 @@ function getActiveAnonKey() {
       assets: []
     };
 
-    const DEFAULT_STATE = {
-      selectedMonth: "12/2026",
-      reserveGoal: 18000,
-      selicBalance: 2185.65,
-      cashBalance: 842.66,
-      b3ExternalOverride: null,
-      dividends90d: 204.82,
-      quotesUpdatedAt: "Referência B3 / 2026",
-      marketScenario: "base",
-      concentrationCapPct: 15,
-      importedDocs: [],
-      projection: {
-        useRealAverage: true,
-        manualAmount: 1000,
-        goalAmount: 1000000,
-        constancy: 1.0,
-        monthlyReturnRate: 0.0085,
-        lastAutoUpdateAt: "Inicializado com base histórica"
-      },
-      incomeBase: {
-        receivesAdvance: true,
-        advance: 1441.37,
-        salary: 3536.94
-      },
-      commitments: [
-        { id: 1, name: "Supranet Internet Fibra", type: "Conta Fixa", value: 79.90, installments: null },
-        { id: 2, name: "Cemig Energia Elétrica", type: "Conta Fixa", value: 150.00, installments: null },
-        { id: 3, name: "Acordo Ipanema", type: "Parcelamento", value: 165.00, installments: "39/42" }
-      ],
-      months: {
-        "12/2026": {
-          netSalaryOverride: null,
-          visa: 3525.15,
-          sicredi: 704.87,
-          extraIncome: 0,
-          contributions: 1000,
-          logs: [
-            { id: 201, type: "expense_visa", desc: "Fatura Visa (média referência)", amount: 3525.15 },
-            { id: 202, type: "expense_sicredi", desc: "Fatura Sicredi (média referência)", amount: 704.87 },
-            { id: 203, type: "asset_buy", desc: "Aporte mensal planejado", amount: 1000.00 }
-          ]
-        },
-        "11/2026": {
-          netSalaryOverride: null,
-          visa: 3525.15,
-          sicredi: 704.87,
-          extraIncome: 0,
-          contributions: 1000,
-          logs: [
-            { id: 101, type: "expense_visa", desc: "Fatura Visa (média referência)", amount: 3525.15 },
-            { id: 102, type: "expense_sicredi", desc: "Fatura Sicredi (média referência)", amount: 704.87 },
-            { id: 103, type: "asset_buy", desc: "Aporte mensal planejado", amount: 1000.00 }
-          ]
-        },
-        "12/2025": {
-          netSalaryOverride: null,
-          visa: 3200.00,
-          sicredi: 650.00,
-          extraIncome: 2209.26,
-          contributions: 1693.85,
-          logs: [
-            { id: 11, type: "extra_income", desc: "2ª Parcela 13º (referência histórica)", amount: 2209.26 },
-            { id: 12, type: "asset_buy", desc: "Aportes de dezembro/2025", amount: 1693.85 }
-          ]
-        }
-      },
-      assets: [
-        { ticker: "KNCR11", assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 18, avgPrice: 105.90, price: 105.95, dy: 0.145, usdSens: -0.2, govSens: -0.2, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
-        { ticker: "CMIG4", assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 113, avgPrice: 12.14, price: 12.37, dy: 0.115, usdSens: -0.3, govSens: -0.8, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
-        { ticker: "SNCI11", assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 12, avgPrice: 90.27, price: 90.27, dy: 0.135, usdSens: -0.2, govSens: -0.2, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
-        { ticker: "MXRF11", assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", qty: 81, avgPrice: 9.82, price: 9.87, dy: 0.122, usdSens: -0.2, govSens: -0.2, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
-        { ticker: "ITUB4", assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", qty: 15, avgPrice: 39.77, price: 42.85, dy: 0.068, usdSens: -0.3, govSens: -0.4, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
-        { ticker: "BBSE3", assetClass: "RV", segment: "Seguros", pillar: "BESST — Seguros", qty: 15, avgPrice: 34.86, price: 33.73, dy: 0.105, usdSens: -0.2, govSens: -0.5, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
-        { ticker: "TAEE4", assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 35, avgPrice: 13.94, price: 14.31, dy: 0.088, usdSens: -0.2, govSens: -0.6, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
-        { ticker: "ITSA4", assetClass: "RV", segment: "Holding", pillar: "BESST — Bancos", qty: 26, avgPrice: 13.60, price: 13.63, dy: 0.082, usdSens: -0.3, govSens: -0.4, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
-        { ticker: "KLBN4", assetClass: "RV", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", qty: 131, avgPrice: 3.72, price: 3.55, dy: 0.072, usdSens: 0.8, govSens: -0.2, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
-        { ticker: "HGBS11", assetClass: "RV", segment: "FII Shoppings", pillar: "Renda Imobiliária", qty: 25, avgPrice: 20.25, price: 20.77, dy: 0.092, usdSens: -0.2, govSens: -0.2, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
-        { ticker: "ISAE4", assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", qty: 4, avgPrice: 28.17, price: 28.56, dy: 0.075, usdSens: -0.2, govSens: -0.6, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
-        { ticker: "BBAS3", assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", qty: 3, avgPrice: 39.18, price: 21.80, dy: 0.095, usdSens: -0.4, govSens: -0.8, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
-        { ticker: "CSMG3", assetClass: "RV", segment: "Água e Saneamento", pillar: "BESST — Saneamento", qty: 1, avgPrice: 42.32, price: 53.85, dy: 0.065, usdSens: -0.2, govSens: -0.7, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
-        { ticker: "ABEV3", assetClass: "RV", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", qty: 6, avgPrice: 13.70, price: 14.27, dy: 0.062, usdSens: -0.4, govSens: -0.2, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
-        { ticker: "PETR4", assetClass: "RV", segment: "Petróleo e Gás", pillar: "Commodities / Energia", qty: 2, avgPrice: 30.83, price: 48.90, dy: 0.110, usdSens: 0.7, govSens: -0.8, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
-        { ticker: "UNIP6", assetClass: "RV", segment: "Químicos Diversos", pillar: "Cíclico Industrial", qty: 2, avgPrice: 56.70, price: 61.40, dy: 0.120, usdSens: 0.6, govSens: -0.3, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
-        { ticker: "VIVT3", assetClass: "RV", segment: "Telefonia", pillar: "BESST — Telecom", qty: 1, avgPrice: 32.74, price: 37.95, dy: 0.078, usdSens: -0.2, govSens: -0.3, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
-        { ticker: "GPUS11", assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", qty: 2, avgPrice: 113.60, price: 109.00, dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
-      ]
+    const ASSET_CATALOG = {
+      KNCR11: { assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.145, usdSens: -0.2, govSens: -0.2, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
+      CMIG4: { assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.115, usdSens: -0.3, govSens: -0.8, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
+      SNCI11: { assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.135, usdSens: -0.2, govSens: -0.2, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
+      MXRF11: { assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.122, usdSens: -0.2, govSens: -0.2, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
+      ITUB4: { assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", dy: 0.068, usdSens: -0.3, govSens: -0.4, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
+      BBSE3: { assetClass: "RV", segment: "Seguros", pillar: "BESST — Seguros", dy: 0.105, usdSens: -0.2, govSens: -0.5, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
+      TAEE4: { assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.088, usdSens: -0.2, govSens: -0.6, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
+      ITSA4: { assetClass: "RV", segment: "Holding", pillar: "BESST — Bancos", dy: 0.082, usdSens: -0.3, govSens: -0.4, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
+      KLBN4: { assetClass: "RV", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", dy: 0.072, usdSens: 0.8, govSens: -0.2, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
+      HGBS11: { assetClass: "RV", segment: "FII Shoppings", pillar: "Renda Imobiliária", dy: 0.092, usdSens: -0.2, govSens: -0.2, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
+      ISAE4: { assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.075, usdSens: -0.2, govSens: -0.6, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
+      BBAS3: { assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", dy: 0.095, usdSens: -0.4, govSens: -0.8, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
+      CSMG3: { assetClass: "RV", segment: "Água e Saneamento", pillar: "BESST — Saneamento", dy: 0.065, usdSens: -0.2, govSens: -0.7, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
+      ABEV3: { assetClass: "RV", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", dy: 0.062, usdSens: -0.4, govSens: -0.2, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
+      PETR4: { assetClass: "RV", segment: "Petróleo e Gás", pillar: "Commodities / Energia", dy: 0.110, usdSens: 0.7, govSens: -0.8, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
+      UNIP6: { assetClass: "RV", segment: "Químicos Diversos", pillar: "Cíclico Industrial", dy: 0.120, usdSens: 0.6, govSens: -0.3, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
+      VIVT3: { assetClass: "RV", segment: "Telefonia", pillar: "BESST — Telecom", dy: 0.078, usdSens: -0.2, govSens: -0.3, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
+      GPUS11: { assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
     };
 
-    let state = loadState();
+    let state = structuredClone(CLEAN_STATE);
     let activeUser = null;
     let realtimeChannel = null;
     let isApplyingRemote = false;
@@ -1100,18 +1025,6 @@ function getActiveAnonKey() {
         assets: Array.isArray(parsed.assets) ? parsed.assets : [],
         months: parsed.months && typeof parsed.months === "object" ? parsed.months : base.months
       };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem("pi_planejamento_integrado_v311")
-          || localStorage.getItem("pi_planejamento_integrado_v310");
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return normalizeImportedState(JSON.parse(raw));
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
     }
 
     function saveState(syncCloud = true) {
@@ -1239,11 +1152,11 @@ function getActiveAnonKey() {
       const customInput = document.getElementById("customAnonKeyInput");
 
       if (customInput && document.activeElement !== customInput) {
-        customInput.value = localStorage.getItem(CUSTOM_KEY_STORAGE) || "";
+        customInput.value = getActiveAnonKey();
       }
 
       if (!sbClient) {
-        box.innerHTML = "Cole e salve a chave API válida do Supabase acima para habilitar o login na nuvem.";
+        box.innerHTML = "Configure a chave API do Supabase acima para habilitar o login na nuvem.";
         signInBtn.disabled = true;
         signUpBtn.disabled = true;
         signOutBtn.style.display = "none";
@@ -1322,6 +1235,38 @@ function getActiveAnonKey() {
       const names = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
       const [m, y] = mmYYYY.split("/").map(Number);
       return `${names[(m - 1 + 12) % 12]}/${y}`;
+    }
+
+    function detectDocumentMonth(text, fileName) {
+      const combined = `${fileName || ""} ${text || ""}`;
+      const mSlash = combined.match(/\b(0[1-9]|1[0-2])\/(20\d{2})\b/);
+      if (mSlash) return `${mSlash[1]}/${mSlash[2]}`;
+
+      const mDate = combined.match(/\b\d{2}\/(0[1-9]|1[0-2])\/(20\d{2})\b/);
+      if (mDate) return `${mDate[1]}/${mDate[2]}`;
+
+      const ptMonths = {
+        JAN: "01", JANEIRO: "01",
+        FEV: "02", FEVEREIRO: "02",
+        MAR: "03", MARCO: "03", "MARÇO": "03",
+        ABR: "04", ABRIL: "04",
+        MAI: "05", MAIO: "05",
+        JUN: "06", JUNHO: "06",
+        JUL: "07", JULHO: "07",
+        AGO: "08", AGOSTO: "08",
+        SET: "09", SETEMBRO: "09",
+        OUT: "10", OUTUBRO: "10",
+        NOV: "11", NOVEMBRO: "11",
+        DEZ: "12", DEZEMBRO: "12"
+      };
+      const upper = combined.toUpperCase();
+      const nameMatch = upper.match(/\b(JANEIRO|FEVEREIRO|MARCO|MARÇO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[\/\-_\s]+(20\d{2})\b/);
+      if (nameMatch) {
+        const mNum = ptMonths[nameMatch[1]];
+        if (mNum) return `${mNum}/${nameMatch[2]}`;
+      }
+
+      return state.selectedMonth;
     }
 
     function getAssetClass(asset) {
@@ -1471,7 +1416,7 @@ function getActiveAnonKey() {
       const box = document.getElementById("topThreeAssetsBox");
       if (!box) return;
       if (!enriched.length) {
-        box.innerHTML = `<div class="card-desc">Adicione ou importe ativos para ver os 3 principais candidatos ao próximo aporte.</div>`;
+        box.innerHTML = `<div class="card-desc">Importe um extrato ou posição da B3 para ver os 3 principais candidatos ao próximo aporte.</div>`;
         return;
       }
 
@@ -1543,11 +1488,6 @@ function getActiveAnonKey() {
       document.getElementById("kpiPatrimonio").textContent = fmtBRL(totalPatrimony);
       document.getElementById("kpiPatrimonioSub").textContent = `B3 ${fmtBRL(rvTotal)} + Liquidez ${fmtBRL(liqTotal)}`;
 
-      const targetInput = document.getElementById("targetPatrimonyInput");
-      if (targetInput && document.activeElement !== targetInput) {
-        targetInput.value = rvTotal.toFixed(2);
-      }
-
       const saldoEl = document.getElementById("kpiSaldoMes");
       saldoEl.textContent = fmtBRL(saldoLivre);
       saldoEl.style.color = saldoLivre >= 0 ? "var(--ok)" : "var(--danger)";
@@ -1557,7 +1497,7 @@ function getActiveAnonKey() {
       document.getElementById("kpiLiquidezSub").textContent = `Selic ${fmtBRL(state.selicBalance)} + Caixa ${fmtBRL(state.cashBalance)}`;
 
       document.getElementById("kpiDividendos").textContent = `${fmtBRL(estMonthlyDiv)}/mês`;
-      document.getElementById("kpiDividendosSub").textContent = `Recebidos 90d (B3): ${fmtBRL(state.dividends90d)}`;
+      document.getElementById("kpiDividendosSub").textContent = `Recebidos registrados: ${fmtBRL(state.dividends90d)}`;
 
       document.getElementById("b3RvBrVal").textContent = fmtBRL(breakdown.rvBr);
       document.getElementById("b3RvRfVal").textContent = fmtBRL(breakdown.rvRf);
@@ -1773,7 +1713,7 @@ function getActiveAnonKey() {
         <div class="list-item" style="padding:8px 0;">
           <div>
             <strong style="font-size:12px;">${d.name || "Documento sem nome"}</strong>
-            <div class="card-desc">${d.monthRef} • Hash ${d.hash} • ${d.dateStr}</div>
+            <div class="card-desc">${formatMonthShort(d.monthRef)} (${d.monthRef}) • Hash ${d.hash} • ${d.dateStr}</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="tag tag-ok">Registrado</span>
@@ -1798,7 +1738,7 @@ function getActiveAnonKey() {
       document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
 
       if (!enriched.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato B3 ou lance uma compra.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato ou posição da B3 para popular automaticamente.</td></tr>`;
         return;
       }
 
@@ -1956,16 +1896,15 @@ function getActiveAnonKey() {
       localStorage.setItem(CUSTOM_KEY_STORAGE, val);
       sbClient = createSupabaseInstance();
       renderAuthUI();
-      setSyncFeedback("info", "Chave API salva neste aparelho. Agora clique em Entrar ou Criar Conta.");
+      setSyncFeedback("info", "Chave API salva neste aparelho.");
       showToast("Chave API salva.");
     });
 
     document.getElementById("resetCustomKeyBtn").addEventListener("click", () => {
       localStorage.removeItem(CUSTOM_KEY_STORAGE);
-      document.getElementById("customAnonKeyInput").value = "";
       sbClient = createSupabaseInstance();
       renderAuthUI();
-      setSyncFeedback("warn", "Chave removida.");
+      setSyncFeedback("info", "Chave padrão restaurada.");
     });
 
     document.getElementById("signInBtn").addEventListener("click", async () => {
@@ -2023,21 +1962,6 @@ function getActiveAnonKey() {
       showToast("Estado enviado para a nuvem.");
     });
 
-    document.getElementById("applyTargetPatrimonyBtn").addEventListener("click", () => {
-      const targetB3 = Number(document.getElementById("targetPatrimonyInput").value);
-      if (Number.isNaN(targetB3) || targetB3 < 0) {
-        setSyncFeedback("warn", "Informe um valor válido para a carteira B3.");
-        return;
-      }
-      state.b3ExternalOverride = Number(targetB3.toFixed(2));
-      stampAutoRecalc(`Carteira B3 alinhada para ${fmtBRL(state.b3ExternalOverride)}`);
-      saveState(true);
-      document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
-      renderAll();
-      setSyncFeedback("info", `Carteira B3 definida em ${fmtBRL(state.b3ExternalOverride)}. Patrimônio Total atualizado para ${fmtBRL(getPortfolioTotal() + getLiquidityTotal())}.`);
-      showToast("Patrimônio alinhado com a B3.");
-    });
-
     document.getElementById("downloadBackupBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -2092,7 +2016,7 @@ function getActiveAnonKey() {
       saveState(true);
       document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
       renderAll();
-      showToast("Dados restaurados para a base inicial da planilha.");
+      showToast("Base limpa restaurada.");
     });
 
     document.getElementById("launchType").addEventListener("change", e => {
@@ -2142,17 +2066,17 @@ function getActiveAnonKey() {
       mObj.logs.push({
         id: Date.now(),
         type,
-        desc: desc || `${type} (${mmYYYY})`,
+        desc: desc || `${type} (${formatMonthShort(mmYYYY)})`,
         amount
       });
 
       state.selectedMonth = mmYYYY;
-      stampAutoRecalc(`Novo lançamento em ${mmYYYY}`);
+      stampAutoRecalc(`Novo lançamento em ${formatMonthShort(mmYYYY)}`);
       saveState();
       closeModal("launchModal");
       e.target.reset();
       renderAll();
-      showToast("Lançamento salvo e projeções recalculadas.");
+      showToast(`Lançamento salvo em ${formatMonthShort(mmYYYY)} e painel recalculado.`);
     });
 
     document.getElementById("commitmentForm").addEventListener("submit", e => {
@@ -2194,7 +2118,7 @@ function getActiveAnonKey() {
       showToast("Cotações atualizadas e ranking/meta recalculados.");
     });
 
-    // Importação
+    // Importação automática por mês, tipo de documento e cruzamento
     document.getElementById("openImportBtn").addEventListener("click", () => {
       parsedPreviewItems = [];
       currentDocHash = "";
@@ -2267,7 +2191,7 @@ function getActiveAnonKey() {
         }
         document.getElementById("importText").value = extracted.trim();
         runAnalysis(extracted.trim(), currentFileName);
-        showToast("Conteúdo extraído item a item para revisão.");
+        showToast("Documento lido e direcionado para o mês correspondente.");
       } catch {
         showToast("Não foi possível ler o arquivo; cole o texto manualmente.");
       }
@@ -2275,12 +2199,11 @@ function getActiveAnonKey() {
 
     document.getElementById("fillSampleBtn").addEventListener("click", () => {
       const sample = [
-        "ÁREA DO INVESTIDOR | B3",
-        "VALOR ATÉ 30/11/2026: R$ 13.687,98",
-        "VOCÊ RECEBEU R$ 204,82 EM PROVENTOS NOS ÚLTIMOS 90 DIAS",
-        "COMPRA TAEE4 R$ 143,10"
+        "CONTRACHEQUE MÊS/ANO: 03/2026",
+        "SALARIO BASE 4.834,92",
+        "LÍQUIDO A RECEBER: 5.074,39"
       ].join("\n");
-      currentFileName = "exemplo_extrato_b3_11_2026.txt";
+      currentFileName = "contracheque_03_2026.txt";
       document.getElementById("fileStatus").textContent = `Exemplo: ${currentFileName}`;
       document.getElementById("importText").value = sample;
       runAnalysis(sample, currentFileName);
@@ -2298,6 +2221,47 @@ function getActiveAnonKey() {
       const mObj = state.months[monthRef];
       if (!mObj || !Array.isArray(mObj.logs)) return false;
       return mObj.logs.some(l => Math.abs(Number(l.amount || 0) - Number(amount || 0)) < 0.02);
+    }
+
+    function upsertAssetPosition(ticker, qty, price, isLoanDonor = false) {
+      const cleanTicker = ticker.toUpperCase();
+      const meta = ASSET_CATALOG[cleanTicker] || {
+        assetClass: cleanTicker === "GPUS11" ? "INTL" : (cleanTicker.endsWith("11") ? "RF" : "RV"),
+        segment: cleanTicker.endsWith("11") ? "FII / ETF" : "Ação B3",
+        pillar: "Carteira B3",
+        dy: 0.08,
+        usdSens: cleanTicker === "GPUS11" ? 0.9 : -0.2,
+        govSens: -0.3,
+        moat: "Ativo importado da posição B3",
+        buffettScore: 78
+      };
+
+      let asset = state.assets.find(a => a.ticker === cleanTicker);
+      if (!asset) {
+        asset = {
+          ticker: cleanTicker,
+          assetClass: meta.assetClass,
+          segment: meta.segment,
+          pillar: meta.pillar,
+          qty: 0,
+          avgPrice: price || 0,
+          price: price || 0,
+          dy: meta.dy,
+          usdSens: meta.usdSens,
+          govSens: meta.govSens,
+          moat: meta.moat,
+          buffettScore: meta.buffettScore
+        };
+        state.assets.push(asset);
+      }
+
+      if (qty > 0) {
+        asset.qty = isLoanDonor ? (asset.qty + qty) : qty;
+      }
+      if (price > 0) {
+        asset.price = price;
+        if (!asset.avgPrice || asset.avgPrice <= 0) asset.avgPrice = price;
+      }
     }
 
     function runAnalysis(raw, fileName) {
@@ -2319,8 +2283,7 @@ function getActiveAnonKey() {
       if (alreadyImported) {
         dupBox.innerHTML = `
           <div class="banner-danger">
-            <strong>Documento repetido detectado!</strong> Este conteúdo já foi importado em <strong>${alreadyImported.dateStr}</strong> (ref. ${alreadyImported.monthRef}).
-            Para evitar duplicar valores, a aplicação está bloqueada.
+            <strong>Documento repetido detectado!</strong> Este conteúdo já foi importado em <strong>${alreadyImported.dateStr}</strong> (mês ${formatMonthShort(alreadyImported.monthRef)}).
             <div style="margin-top:6px;">
               <button type="button" class="btn" style="padding:3px 9px; font-size:11px;" id="allowDupBtn">Forçar reimportação mesmo assim</button>
             </div>
@@ -2331,7 +2294,7 @@ function getActiveAnonKey() {
           if (btn) {
             btn.addEventListener("click", () => {
               forceDuplicateImport = true;
-              dupBox.innerHTML = `<div class="banner-warn"><strong>Reimportação liberada manualmente:</strong> confira os itens abaixo com atenção antes de confirmar.</div>`;
+              dupBox.innerHTML = `<div class="banner-warn"><strong>Reimportação liberada manualmente:</strong> confira os itens abaixo antes de confirmar.</div>`;
             });
           }
         }, 0);
@@ -2340,160 +2303,243 @@ function getActiveAnonKey() {
       }
 
       const upperAll = `${clean} ${fileName || ""}`.toUpperCase();
-      const monthMatch = clean.match(/(\d{2})\/(\d{4})/);
-      const defaultMonth = monthMatch ? `${monthMatch[1]}/${monthMatch[2]}` : state.selectedMonth;
+      const docMonth = detectDocumentMonth(clean, fileName);
       const isPayslip = upperAll.includes("CONTRACHEQUE") || upperAll.includes("LÍQUIDO A RECEBER") || upperAll.includes("LIQUIDO A RECEBER");
-      const isB3Doc = upperAll.includes("B3") || upperAll.includes("INVESTIDOR") || upperAll.includes("PROVENTOS") || upperAll.includes("CONSOLIDADO") || upperAll.includes("POSIÇÃO") || upperAll.includes("POSICAO");
+      const isB3Position = upperAll.includes("EXTRATO DE POSIÇÃO") || upperAll.includes("EXTRATO DE POSICAO") || (upperAll.includes("B3.COM.BR") && upperAll.includes("FECHAMENTO"));
+      const isBankStatement = upperAll.includes("EXTRATO DE:") || upperAll.includes("BRADESCO") || upperAll.includes("AGÊNCIA:") || upperAll.includes("AGENCIA:") || upperAll.includes("CONTA:");
+      const isCardBill = upperAll.includes("FATURA") || upperAll.includes("CARTÃO DE CRÉDITO") || upperAll.includes("CARTAO DE CREDITO");
 
       const items = [];
-      let metaNote = "";
+      let metaNote = `Mês detectado automaticamente: <strong>${formatMonthShort(docMonth)} (${docMonth})</strong>.`;
 
       if (isPayslip) {
         const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         let netVal = null;
         let extra13OrPlr = 0;
 
-        for (const line of lines) {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
           const u = line.toUpperCase();
+          if (u.includes("SALDO DEVEDOR")) continue;
           const nums = line.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);
-          if (!nums || !nums.length) continue;
-          const lastVal = parseMoneyPt(nums[nums.length - 1]);
+          const nextLine = lines[i + 1] || "";
+          const nextNums = nextLine.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);
+
           if (u.includes("LIQUIDO A RECEBER") || u.includes("LÍQUIDO A RECEBER")) {
-            netVal = lastVal;
+            if (nums && nums.length) netVal = parseMoneyPt(nums[nums.length - 1]);
+            else if (nextNums && nextNums.length) netVal = parseMoneyPt(nextNums[0]);
           } else if (u.includes("13º") || u.includes("13°") || u.includes("13 SAL") || u.includes("PLR")) {
-            if (lastVal > 0 && lastVal < 100000) extra13OrPlr += lastVal;
+            const candidate = nums && nums.length ? parseMoneyPt(nums[nums.length - 1]) : (nextNums && nextNums.length ? parseMoneyPt(nextNums[0]) : 0);
+            if (candidate > 0 && candidate < 100000) extra13OrPlr += candidate;
           }
         }
 
         if (netVal !== null && netVal > 0) {
           items.push({
             id: 1,
-            monthRef: defaultMonth,
+            monthRef: docMonth,
             amount: netVal,
             category: "payslip_net",
-            desc: `Líquido a Receber (Contra-Cheque ${defaultMonth})`,
-            detail: "Atualiza a receita líquida do mês e recalcula saldo livre e Radar."
+            desc: `Líquido a Receber (${formatMonthShort(docMonth)})`,
+            detail: `Direcionado para ${formatMonthShort(docMonth)} (${docMonth}) — atualiza receita líquida e saldo livre.`
           });
         }
 
         if (extra13OrPlr > 0) {
           items.push({
             id: 2,
-            monthRef: defaultMonth,
+            monthRef: docMonth,
             amount: extra13OrPlr,
             category: "extra_highlight",
-            desc: `Parcela 13º / PLR em Destaque (${defaultMonth})`,
-            detail: "Destaque informativo/reserva — não soma por cima do Líquido a Receber."
+            desc: `13º / PLR em Destaque (${formatMonthShort(docMonth)})`,
+            detail: `Direcionado para ${formatMonthShort(docMonth)} (${docMonth}) — destaque sem duplicar o líquido.`
           });
         }
 
-        metaNote = "Modo Contra-Cheque: lê o líquido e extras/13º, cruza com o mês e atualiza saldo livre e Radar.";
+        metaNote += " Tipo: Contracheque.";
+      } else if (isB3Position) {
+        const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let b3Sum = 0;
+        let selicUpdatedVal = null;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const u = line.toUpperCase();
+          const tickerMatch = u.match(/\b([A-Z]{4}(?:3|4|5|6|11))\b/);
+
+          if (u.includes("TESOURO SELIC") && u.includes("2031")) {
+            const block = `${line} ${lines[i + 1] || ""} ${lines[i + 2] || ""}`;
+            const vals = block.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/g);
+            if (vals && vals.length) {
+              selicUpdatedVal = parseMoneyPt(vals[vals.length - 1].replace(/R\$\s*/i, ""));
+            }
+          }
+
+          if (tickerMatch) {
+            const ticker = tickerMatch[1];
+            const windowText = `${line} ${lines[i + 1] || ""} ${lines[i + 2] || ""}`;
+            const moneyMatches = windowText.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/g);
+            const numTokens = windowText.match(/\b\d+(?:,\d+)?\b/g) || [];
+            const isDonor = windowText.toUpperCase().includes("DOADOR");
+
+            let qty = 0;
+            let price = 0;
+            let lineTotal = 0;
+
+            if (moneyMatches && moneyMatches.length >= 2) {
+              price = parseMoneyPt(moneyMatches[0].replace(/R\$\s*/i, ""));
+              lineTotal = parseMoneyPt(moneyMatches[moneyMatches.length - 1].replace(/R\$\s*/i, ""));
+            } else if (moneyMatches && moneyMatches.length === 1) {
+              lineTotal = parseMoneyPt(moneyMatches[0].replace(/R\$\s*/i, ""));
+            }
+
+            const qtyCandidates = numTokens
+              .map(t => Number(t.replace(",", ".")))
+              .filter(n => Number.isInteger(n) && n > 0 && n < 100000);
+            if (qtyCandidates.length) qty = qtyCandidates[0];
+            if (!price && qty > 0 && lineTotal > 0) price = Number((lineTotal / qty).toFixed(2));
+            if (!lineTotal && qty > 0 && price > 0) lineTotal = Number((qty * price).toFixed(2));
+
+            if (lineTotal > 0) {
+              b3Sum += lineTotal;
+              items.push({
+                id: items.length + 1,
+                monthRef: docMonth,
+                amount: lineTotal,
+                category: "b3_position",
+                ticker,
+                qty: qty || 1,
+                price: price || lineTotal,
+                isDonor,
+                desc: `${ticker}${isDonor ? " (Empréstimo Doador)" : ""} — ${qty || 1} un. (${formatMonthShort(docMonth)})`,
+                detail: `Atualiza posição na Carteira Buffett/Barsi (Cotação ref. ${fmtBRL(price || lineTotal)}).`
+              });
+            }
+          }
+        }
+
+        if (selicUpdatedVal !== null && selicUpdatedVal > 0) {
+          items.push({
+            id: items.length + 1,
+            monthRef: docMonth,
+            amount: selicUpdatedVal,
+            category: "b3_selic_sync",
+            desc: `Tesouro Selic 2031 — Valor Atualizado (${formatMonthShort(docMonth)})`,
+            detail: "Atualiza o saldo do Tesouro Selic na Reserva de Emergência / Liquidez."
+          });
+        }
+
+        if (b3Sum > 0) {
+          items.unshift({
+            id: 0,
+            monthRef: docMonth,
+            amount: Number(b3Sum.toFixed(2)),
+            category: "b3_total_sync",
+            desc: `Total Consolidado da Carteira B3 (${formatMonthShort(docMonth)})`,
+            detail: "Alinha o Patrimônio Total / B3 ao somatório das posições da B3."
+          });
+        }
+
+        metaNote += " Tipo: Extrato de Posição B3 (popula ativos, cotações, Selic e total).";
       } else {
-        const rawLines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        rawLines.forEach((line, idx) => {
+        const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        lines.forEach((line, idx) => {
           const u = line.toUpperCase();
           if (
             u.length < 4 ||
+            u.startsWith("DATA") ||
+            u.startsWith("FOLHA:") ||
+            u.startsWith("TOTAL") ||
             u.includes("SALDO ANTERIOR") ||
             u.includes("LIMITE") ||
-            u.includes("AGÊNCIA") ||
-            u.includes("AGENCIA") ||
-            u.includes("CONTA") ||
-            u.includes("CNPJ") ||
-            u.includes("CPF")
+            u.includes("AGÊNCIA:") ||
+            u.includes("AGENCIA:") ||
+            u.includes("CONTA:") ||
+            u.includes("CNPJ:") ||
+            u.includes("CPF/")
           ) {
             return;
           }
 
-          const lMonthMatch = line.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-          const monthRef = lMonthMatch ? `${lMonthMatch[2]}/${lMonthMatch[3]}` : defaultMonth;
+          const lMonthMatch = line.match(/\b\d{2}\/(0[1-9]|1[0-2])\/(20\d{2})\b/);
+          const itemMonth = lMonthMatch ? `${lMonthMatch[1]}/${lMonthMatch[2]}` : docMonth;
+
           const moneyMatches = line.match(/(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}/g);
           if (!moneyMatches || !moneyMatches.length) return;
 
-          const rawCandidate = moneyMatches[moneyMatches.length - 1];
-          const isNegative = rawCandidate.includes("-");
-          const amount = Math.abs(parseMoneyPt(rawCandidate.replace(/R\$\s*/i, "").replace("-", "")));
-          if (!amount || amount <= 0 || amount > 5000000) return;
+          // Em extratos com coluna de Saldo no final, pega o valor da operação (penúltimo quando há 2+ valores, ou o único valor)
+          const rawVal = moneyMatches.length >= 2 ? moneyMatches[moneyMatches.length - 2] : moneyMatches[0];
+          const amount = Math.abs(parseMoneyPt(rawVal.replace(/R\$\s*/i, "").replace("-", "")));
+          if (!amount || amount <= 0 || amount > 500000) return;
 
-          const tickerMatch = u.match(/\b([A-Z]{4}(?:3|4|5|6|11))\b/);
-          const detectedTicker = tickerMatch ? tickerMatch[1] : null;
-          const isB3TotalLine = isB3Doc && (u.includes("VALOR ATÉ") || u.includes("VALOR ATE") || u.includes("PATRIMÔNIO") || u.includes("PATRIMONIO") || u.includes("TOTAL"));
-          const isDividendLine = u.includes("DIVIDENDO") || u.includes("JCP") || u.includes("PROVENTO") || u.includes("RENDIMENTO");
-          const isCreditOrIncoming =
-            !isNegative &&
-            (u.includes("TED REC") ||
-              u.includes("PIX REC") ||
-              u.includes("SALARIO") ||
-              u.includes("SALÁRIO") ||
-              u.includes("PLR") ||
-              u.includes("13º") ||
-              u.includes("13°"));
+          // Ignora linhas de IRRF / retenção isolada que não são provento recebido
+          if (u.includes("IRRF S/ RENDIMENTO") || u.includes("TAXA BTC") || u.includes("TX REM. EMP.")) {
+            return;
+          }
 
           let category = "ignore";
-          if (isB3TotalLine) {
-            category = "b3_total_sync";
-          } else if (isDividendLine) {
+          const isRealDividend = u.includes("PGTO DE RENDIMENTO") || u.includes("PAG DIVIDENDOS") || u.includes("PAG JUROS S/CAPITAL");
+          const isIncoming = u.includes("TRANSF SALDO C/SAL") || u.includes("PIX RECEBIDO") || u.includes("TED RECEBIDO") || u.includes("RESG/VENCTO CDB");
+          const isOutgoing = rawVal.includes("-") || u.includes("PIX ENVIADO") || u.includes("PIX OR CODE") || u.includes("PIX QR CODE") || u.includes("PAGTO ELETRON") || u.includes("CONTA DE LUZ") || u.includes("APLICACAO CDB") || u.includes("GASTOS CARTAO") || u.includes("COMPRA");
+
+          if (isRealDividend) {
             category = "dividend_received";
-          } else if (detectedTicker && (u.includes("COMPRA") || u.includes("C/V") || u.includes("NOTA") || u.includes("CORRETORA"))) {
-            category = "asset_buy";
-          } else if (isCreditOrIncoming) {
+          } else if (isCardBill) {
+            category = u.includes("SICREDI") ? "expense_sicredi" : "expense_visa";
+          } else if (isIncoming) {
             category = "extra_income";
-          } else if (isNegative || u.includes("COMPRA") || u.includes("PGTO") || u.includes("PAGAMENTO") || u.includes("PIX ENV") || u.includes("DÉBITO") || u.includes("DEBITO") || u.includes("TARIFA") || u.includes("FATURA")) {
+          } else if (isOutgoing) {
             category = u.includes("SICREDI") ? "expense_sicredi" : "expense_visa";
           }
 
-          const matchedExisting = hasExistingMatch(monthRef, amount);
-          if (matchedExisting && category !== "ignore" && category !== "b3_total_sync") {
+          if (category !== "ignore" && hasExistingMatch(itemMonth, amount)) {
             category = "ignore";
           }
 
           items.push({
             id: idx + 1,
-            monthRef,
+            monthRef: itemMonth,
             amount,
             category,
-            ticker: detectedTicker || "TAEE4",
-            desc: line.slice(0, 75),
-            detail: category === "b3_total_sync"
-              ? "Alinha o valor da carteira B3 e o Patrimônio Total exatamente ao valor informado na B3."
-              : matchedExisting
-                ? "Cruzamento: já existe lançamento com valor similar neste mês — marcado como Ignorar."
-                : category === "ignore"
-                  ? "Linha informativa — marcada como Ignorar (altere o destino se quiser aplicar)."
-                  : "Lançamento novo — será aplicado e recalculará o painel."
+            desc: `${line.slice(0, 72)} (${formatMonthShort(itemMonth)})`,
+            detail: category === "ignore"
+              ? "Linha neutra ou já lançada neste mês — marcada como Ignorar."
+              : `Direcionado para ${formatMonthShort(itemMonth)} (${itemMonth}) e cruzado contra duplicidades.`
           });
         });
 
-        metaNote = "Modo Cruzamento & Atualização: lê valores da B3, extratos, faturas e contracheques, cruza lançamentos existentes e atualiza todos os indicadores.";
+        metaNote += isBankStatement ? " Tipo: Extrato Bancário." : isCardBill ? " Tipo: Fatura de Cartão." : " Tipo: Extrato / Lançamentos.";
       }
 
       parsedPreviewItems = items;
-      document.getElementById("previewMetaNote").textContent = metaNote;
+      document.getElementById("previewMetaNote").innerHTML = metaNote;
       document.getElementById("previewCount").textContent = `${items.length} itens`;
 
       const listEl = document.getElementById("previewList");
       if (!items.length) {
-        listEl.textContent = "Nenhum lançamento financeiro válido detectado neste arquivo/texto.";
+        listEl.textContent = "Nenhum item novo relevante detectado neste documento.";
         return;
       }
 
       listEl.innerHTML = items.map((it, i) => `
         <div class="list-item" style="padding:8px 0;">
           <div style="flex:1;">
-            <strong>${fmtBRL(it.amount)}</strong> • <span style="color:var(--muted);">(${it.monthRef})</span>
-            <div style="font-weight:600; color:var(--text);">${it.desc}</div>
+            <strong>${fmtBRL(it.amount)}</strong> • <span class="tag tag-ok">${formatMonthShort(it.monthRef)} (${it.monthRef})</span>
+            <div style="font-weight:600; color:var(--text); margin-top:3px;">${it.desc}</div>
             <div class="card-desc">${it.detail}</div>
           </div>
-          <div style="min-width:185px;">
+          <div style="display:flex; flex-direction:column; gap:6px; min-width:190px;">
+            <input type="text" value="${it.monthRef}" title="Mês de destino (MM/AAAA)" onchange="updatePreviewMonth(${i}, this.value)" />
             <select onchange="updatePreviewCategory(${i}, this.value)">
-              <option value="b3_total_sync" ${it.category === "b3_total_sync" ? "selected" : ""}>Alinhar Patrimônio B3</option>
+              <option value="b3_total_sync" ${it.category === "b3_total_sync" ? "selected" : ""}>Total Carteira B3</option>
+              <option value="b3_position" ${it.category === "b3_position" ? "selected" : ""}>Posição Ativo B3</option>
+              <option value="b3_selic_sync" ${it.category === "b3_selic_sync" ? "selected" : ""}>Saldo Tesouro Selic</option>
               <option value="payslip_net" ${it.category === "payslip_net" ? "selected" : ""}>Líquido Contra-Cheque</option>
-              <option value="extra_highlight" ${it.category === "extra_highlight" ? "selected" : ""}>13º/PLR Destaque (Sem Duplicar)</option>
-              <option value="dividend_received" ${it.category === "dividend_received" ? "selected" : ""}>Dividendo / Provento Recebido</option>
-              <option value="extra_income" ${it.category === "extra_income" ? "selected" : ""}>Renda Extra / Entrada</option>
-              <option value="expense_visa" ${it.category === "expense_visa" ? "selected" : ""}>Fatura / Gasto Visa</option>
-              <option value="expense_sicredi" ${it.category === "expense_sicredi" ? "selected" : ""}>Fatura / Gasto Sicredi</option>
-              <option value="asset_buy" ${it.category === "asset_buy" ? "selected" : ""}>Compra Ativo (B3)</option>
+              <option value="extra_highlight" ${it.category === "extra_highlight" ? "selected" : ""}>13º/PLR Destaque</option>
+              <option value="dividend_received" ${it.category === "dividend_received" ? "selected" : ""}>Dividendo / Provento</option>
+              <option value="extra_income" ${it.category === "extra_income" ? "selected" : ""}>Entrada / Transferência</option>
+              <option value="expense_visa" ${it.category === "expense_visa" ? "selected" : ""}>Gasto / Fatura Visa</option>
+              <option value="expense_sicredi" ${it.category === "expense_sicredi" ? "selected" : ""}>Gasto / Fatura Sicredi</option>
               <option value="ignore" ${it.category === "ignore" ? "selected" : ""}>Ignorar item</option>
             </select>
           </div>
@@ -2507,19 +2553,34 @@ function getActiveAnonKey() {
       }
     };
 
+    window.updatePreviewMonth = function(idx, newMonth) {
+      const cleanM = (newMonth || "").trim();
+      if (parsedPreviewItems[idx] && /^(0[1-9]|1[0-2])\/(20\d{2})$/.test(cleanM)) {
+        parsedPreviewItems[idx].monthRef = cleanM;
+      }
+    };
+
     document.getElementById("applyImportBtn").addEventListener("click", () => {
       const alreadyImported = state.importedDocs.find(d => d.hash === currentDocHash);
       if (alreadyImported && !forceDuplicateImport) {
-        showToast("Documento repetido bloqueado para evitar valores duplicados.");
+        showToast("Documento repetido bloqueado para evitar duplicidade.");
         return;
       }
 
       const activeItems = parsedPreviewItems.filter(it => it.category !== "ignore");
+      let primaryMonth = state.selectedMonth;
 
       activeItems.forEach(it => {
-        const mObj = ensureMonth(it.monthRef);
+        const mRef = /^(0[1-9]|1[0-2])\/(20\d{2})$/.test(it.monthRef) ? it.monthRef : state.selectedMonth;
+        primaryMonth = mRef;
+        const mObj = ensureMonth(mRef);
+
         if (it.category === "b3_total_sync") {
           state.b3ExternalOverride = Number(it.amount.toFixed(2));
+        } else if (it.category === "b3_position") {
+          upsertAssetPosition(it.ticker, it.qty, it.price, it.isDonor);
+        } else if (it.category === "b3_selic_sync") {
+          state.selicBalance = Number(it.amount.toFixed(2));
         } else if (it.category === "payslip_net") {
           mObj.netSalaryOverride = it.amount;
         } else if (it.category === "extra_highlight") {
@@ -2533,37 +2594,9 @@ function getActiveAnonKey() {
           mObj.visa = Number(mObj.visa || 0) + it.amount;
         } else if (it.category === "expense_sicredi") {
           mObj.sicredi = Number(mObj.sicredi || 0) + it.amount;
-        } else if (it.category === "asset_buy") {
-          const ticker = (it.ticker || "TAEE4").toUpperCase();
-          let asset = state.assets.find(a => a.ticker === ticker);
-          if (!asset) {
-            asset = {
-              ticker,
-              assetClass: ticker === "GPUS11" ? "INTL" : (ticker.endsWith("11") ? "RF" : "RV"),
-              segment: ticker.endsWith("11") ? "FII / ETF" : "Ação B3",
-              pillar: "Importado B3",
-              qty: 0,
-              avgPrice: it.amount,
-              price: it.amount,
-              dy: 0.08,
-              usdSens: ticker.endsWith("11") ? 0.5 : -0.2,
-              govSens: -0.2,
-              moat: "Ativo adicionado via extrato B3",
-              buffettScore: 78
-            };
-            state.assets.push(asset);
-          }
-          const qty = Math.max(1, Math.round(it.amount / Math.max(0.01, asset.price)));
-          const prevCost = asset.qty * asset.avgPrice;
-          asset.avgPrice = (prevCost + it.amount) / (asset.qty + qty);
-          asset.qty += qty;
-          if (state.b3ExternalOverride !== null && state.b3ExternalOverride !== undefined) {
-            state.b3ExternalOverride = Number((Number(state.b3ExternalOverride) + it.amount).toFixed(2));
-          }
-          mObj.contributions = Number(mObj.contributions || 0) + it.amount;
         }
 
-        if (it.category !== "payslip_net" && it.category !== "b3_total_sync") {
+        if (!["payslip_net", "b3_total_sync", "b3_position", "b3_selic_sync"].includes(it.category)) {
           mObj.logs.push({
             id: Date.now() + Math.random(),
             type: it.category,
@@ -2573,25 +2606,27 @@ function getActiveAnonKey() {
         }
       });
 
+      if (activeItems.some(i => i.category === "b3_position")) {
+        const now = new Date();
+        state.quotesUpdatedAt = `Posição B3 (${now.toLocaleDateString("pt-BR")})`;
+      }
+
       if (currentDocHash) {
         const now = new Date();
         state.importedDocs.push({
           hash: currentDocHash,
-          name: currentFileName || "Importação manual",
-          monthRef: activeItems[0]?.monthRef || state.selectedMonth,
+          name: currentFileName || "Importação automática",
+          monthRef: primaryMonth,
           dateStr: `${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
         });
       }
 
-      if (activeItems.length > 0) {
-        stampAutoRecalc(`Anexo "${currentFileName || "importado"}" (${activeItems.length} item(ns))`);
-      } else {
-        stampAutoRecalc(`Anexo "${currentFileName || "importado"}" registrado sem alterações novas`);
-      }
-      saveState();
+      state.selectedMonth = primaryMonth;
+      stampAutoRecalc(`Anexo "${currentFileName || "importado"}" aplicado em ${formatMonthShort(primaryMonth)}`);
+      saveState(true);
       closeModal("importModal");
       renderAll();
-      showToast(activeItems.length ? `${activeItems.length} item(ns) aplicado(s) e painel atualizado.` : "Anexo cruzado sem duplicar lançamentos.");
+      showToast(`Aplicado em ${formatMonthShort(primaryMonth)} e painel atualizado.`);
     });
 
     (async function initSession() {
