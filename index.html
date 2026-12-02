@@ -63,11 +63,7 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .badge-pi {
       width: 42px;
@@ -100,10 +96,7 @@
       border-radius: 999px;
     }
 
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand-sub { font-size: 12px; color: var(--muted); }
 
     .nav-tabs {
       display: flex;
@@ -132,12 +125,7 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .month-switch {
       display: flex;
@@ -161,9 +149,7 @@
       color: var(--text);
     }
 
-    .month-switch button:hover {
-      background: var(--border);
-    }
+    .month-switch button:hover { background: var(--border); }
 
     .btn {
       border: 1px solid var(--border);
@@ -181,33 +167,12 @@
     }
 
     .btn:hover { background: var(--surface-soft); }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-accent { background: var(--accent-soft); color: #0f766e; border-color: #99f6e4; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
 
-    .btn-accent {
-      background: var(--accent-soft);
-      color: #0f766e;
-      border-color: #99f6e4;
-    }
-
-    .btn-danger-soft {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-
-    .container {
-      max-width: 1320px;
-      margin: 20px auto 48px;
-      padding: 0 20px;
-    }
-
+    .container { max-width: 1320px; margin: 20px auto 48px; padding: 0 20px; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -226,24 +191,9 @@
       box-shadow: var(--shadow);
     }
 
-    .kpi-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .kpi-value {
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-    }
-
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 23px; font-weight: 800; letter-spacing: -0.4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
     .grid-2 {
       display: grid;
@@ -253,9 +203,7 @@
       align-items: start;
     }
 
-    @media (max-width: 960px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card-header {
       display: flex;
@@ -266,17 +214,8 @@
       margin-bottom: 14px;
     }
 
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .card-desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 2px 0 0;
-    }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .card-desc { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
 
     .progress-track {
       width: 100%;
@@ -334,13 +273,7 @@
       margin-top: 12px;
     }
 
-    .seg-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    .seg-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .seg-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -350,48 +283,14 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .seg-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .seg-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
+    .slider-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+    input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+    .goal-num-input { width: 125px !important; padding: 5px 8px !important; font-size: 12px !important; font-weight: 700; }
 
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    input[type="range"] {
-      flex: 1;
-      min-width: 140px;
-      accent-color: var(--accent);
-    }
-
-    .goal-num-input {
-      width: 125px !important;
-      padding: 5px 8px !important;
-      font-size: 12px !important;
-      font-weight: 700;
-    }
-
-    .mini-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .mini-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
+    .mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 10px; }
+    .mini-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .mini-label { font-size: 11px; color: var(--muted); font-weight: 600; }
     .mini-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
 
@@ -415,43 +314,17 @@
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
-
     .list-item:last-child { border-bottom: none; }
 
-    .tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
     .tag-ok { background: var(--ok-soft); color: var(--ok); }
     .tag-warn { background: var(--warn-soft); color: var(--warn); }
     .tag-danger { background: var(--danger-soft); color: var(--danger); }
 
     .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      background: var(--surface-soft);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); background: var(--surface-soft); }
 
     .modal-backdrop {
       position: fixed;
@@ -463,7 +336,6 @@
       padding: 16px;
       z-index: 60;
     }
-
     .modal-backdrop.open { display: flex; }
 
     .modal {
@@ -477,21 +349,8 @@
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
     input, select, textarea {
       width: 100%;
       padding: 9px 11px;
@@ -502,7 +361,6 @@
       background: #fff;
       color: var(--text);
     }
-
     textarea { min-height: 105px; }
 
     .dropzone {
@@ -514,7 +372,6 @@
       cursor: pointer;
       margin-top: 10px;
     }
-
     .dropzone:hover { border-color: var(--accent); }
 
     .toast {
@@ -531,7 +388,6 @@
       display: none;
       z-index: 80;
     }
-
     .toast.show { display: block; }
   </style>
 </head>
@@ -543,7 +399,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.10</span>
+            <span class="pill-version">v3.11</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência • Carteira Buffett &amp; Barsi</div>
@@ -787,7 +643,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Qualificação da Carteira — Buffett &amp; Barsi</h2>
-            <p class="card-desc" id="portfolioBreakdownDesc">Renda Variável • Renda Fixa • Internacional (B3) — Preço Teto = DPA / 6% ao ano</p>
+            <p class="card-desc">Renda Variável • Renda Fixa • Internacional (B3) — Preço Teto = DPA / 6% ao ano</p>
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-size:12px;">
@@ -991,6 +847,18 @@
         <button class="btn" data-close="syncModal">✕</button>
       </div>
 
+      <div id="syncFeedbackBox"></div>
+
+      <div class="controls-box">
+        <strong style="font-size:13px;">Chave API Supabase (Anon / Publishable Key)</strong>
+        <div class="card-desc" style="margin-top:2px;">Cole aqui a chave do painel API Keys do Supabase e clique em Salvar Chave antes de entrar.</div>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <input type="text" id="customAnonKeyInput" style="flex:1; min-width:220px;" placeholder="Cole aqui a chave Anon / Publishable do Supabase" />
+          <button type="button" class="btn btn-accent" id="saveCustomKeyBtn">Salvar Chave</button>
+          <button type="button" class="btn" id="resetCustomKeyBtn">Limpar</button>
+        </div>
+      </div>
+
       <div class="controls-box">
         <strong style="font-size:13px;">Conta na Nuvem (Supabase Realtime)</strong>
         <div id="authSessionBox" class="card-desc" style="margin-top:4px;">Verificando configuração...</div>
@@ -1010,18 +878,15 @@
           <button type="button" class="btn" id="signOutBtn" style="display:none;">Sair</button>
           <button type="button" class="btn" id="pushNowBtn" style="display:none;">Enviar Agora para Nuvem</button>
         </div>
+      </div>
 
-        <details style="margin-top:10px; font-size:12px;">
-          <summary style="cursor:pointer; color:var(--muted); font-weight:600;">Configuração Avançada da Chave API Supabase</summary>
-          <div style="margin-top:8px;">
-            <label>Chave Anon / Publishable (opcional — se precisar atualizar sem editar HTML)</label>
-            <input type="text" id="customAnonKeyInput" placeholder="Cole aqui a anon key (eyJ...) do projeto" />
-            <div style="display:flex; gap:8px; margin-top:6px;">
-              <button type="button" class="btn" id="saveCustomKeyBtn" style="padding:5px 10px; font-size:11px;">Aplicar Chave</button>
-              <button type="button" class="btn" id="resetCustomKeyBtn" style="padding:5px 10px; font-size:11px;">Usar Chave Padrão</button>
-            </div>
-          </div>
-        </details>
+      <div class="controls-box">
+        <strong style="font-size:13px;">Ajuste Rápido de Patrimônio Total (Conciliação)</strong>
+        <div class="card-desc" style="margin-top:2px;">Ajusta o saldo de Caixa/Reserva para que o Patrimônio Total Consolidado bata com o valor desejado (ex.: 11999.82 ou 13687.98).</div>
+        <div style="display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap;">
+          <input type="number" step="0.01" id="targetPatrimonyInput" style="width:180px;" placeholder="11999.82" />
+          <button type="button" class="btn btn-accent" id="applyTargetPatrimonyBtn">Ajustar Patrimônio Total</button>
+        </div>
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
@@ -1065,12 +930,10 @@
     }
 
     const DEFAULT_SUPABASE_URL = "https://mjimhfinnnvmduoytgda.supabase.co";
-    const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaW1oZmlubnZtdWR1b3l0Z2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwMzY1MTQsImV4cCI6MjA4NTYxMjUxNH0.Ru-w_NVfBMqPpp3VIno7gr0FQfBLmPQwZyYHUqeMMNA";
     const CUSTOM_KEY_STORAGE = "pi_custom_supabase_anon_key";
 
     function getActiveAnonKey() {
-      const saved = (localStorage.getItem(CUSTOM_KEY_STORAGE) || "").trim();
-      return saved || DEFAULT_SUPABASE_ANON_KEY;
+      return (localStorage.getItem(CUSTOM_KEY_STORAGE) || "").trim();
     }
 
     function createSupabaseInstance() {
@@ -1082,7 +945,7 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v310";
+    const STORAGE_KEY = "pi_planejamento_integrado_v311";
 
     const CLEAN_STATE = {
       selectedMonth: "12/2026",
@@ -1237,7 +1100,8 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem("pi_planejamento_integrado_v310");
         if (!raw) return structuredClone(DEFAULT_STATE);
         return normalizeImportedState(JSON.parse(raw));
       } catch {
@@ -1258,6 +1122,17 @@
       state.projection.lastAutoUpdateAt = `${reason} (${stamp})`;
     }
 
+    function setSyncFeedback(type, msg) {
+      const box = document.getElementById("syncFeedbackBox");
+      if (!box) return;
+      if (!msg) {
+        box.innerHTML = "";
+        return;
+      }
+      const cls = type === "error" ? "banner-danger" : type === "warn" ? "banner-warn" : "banner-info";
+      box.innerHTML = `<div class="${cls}"><strong>${type === "error" ? "Aviso:" : "Status:"}</strong> ${msg}</div>`;
+    }
+
     async function pushStateToSupabase() {
       if (!sbClient || !activeUser) return;
       try {
@@ -1274,6 +1149,7 @@
         if (error) {
           console.error("Supabase upsert error:", error);
           updateSyncBadge("Erro Sync", "tag-danger");
+          setSyncFeedback("error", error.message);
         } else {
           updateSyncBadge("Tempo Real Ativo", "tag-ok");
         }
@@ -1294,6 +1170,7 @@
       if (error) {
         console.error("Supabase select error:", error);
         updateSyncBadge("Erro Sync", "tag-danger");
+        setSyncFeedback("error", error.message);
         return;
       }
 
@@ -1356,12 +1233,12 @@
       const pushNowBtn = document.getElementById("pushNowBtn");
       const customInput = document.getElementById("customAnonKeyInput");
 
-      if (customInput) {
+      if (customInput && document.activeElement !== customInput) {
         customInput.value = localStorage.getItem(CUSTOM_KEY_STORAGE) || "";
       }
 
       if (!sbClient) {
-        box.innerHTML = "Supabase não inicializado. O app está salvando localmente neste aparelho.";
+        box.innerHTML = "Cole e salve a chave API do Supabase acima para habilitar o login na nuvem.";
         signInBtn.disabled = true;
         signUpBtn.disabled = true;
         signOutBtn.style.display = "none";
@@ -1374,12 +1251,12 @@
       signUpBtn.disabled = false;
 
       if (activeUser) {
-        box.innerHTML = `Conectado como <strong>${activeUser.email}</strong> — alterações sincronizam automaticamente com seus outros aparelhos.`;
+        box.innerHTML = `Conectado como <strong>${activeUser.email}</strong> — alterações sincronizam em tempo real.`;
         signOutBtn.style.display = "inline-flex";
         pushNowBtn.style.display = "inline-flex";
         updateSyncBadge("Tempo Real Ativo", "tag-ok");
       } else {
-        box.innerHTML = "Pronto para conectar. Entre ou crie sua conta para ativar a sincronização em tempo real.";
+        box.innerHTML = "Chave configurada. Entre com seu e-mail e senha para ativar a nuvem.";
         signOutBtn.style.display = "none";
         pushNowBtn.style.display = "none";
         updateSyncBadge("Modo Local", "tag-warn");
@@ -1473,7 +1350,7 @@
     }
 
     function getLiquidityTotal() {
-      return state.selicBalance + state.cashBalance;
+      return Number(state.selicBalance || 0) + Number(state.cashBalance || 0);
     }
 
     function getBaseMonthlySalary(mData) {
@@ -1655,7 +1532,12 @@
       document.getElementById("histMonthLabel").textContent = formatMonthShort(mKey);
 
       document.getElementById("kpiPatrimonio").textContent = fmtBRL(totalPatrimony);
-      document.getElementById("kpiPatrimonioSub").textContent = `B3 ${fmtBRL(rvTotal)} (RV ${fmtBRL(breakdown.rvBr)} • RF ${fmtBRL(breakdown.rvRf)} • Intl ${fmtBRL(breakdown.intl)}) + Caixa ${fmtBRL(liqTotal)}`;
+      document.getElementById("kpiPatrimonioSub").textContent = `B3 ${fmtBRL(rvTotal)} + Liquidez ${fmtBRL(liqTotal)}`;
+
+      const targetInput = document.getElementById("targetPatrimonyInput");
+      if (targetInput && document.activeElement !== targetInput) {
+        targetInput.value = totalPatrimony.toFixed(2);
+      }
 
       const saldoEl = document.getElementById("kpiSaldoMes");
       saldoEl.textContent = fmtBRL(saldoLivre);
@@ -1895,7 +1777,6 @@
     window.deleteImportedDoc = function(hash) {
       const target = state.importedDocs.find(d => d.hash === hash);
       if (!target) return;
-      if (!confirm(`Remover o registro do anexo "${target.name}"?`)) return;
       state.importedDocs = state.importedDocs.filter(d => d.hash !== hash);
       stampAutoRecalc(`Anexo "${target.name}" removido`);
       saveState();
@@ -1944,7 +1825,6 @@
       if (current) sel.value = current;
     }
 
-    // Tabs
     document.querySelectorAll(".nav-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
@@ -1954,7 +1834,6 @@
       });
     });
 
-    // Month switch
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       state.selectedMonth = shiftMonth(state.selectedMonth, -1);
       ensureMonth(state.selectedMonth);
@@ -1983,7 +1862,6 @@
       renderAll();
     });
 
-    // Radar controls
     document.getElementById("modeRealBtn").addEventListener("click", () => {
       state.projection.useRealAverage = true;
       saveState();
@@ -2030,7 +1908,6 @@
       });
     });
 
-    // Modals
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
@@ -2055,43 +1932,48 @@
     });
 
     document.getElementById("openSyncBtn").addEventListener("click", () => {
+      setSyncFeedback("", "");
       document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
       renderAuthUI();
       openModal("syncModal");
     });
 
-    document.getElementById("saveCustomKeyBtn").addEventListener("click", async () => {
+    document.getElementById("saveCustomKeyBtn").addEventListener("click", () => {
       const val = document.getElementById("customAnonKeyInput").value.trim();
       if (!val) {
-        showToast("Cole uma chave válida ou clique em Usar Chave Padrão.");
+        setSyncFeedback("warn", "Cole a chave API do Supabase antes de salvar.");
         return;
       }
       localStorage.setItem(CUSTOM_KEY_STORAGE, val);
       sbClient = createSupabaseInstance();
       renderAuthUI();
-      showToast("Chave Supabase atualizada. Tente entrar novamente.");
+      setSyncFeedback("info", "Chave API salva neste aparelho. Agora clique em Entrar ou Criar Conta.");
+      showToast("Chave API salva.");
     });
 
     document.getElementById("resetCustomKeyBtn").addEventListener("click", () => {
       localStorage.removeItem(CUSTOM_KEY_STORAGE);
+      document.getElementById("customAnonKeyInput").value = "";
       sbClient = createSupabaseInstance();
       renderAuthUI();
-      showToast("Chave padrão restaurada.");
+      setSyncFeedback("warn", "Chave removida.");
     });
 
     document.getElementById("signInBtn").addEventListener("click", async () => {
       if (!sbClient) return;
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
+      setSyncFeedback("", "");
       const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
       if (error) {
-        alert("Erro ao entrar: " + error.message);
+        setSyncFeedback("error", `Erro ao entrar: ${error.message}`);
         return;
       }
       activeUser = data.user;
       await pullStateFromSupabase();
       subscribeRealtime();
       renderAuthUI();
+      setSyncFeedback("info", `Conectado como ${activeUser.email}. Sincronização em tempo real ativa.`);
       showToast("Conectado em tempo real!");
     });
 
@@ -2099,9 +1981,10 @@
       if (!sbClient) return;
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
+      setSyncFeedback("", "");
       const { data, error } = await sbClient.auth.signUp({ email, password });
       if (error) {
-        alert("Erro ao criar conta: " + error.message);
+        setSyncFeedback("error", `Erro ao criar conta: ${error.message}`);
         return;
       }
       if (data.user) {
@@ -2109,9 +1992,10 @@
         await pushStateToSupabase();
         subscribeRealtime();
         renderAuthUI();
+        setSyncFeedback("info", "Conta criada e sincronizada em tempo real!");
         showToast("Conta criada e sincronizada!");
       } else {
-        showToast("Conta criada. Verifique seu e-mail se a confirmação estiver ativa.");
+        setSyncFeedback("warn", "Conta criada. Verifique seu e-mail para confirmar.");
       }
     });
 
@@ -2121,12 +2005,30 @@
       activeUser = null;
       if (realtimeChannel) sbClient.removeChannel(realtimeChannel);
       renderAuthUI();
+      setSyncFeedback("", "");
       showToast("Sessão encerrada.");
     });
 
     document.getElementById("pushNowBtn").addEventListener("click", async () => {
       await pushStateToSupabase();
       showToast("Estado enviado para a nuvem.");
+    });
+
+    document.getElementById("applyTargetPatrimonyBtn").addEventListener("click", () => {
+      const target = Number(document.getElementById("targetPatrimonyInput").value);
+      if (Number.isNaN(target) || target < 0) {
+        setSyncFeedback("warn", "Informe um valor válido para o Patrimônio Total.");
+        return;
+      }
+      const rvTotal = getPortfolioTotal();
+      const desiredCash = Number((target - rvTotal - Number(state.selicBalance || 0)).toFixed(2));
+      state.cashBalance = desiredCash;
+      stampAutoRecalc(`Patrimônio ajustado para ${fmtBRL(target)}`);
+      saveState(true);
+      document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
+      renderAll();
+      setSyncFeedback("info", `Patrimônio Total Consolidado atualizado para ${fmtBRL(getPortfolioTotal() + getLiquidityTotal())} (Caixa ajustado para ${fmtBRL(desiredCash)}).`);
+      showToast("Patrimônio total atualizado.");
     });
 
     document.getElementById("downloadBackupBtn").addEventListener("click", () => {
@@ -2171,7 +2073,6 @@
     });
 
     document.getElementById("cleanZeroBtn").addEventListener("click", () => {
-      if (!confirm("Zerar todos os dados para começar no Modo Limpo?")) return;
       state = structuredClone(CLEAN_STATE);
       saveState(true);
       document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
@@ -2205,9 +2106,8 @@
       if (type === "expense_visa") mObj.visa += amount;
       else if (type === "expense_sicredi") mObj.sicredi += amount;
       else if (type === "expense_bill") mObj.visa += amount;
-      else if (type === "extra_income") {
-        mObj.extraIncome += amount;
-      } else if (type === "dividend_received") {
+      else if (type === "extra_income") mObj.extraIncome += amount;
+      else if (type === "dividend_received") {
         state.dividends90d = Number(state.dividends90d || 0) + amount;
         mObj.extraIncome = Number(mObj.extraIncome || 0) + amount;
       } else if (type === "reserve_selic") {
