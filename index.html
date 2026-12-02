@@ -399,7 +399,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.16</span>
+            <span class="pill-version">v3.17</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -763,7 +763,7 @@
       <div class="card-header">
         <div>
           <h3 class="card-title">Importar Anexo com Detecção de Mês &amp; Cruzamento</h3>
-          <p class="card-desc">Extratos, contracheques, faturas, CDB e posição B3 direcionados automaticamente para o mês correspondente</p>
+          <p class="card-desc">Extratos, contracheques, faturas, CDB e movimentação/posição B3 direcionados automaticamente</p>
         </div>
         <button class="btn" data-close="importModal">✕</button>
       </div>
@@ -781,7 +781,7 @@
           <label style="margin:0;">Conteúdo extraído / linhas do documento</label>
           <button type="button" class="btn" id="fillSampleBtn" style="padding:4px 10px; font-size:11px;">Preencher exemplo</button>
         </div>
-        <textarea id="importText" placeholder="Cole aqui o texto ou linhas do extrato B3, extrato bancário, CDB, fatura ou contracheque..."></textarea>
+        <textarea id="importText" placeholder="Cole aqui o texto ou linhas do extrato B3, movimentação B3, extrato bancário, CDB, fatura ou contracheque..."></textarea>
       </div>
 
       <div class="controls-box" style="margin-top:12px;">
@@ -942,7 +942,7 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v316";
+    const STORAGE_KEY = "pi_planejamento_integrado_v317";
 
     const CLEAN_STATE = {
       selectedMonth: "12/2026",
@@ -1248,7 +1248,7 @@
     function isReasonableDocumentMonth(mm, yy) {
       const year = Number(yy);
       const month = Number(mm);
-      return month >= 1 && month <= 12 && year >= 2022 && year <= 2028;
+      return month >= 1 && month <= 12 && year >= 2020 && year <= 2028;
     }
 
     function detectDocumentMonth(text, fileName) {
@@ -1264,7 +1264,6 @@
         scores.set(key, (scores.get(key) || 0) + pts);
       };
 
-      // 1. Linha de dados com BANCO / CONTA / SALÁRIO BASE / MÊS/ANO (ex.: "... BANCO BRADESCO S.A 0015403-2 09/2026")
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const u = line.toUpperCase();
@@ -1280,16 +1279,15 @@
           prevU.includes("SALARIO BASE");
 
         if (isDataRowNearPayroll) {
-          for (const m of line.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[2-8])(?![\d\/])/g)) {
+          for (const m of line.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[0-8])(?![\d\/])/g)) {
             addScore(m[1], m[2], 25);
           }
         }
       }
 
-      // 2. Rótulos explícitos de competência / mês-ano / referência
       const explicitPatterns = [
-        /(?:M[ÊE]S\s*\/?\s*ANO|COMPET[ÊE]NCIA|REFER[ÊE]NCIA|FOLHA\s*(?:DE\s*PAGAMENTO)?|PER[ÍI]ODO)[:\s\-–]*(0[1-9]|1[0-2])\s*[\/\-]\s*(202[2-8])/gi,
-        /\b(0[1-9]|1[0-2])\s*\/\s*(202[2-8])\b(?=\s*(?:COMPET|REFER|FOLHA|PAGTO|PGTO|SAL[AÁ]RIO|CONTRACHEQUE))/gi
+        /(?:M[ÊE]S\s*\/?\s*ANO|COMPET[ÊE]NCIA|REFER[ÊE]NCIA|FOLHA\s*(?:DE\s*PAGAMENTO)?|PER[ÍI]ODO)[:\s\-–]*(0[1-9]|1[0-2])\s*[\/\-]\s*(202[0-8])/gi,
+        /\b(0[1-9]|1[0-2])\s*\/\s*(202[0-8])\b(?=\s*(?:COMPET|REFER|FOLHA|PAGTO|PGTO|SAL[AÁ]RIO|CONTRACHEQUE))/gi
       ];
       for (const rx of explicitPatterns) {
         for (const m of flat.matchAll(rx)) {
@@ -1297,7 +1295,6 @@
         }
       }
 
-      // 3. Meses por extenso + ano
       const ptMonths = {
         JAN: "01", JANEIRO: "01",
         FEV: "02", FEVEREIRO: "02",
@@ -1312,37 +1309,34 @@
         NOV: "11", NOVEMBRO: "11",
         DEZ: "12", DEZEMBRO: "12"
       };
-      const monthNameRx = /\b(JANEIRO|FEVEREIRO|MARCO|MARÇO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[\s\/\-]+(?:DE\s+)?(202[2-8])\b/gi;
+      const monthNameRx = /\b(JANEIRO|FEVEREIRO|MARCO|MARÇO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[\s\/\-]+(?:DE\s+)?(202[0-8])\b/gi;
       for (const m of flat.matchAll(monthNameRx)) {
         addScore(ptMonths[m[1].toUpperCase()], m[2], 9);
       }
 
-      // 4. Padrão MM/AAAA isolado no texto (evita datas DD/MM/AAAA e penaliza linha com ADMISSÃO)
       for (const line of lines) {
         const u = line.toUpperCase();
         const isAdmissionLine = u.includes("ADMISSÃO") || u.includes("ADMISSAO") || u.includes("ADM.");
-        for (const m of line.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[2-8])(?![\d\/])/g)) {
+        for (const m of line.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[0-8])(?![\d\/])/g)) {
           addScore(m[1], m[2], isAdmissionLine ? -10 : 6);
         }
       }
 
-      // 5. Datas completas DD/MM/AAAA dentro do texto (penaliza data de admissão)
       for (const line of lines) {
         const u = line.toUpperCase();
         const isAdmissionLine = u.includes("ADMISSÃO") || u.includes("ADMISSAO") || u.includes("ADM.");
-        for (const m of line.matchAll(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[2-8])\b/g)) {
+        for (const m of line.matchAll(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[0-8])\b/g)) {
           addScore(m[1], m[2], isAdmissionLine ? -10 : 3);
         }
       }
 
-      // 6. Nome do arquivo (somente se não for UUID/hash aleatório; ignora timestamp _261202_)
       const cleanNameNoStamp = fName.replace(/_\d{6}_\d{6}\./, ".");
       const isUuidLike = /^[0-9a-f]{8}-[0-9a-f]{4}/i.test(cleanNameNoStamp);
       if (!isUuidLike) {
-        for (const m of cleanNameNoStamp.matchAll(/\b(0[1-9]|1[0-2])[\-_\/](202[2-8])\b/g)) {
+        for (const m of cleanNameNoStamp.matchAll(/\b(0[1-9]|1[0-2])[\-_\/](202[0-8])\b/g)) {
           addScore(m[1], m[2], 6);
         }
-        for (const m of cleanNameNoStamp.matchAll(/\b(202[2-8])[\-_\/](0[1-9]|1[0-2])\b/g)) {
+        for (const m of cleanNameNoStamp.matchAll(/\b(202[0-8])[\-_\/](0[1-9]|1[0-2])\b/g)) {
           addScore(m[2], m[1], 6);
         }
         for (const m of cleanNameNoStamp.matchAll(monthNameRx)) {
@@ -1516,7 +1510,7 @@
       const box = document.getElementById("topThreeAssetsBox");
       if (!box) return;
       if (!enriched.length) {
-        box.innerHTML = `<div class="card-desc">Importe um extrato ou posição da B3 para ver os 3 principais candidatos ao próximo aporte.</div>`;
+        box.innerHTML = `<div class="card-desc">Importe um extrato ou movimentação/posição da B3 para ver os 3 principais candidatos ao próximo aporte.</div>`;
         return;
       }
 
@@ -1839,7 +1833,7 @@
       document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
 
       if (!enriched.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato ou posição da B3 para popular automaticamente.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato ou movimentação/posição da B3 para popular automaticamente.</td></tr>`;
         return;
       }
 
@@ -2290,7 +2284,7 @@
         }
         document.getElementById("importText").value = extracted.trim();
         runAnalysis(extracted.trim(), currentFileName);
-        showToast("Documento lido e direcionado para o mês correspondente.");
+        showToast("Documento lido e analisado automaticamente.");
       } catch {
         showToast("Não foi possível ler o arquivo; cole o texto manualmente.");
       }
@@ -2298,13 +2292,11 @@
 
     document.getElementById("fillSampleBtn").addEventListener("click", () => {
       const sample = [
-        "CONTRACHEQUE",
-        "MATRÍCULA NOME CARGO ÓRGÃO ADMISSÃO",
-        "00502323 Max Guelber de Souza Tec. Proj. Eletric. Instr. 0000071606 16/11/2021",
-        "SALÁRIO BASE Número do PIS DEPEND. IR DEP. SAL. FAM. BANCO Nº CONTA MÊS/ANO",
-        "5.001,56 16379280473 02 02 BANCO BRADESCO S.A 0015403-2 09/2026"
+        "Entrada/Saída | Data | Movimentação | Produto | Instituição | Quantidade | Preço unitário | Valor da Operação",
+        "Credito | 15/09/2026 | Compra | TAEE4 - COMPANHIA DE TRANSMISSÃO DE ENERGIA ELÉTRICA PAULISTA | CORRETORA | 2 | 14,31 | 28,62",
+        "Credito | 20/09/2026 | Dividendo | BBSE3 - BB SEGURIDADE PARTICIPAÇÕES S.A. | CORRETORA | 10 | 0,85 | 8,50"
       ].join("\n");
-      currentFileName = "contracheque_09_2026.txt";
+      currentFileName = "movimentacao-exemplo.xlsx";
       document.getElementById("fileStatus").textContent = `Exemplo: ${currentFileName}`;
       document.getElementById("importText").value = sample;
       runAnalysis(sample, currentFileName);
@@ -2315,7 +2307,32 @@
     });
 
     function parseMoneyPt(str) {
-      return Number(String(str).replace(/\./g, "").replace(",", "."));
+      if (str === undefined || str === null) return NaN;
+      const cleaned = String(str).replace(/R\$\s*/gi, "").replace(/\s+/g, "").trim();
+      if (!cleaned || cleaned === "-") return NaN;
+      if (cleaned.includes(",")) {
+        return Number(cleaned.replace(/\./g, "").replace(",", "."));
+      }
+      return Number(cleaned);
+    }
+
+    function parseQtyPt(str) {
+      if (str === undefined || str === null) return 0;
+      const cleaned = String(str).replace(/\s+/g, "").trim();
+      if (!cleaned || cleaned === "-") return 0;
+      const val = cleaned.includes(",")
+        ? Number(cleaned.replace(/\./g, "").replace(",", "."))
+        : Number(cleaned);
+      return Number.isFinite(val) ? val : 0;
+    }
+
+    function extractTickerFromText(text) {
+      const u = String(text || "").toUpperCase();
+      // Prioriza código no início do campo Produto (ex.: "TAEE4 - ..." ou "TAEE4")
+      const startMatch = u.match(/(?:^|\|\s*)([A-Z]{4}(?:3|4|5|6|11))\b/);
+      if (startMatch) return startMatch[1];
+      const anyMatch = u.match(/\b([A-Z]{4}(?:3|4|5|6|11))\b/);
+      return anyMatch ? anyMatch[1] : null;
     }
 
     function hasExistingMatch(monthRef, amount, category) {
@@ -2326,7 +2343,7 @@
       );
     }
 
-    function upsertAssetPosition(ticker, qty, price, isLoanDonor = false) {
+    function upsertAssetPosition(ticker, qtyDelta, price, totalOp, side) {
       const cleanTicker = ticker.toUpperCase();
       const meta = ASSET_CATALOG[cleanTicker] || {
         assetClass: cleanTicker === "GPUS11" ? "INTL" : (cleanTicker.endsWith("11") ? "RF" : "RV"),
@@ -2335,7 +2352,7 @@
         dy: 0.08,
         usdSens: cleanTicker === "GPUS11" ? 0.9 : -0.2,
         govSens: -0.3,
-        moat: "Ativo importado da posição B3",
+        moat: "Ativo importado da B3",
         buffettScore: 78
       };
 
@@ -2358,12 +2375,27 @@
         state.assets.push(asset);
       }
 
-      if (qty > 0) {
-        asset.qty = isLoanDonor ? (asset.qty + qty) : qty;
+      const q = Math.abs(Number(qtyDelta || 0));
+      const unitP = Number(price || 0) > 0
+        ? Number(price)
+        : (q > 0 && Number(totalOp || 0) > 0 ? Number((Number(totalOp) / q).toFixed(2)) : Number(asset.price || 0));
+
+      if (side === "debito") {
+        asset.qty = Math.max(0, Number((asset.qty - q).toFixed(6)));
+      } else if (q > 0) {
+        const prevQty = Number(asset.qty || 0);
+        const prevAvg = Number(asset.avgPrice || unitP || 0);
+        const addedCost = Number(totalOp || 0) > 0 ? Number(totalOp) : (q * unitP);
+        const newQty = Number((prevQty + q).toFixed(6));
+        asset.avgPrice = newQty > 0
+          ? Number((((prevQty * prevAvg) + addedCost) / newQty).toFixed(2))
+          : unitP;
+        asset.qty = newQty;
       }
-      if (price > 0) {
-        asset.price = price;
-        if (!asset.avgPrice || asset.avgPrice <= 0) asset.avgPrice = price;
+
+      if (unitP > 0) {
+        asset.price = Number(unitP.toFixed(2));
+        if (!asset.avgPrice || asset.avgPrice <= 0) asset.avgPrice = asset.price;
       }
     }
 
@@ -2406,18 +2438,30 @@
       }
 
       const upperAll = `${clean} ${fileName || ""}`.toUpperCase();
+      const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const docMonth = detectDocumentMonth(clean, fileName);
+
       const isPayslip = upperAll.includes("CONTRACHEQUE") || upperAll.includes("LÍQUIDO A RECEBER") || upperAll.includes("LIQUIDO A RECEBER") || (upperAll.includes("PROVENTOS") && upperAll.includes("DESCONTOS"));
-      const isB3Position = upperAll.includes("EXTRATO DE POSIÇÃO") || upperAll.includes("EXTRATO DE POSICAO") || (upperAll.includes("B3.COM.BR") && upperAll.includes("FECHAMENTO"));
-      const isCdbDoc = upperAll.includes("CDB") && !upperAll.includes("EXTRATO DE:") && !upperAll.includes("BRADESCO");
-      const isBankStatement = upperAll.includes("EXTRATO DE:") || upperAll.includes("BRADESCO") || upperAll.includes("AGÊNCIA:") || upperAll.includes("AGENCIA:") || upperAll.includes("CONTA:");
+      const isB3Movement =
+        upperAll.includes("MOVIMENTA") ||
+        upperAll.includes("PREÇO UNITÁRIO") ||
+        upperAll.includes("PRECO UNITARIO") ||
+        upperAll.includes("VALOR DA OPERA") ||
+        /MOVIMENTACAO-\d{4}-\d{2}-\d{2}/.test(upperAll) ||
+        /MOVIMENTAÇÃO-\d{4}-\d{2}-\d{2}/.test(upperAll);
+      const isB3Position =
+        !isB3Movement &&
+        (upperAll.includes("EXTRATO DE POSIÇÃO") ||
+          upperAll.includes("EXTRATO DE POSICAO") ||
+          (upperAll.includes("B3.COM.BR") && upperAll.includes("FECHAMENTO")));
+      const isCdbDoc = upperAll.includes("CDB") && !upperAll.includes("EXTRATO DE:") && !upperAll.includes("BRADESCO") && !isB3Movement;
+      const isBankStatement = !isB3Movement && (upperAll.includes("EXTRATO DE:") || upperAll.includes("BRADESCO") || upperAll.includes("AGÊNCIA:") || upperAll.includes("AGENCIA:") || upperAll.includes("CONTA:"));
       const isCardBill = upperAll.includes("FATURA") || upperAll.includes("CARTÃO DE CRÉDITO") || upperAll.includes("CARTAO DE CREDITO");
 
       const items = [];
       let metaNote = `Mês detectado automaticamente: <strong>${formatMonthShort(docMonth)} (${docMonth})</strong>.`;
 
       if (isPayslip) {
-        const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         let netVal = null;
         let baseSalaryVal = null;
         let extra13OrPlr = 0;
@@ -2465,8 +2509,155 @@
         }
 
         metaNote += " Tipo: Contracheque.";
+      } else if (isB3Movement) {
+        const positionByTicker = new Map();
+        let selicAccum = 0;
+        let dividendsAccum = 0;
+
+        for (const line of lines) {
+          const u = line.toUpperCase();
+          if (
+            u.includes("ENTRADA/SAÍDA") ||
+            u.includes("ENTRADA/SAIDA") ||
+            u.startsWith("DATA |") ||
+            u.startsWith("TOTAL")
+          ) {
+            continue;
+          }
+
+          const cols = line.includes("|") ? line.split("|").map(c => c.trim()) : null;
+          const dateMatch = line.match(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[0-8])\b/);
+          const itemMonth = dateMatch ? `${dateMatch[1]}/${dateMatch[2]}` : docMonth;
+
+          const sideRaw = cols ? (cols[0] || "").toUpperCase() : "";
+          const side = sideRaw.startsWith("DEB") || u.includes("TRANSFERÊNCIA - LIQUIDAÇÃO") || u.includes("VENDA")
+            ? "debito"
+            : "credito";
+
+          const movText = cols ? (cols[2] || "") : line;
+          const prodText = cols ? (cols[3] || line) : line;
+          const movU = movText.toUpperCase();
+          const prodU = prodText.toUpperCase();
+
+          let qty = 0;
+          let unitPrice = 0;
+          let opValue = 0;
+
+          if (cols && cols.length >= 6) {
+            const numCols = cols.slice(4).map(c => parseMoneyPt(c)).filter(n => Number.isFinite(n));
+            if (cols.length >= 8) {
+              qty = parseQtyPt(cols[5]);
+              unitPrice = parseMoneyPt(cols[6]);
+              opValue = parseMoneyPt(cols[7]);
+            }
+            if (!Number.isFinite(opValue) || opValue <= 0) {
+              opValue = numCols.length ? numCols[numCols.length - 1] : 0;
+            }
+            if ((!Number.isFinite(unitPrice) || unitPrice <= 0) && numCols.length >= 2) {
+              unitPrice = numCols[numCols.length - 2];
+            }
+            if (qty <= 0 && numCols.length >= 3) {
+              qty = parseQtyPt(cols[cols.length - 3]);
+            }
+          } else {
+            const moneyMatches = [...line.matchAll(/(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}/g)].map(m => parseMoneyPt(m[0]));
+            if (moneyMatches.length >= 2) {
+              unitPrice = moneyMatches[moneyMatches.length - 2];
+              opValue = moneyMatches[moneyMatches.length - 1];
+            } else if (moneyMatches.length === 1) {
+              opValue = moneyMatches[0];
+            }
+            const qMatch = line.match(/(?:^|\s|\|)(\d+(?:,\d+)?)(?=\s|\|)/);
+            if (qMatch) qty = parseQtyPt(qMatch[1]);
+          }
+
+          if (!Number.isFinite(opValue) || opValue <= 0) continue;
+
+          if (prodU.includes("TESOURO SELIC")) {
+            if (side === "debito") selicAccum = Math.max(0, Number((selicAccum - opValue).toFixed(2)));
+            else selicAccum = Number((selicAccum + opValue).toFixed(2));
+            continue;
+          }
+
+          const isDividendMov =
+            movU.includes("DIVIDENDO") ||
+            movU.includes("JRS SOBRE CAPITAL") ||
+            movU.includes("JUROS SOBRE CAPITAL") ||
+            movU.includes("RENDIMENTO");
+
+          const ticker = extractTickerFromText(prodText) || extractTickerFromText(line);
+
+          if (isDividendMov) {
+            dividendsAccum = Number((dividendsAccum + opValue).toFixed(2));
+            items.push({
+              id: items.length + 1,
+              monthRef: itemMonth,
+              amount: opValue,
+              category: "dividend_received",
+              ticker: ticker || "",
+              desc: `${ticker ? ticker + " — " : ""}${movText || "Provento B3"} (${formatMonthShort(itemMonth)})`,
+              detail: `Provento registrado em ${formatMonthShort(itemMonth)} (${itemMonth}).`
+            });
+            continue;
+          }
+
+          if (ticker) {
+            const effectiveQty = qty > 0
+              ? (side === "debito" ? -qty : qty)
+              : (unitPrice > 0 ? Number((opValue / unitPrice).toFixed(2)) : 1);
+            const effPrice = unitPrice > 0
+              ? unitPrice
+              : (Math.abs(effectiveQty) > 0 ? Number((opValue / Math.abs(effectiveQty)).toFixed(2)) : opValue);
+
+            const cur = positionByTicker.get(ticker) || {
+              ticker,
+              qty: 0,
+              price: effPrice,
+              total: 0,
+              side,
+              monthRef: itemMonth
+            };
+            cur.qty = Number((cur.qty + effectiveQty).toFixed(4));
+            cur.price = effPrice;
+            cur.total = Number((cur.total + (side === "debito" ? -opValue : opValue)).toFixed(2));
+            cur.side = cur.qty < 0 ? "debito" : "credito";
+            cur.monthRef = itemMonth;
+            positionByTicker.set(ticker, cur);
+          }
+        }
+
+        positionByTicker.forEach(entry => {
+          if (Math.abs(entry.total) > 0 || Math.abs(entry.qty) > 0) {
+            const absQty = Math.abs(entry.qty) || 1;
+            const absTotal = Math.abs(entry.total) || (absQty * entry.price);
+            items.push({
+              id: items.length + 1,
+              monthRef: entry.monthRef,
+              amount: Number(absTotal.toFixed(2)),
+              category: "b3_position",
+              ticker: entry.ticker,
+              qty: absQty,
+              price: Number(entry.price.toFixed(2)),
+              side: entry.qty < 0 ? "debito" : "credito",
+              desc: `${entry.ticker} — ${absQty} un. • Cotação ${fmtBRL(entry.price)}`,
+              detail: `Posição consolidada na Carteira Buffett/Barsi • Volume ${fmtBRL(absTotal)}.`
+            });
+          }
+        });
+
+        if (selicAccum > 0) {
+          items.push({
+            id: items.length + 1,
+            monthRef: docMonth,
+            amount: Number(selicAccum.toFixed(2)),
+            category: "b3_selic_sync",
+            desc: `Tesouro Selic — Movimentação B3 (${formatMonthShort(docMonth)})`,
+            detail: "Atualiza / soma o saldo de Tesouro Selic na Reserva de Emergência."
+          });
+        }
+
+        metaNote += ` Tipo: Planilha de Movimentação B3 (${positionByTicker.size} ativos identificados).`;
       } else if (isB3Position) {
-        const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const aggregatedByTicker = new Map();
         let selicUpdatedVal = null;
 
@@ -2485,7 +2676,6 @@
           if (tickerMatch) {
             const ticker = tickerMatch[1];
             const windowText = `${line} ${lines[i + 1] || ""} ${lines[i + 2] || ""}`;
-            const isDonor = windowText.toUpperCase().includes("DOADOR");
             const moneyMatches = [...windowText.matchAll(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/gi)].map(m => parseMoneyPt(m[1]));
 
             const qtyTokens = [...windowText.matchAll(/(?:^|\s)(\d{1,4})(?=\s|$)/g)]
@@ -2516,13 +2706,11 @@
                 ticker,
                 qty: 0,
                 price,
-                total: 0,
-                hasDonor: false
+                total: 0
               };
               cur.qty += qty;
               cur.total = Number((cur.total + lineTotal).toFixed(2));
               cur.price = price;
-              if (isDonor) cur.hasDonor = true;
               aggregatedByTicker.set(ticker, cur);
             }
           }
@@ -2537,7 +2725,7 @@
             ticker: entry.ticker,
             qty: entry.qty,
             price: entry.price,
-            isDonor: entry.hasDonor,
+            side: "credito",
             desc: `${entry.ticker} — ${entry.qty} un. (${fmtBRL(entry.price)})`,
             detail: `Posição consolidada na Carteira Buffett/Barsi • Subtotal ${fmtBRL(entry.total)}.`
           });
@@ -2570,7 +2758,6 @@
         }
         metaNote += " Tipo: Documento CDB.";
       } else {
-        const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         lines.forEach((line, idx) => {
           const u = line.toUpperCase();
           if (
@@ -2589,7 +2776,7 @@
             return;
           }
 
-          const lDateMatch = line.match(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[2-8])\b/);
+          const lDateMatch = line.match(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[0-8])\b/);
           const itemMonth = (lDateMatch && isReasonableDocumentMonth(lDateMatch[1], lDateMatch[2]))
             ? `${lDateMatch[1]}/${lDateMatch[2]}`
             : docMonth;
@@ -2685,7 +2872,7 @@
 
     window.updatePreviewMonth = function(idx, newMonth) {
       const cleanM = (newMonth || "").trim();
-      if (parsedPreviewItems[idx] && /^(0[1-9]|1[0-2])\/(202[2-8])$/.test(cleanM)) {
+      if (parsedPreviewItems[idx] && /^(0[1-9]|1[0-2])\/(202[0-8])$/.test(cleanM)) {
         parsedPreviewItems[idx].monthRef = cleanM;
       }
     };
@@ -2705,16 +2892,19 @@
       }
 
       activeItems.forEach(it => {
-        const mRef = /^(0[1-9]|1[0-2])\/(202[2-8])$/.test(it.monthRef) ? it.monthRef : state.selectedMonth;
+        const mRef = /^(0[1-9]|1[0-2])\/(202[0-8])$/.test(it.monthRef) ? it.monthRef : state.selectedMonth;
         primaryMonth = mRef;
         const mObj = ensureMonth(mRef);
 
         if (it.category === "b3_total_sync" && !hasB3Positions) {
           state.b3ExternalOverride = Number(it.amount.toFixed(2));
         } else if (it.category === "b3_position") {
-          upsertAssetPosition(it.ticker, it.qty, it.price, it.isDonor);
+          upsertAssetPosition(it.ticker, it.qty, it.price, it.amount, it.side || "credito");
+          if ((it.side || "credito") !== "debito") {
+            mObj.contributions = Number((Number(mObj.contributions || 0) + Number(it.amount || 0)).toFixed(2));
+          }
         } else if (it.category === "b3_selic_sync") {
-          state.selicBalance = Number(it.amount.toFixed(2));
+          state.selicBalance = Number((Number(state.selicBalance || 0) + Number(it.amount || 0)).toFixed(2));
         } else if (it.category === "reserve_cdb") {
           state.cdbBalance = Number((Number(state.cdbBalance || 0) + it.amount).toFixed(2));
           mObj.contributions += it.amount;
@@ -2747,7 +2937,7 @@
 
       if (hasB3Positions) {
         const now = new Date();
-        state.quotesUpdatedAt = `Posição B3 (${now.toLocaleDateString("pt-BR")})`;
+        state.quotesUpdatedAt = `Movimentação B3 (${now.toLocaleDateString("pt-BR")})`;
       }
 
       if (currentDocHash) {
