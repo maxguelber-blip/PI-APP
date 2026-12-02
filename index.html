@@ -399,7 +399,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.15</span>
+            <span class="pill-version">v3.16</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -942,7 +942,7 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v315";
+    const STORAGE_KEY = "pi_planejamento_integrado_v316";
 
     const CLEAN_STATE = {
       selectedMonth: "12/2026",
@@ -1254,6 +1254,7 @@
     function detectDocumentMonth(text, fileName) {
       const cleanText = text || "";
       const fName = fileName || "";
+      const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const flat = cleanText.replace(/\s+/g, " ");
       const scores = new Map();
 
@@ -1263,18 +1264,40 @@
         scores.set(key, (scores.get(key) || 0) + pts);
       };
 
-      // 1. Campos explícitos de competência / mês-ano / referência no corpo do texto
+      // 1. Linha de dados com BANCO / CONTA / SALÁRIO BASE / MÊS/ANO (ex.: "... BANCO BRADESCO S.A 0015403-2 09/2026")
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const u = line.toUpperCase();
+        const prevU = (lines[i - 1] || "").toUpperCase();
+        const isDataRowNearPayroll =
+          u.includes("BANCO") ||
+          u.includes("CONTA") ||
+          u.includes("AGÊNCIA") ||
+          u.includes("AGENCIA") ||
+          prevU.includes("MÊS/ANO") ||
+          prevU.includes("MES/ANO") ||
+          prevU.includes("SALÁRIO BASE") ||
+          prevU.includes("SALARIO BASE");
+
+        if (isDataRowNearPayroll) {
+          for (const m of line.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[2-8])(?![\d\/])/g)) {
+            addScore(m[1], m[2], 25);
+          }
+        }
+      }
+
+      // 2. Rótulos explícitos de competência / mês-ano / referência
       const explicitPatterns = [
         /(?:M[ÊE]S\s*\/?\s*ANO|COMPET[ÊE]NCIA|REFER[ÊE]NCIA|FOLHA\s*(?:DE\s*PAGAMENTO)?|PER[ÍI]ODO)[:\s\-–]*(0[1-9]|1[0-2])\s*[\/\-]\s*(202[2-8])/gi,
         /\b(0[1-9]|1[0-2])\s*\/\s*(202[2-8])\b(?=\s*(?:COMPET|REFER|FOLHA|PAGTO|PGTO|SAL[AÁ]RIO|CONTRACHEQUE))/gi
       ];
       for (const rx of explicitPatterns) {
         for (const m of flat.matchAll(rx)) {
-          addScore(m[1], m[2], 12);
+          addScore(m[1], m[2], 14);
         }
       }
 
-      // 2. Meses por extenso + ano (ex.: OUTUBRO/2026, NOVEMBRO DE 2026)
+      // 3. Meses por extenso + ano
       const ptMonths = {
         JAN: "01", JANEIRO: "01",
         FEV: "02", FEVEREIRO: "02",
@@ -1291,20 +1314,28 @@
       };
       const monthNameRx = /\b(JANEIRO|FEVEREIRO|MARCO|MARÇO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[\s\/\-]+(?:DE\s+)?(202[2-8])\b/gi;
       for (const m of flat.matchAll(monthNameRx)) {
-        addScore(ptMonths[m[1].toUpperCase()], m[2], 8);
+        addScore(ptMonths[m[1].toUpperCase()], m[2], 9);
       }
 
-      // 3. Padrão MM/AAAA isolado no texto (evita datas DD/MM/AAAA)
-      for (const m of flat.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[2-8])(?![\d\/])/g)) {
-        addScore(m[1], m[2], 5);
+      // 4. Padrão MM/AAAA isolado no texto (evita datas DD/MM/AAAA e penaliza linha com ADMISSÃO)
+      for (const line of lines) {
+        const u = line.toUpperCase();
+        const isAdmissionLine = u.includes("ADMISSÃO") || u.includes("ADMISSAO") || u.includes("ADM.");
+        for (const m of line.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[2-8])(?![\d\/])/g)) {
+          addScore(m[1], m[2], isAdmissionLine ? -10 : 6);
+        }
       }
 
-      // 4. Datas completas DD/MM/AAAA dentro do texto (lançamentos/pagamentos)
-      for (const m of flat.matchAll(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[2-8])\b/g)) {
-        addScore(m[1], m[2], 3);
+      // 5. Datas completas DD/MM/AAAA dentro do texto (penaliza data de admissão)
+      for (const line of lines) {
+        const u = line.toUpperCase();
+        const isAdmissionLine = u.includes("ADMISSÃO") || u.includes("ADMISSAO") || u.includes("ADM.");
+        for (const m of line.matchAll(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[2-8])\b/g)) {
+          addScore(m[1], m[2], isAdmissionLine ? -10 : 3);
+        }
       }
 
-      // 5. Nome do arquivo (somente se não for UUID/hash aleatório; ignora timestamp _261202_)
+      // 6. Nome do arquivo (somente se não for UUID/hash aleatório; ignora timestamp _261202_)
       const cleanNameNoStamp = fName.replace(/_\d{6}_\d{6}\./, ".");
       const isUuidLike = /^[0-9a-f]{8}-[0-9a-f]{4}/i.test(cleanNameNoStamp);
       if (!isUuidLike) {
@@ -1319,14 +1350,15 @@
         }
       }
 
-      if (scores.size > 0) {
-        const sorted = [...scores.entries()].sort((a, b) => {
+      const validEntries = [...scores.entries()].filter(([, pts]) => pts > 0);
+      if (validEntries.length > 0) {
+        validEntries.sort((a, b) => {
           if (b[1] !== a[1]) return b[1] - a[1];
           const [ma, ya] = a[0].split("/").map(Number);
           const [mb, yb] = b[0].split("/").map(Number);
           return (yb * 100 + mb) - (ya * 100 + ma);
         });
-        return sorted[0][0];
+        return validEntries[0][0];
       }
 
       return state.selectedMonth;
@@ -2266,11 +2298,13 @@
 
     document.getElementById("fillSampleBtn").addEventListener("click", () => {
       const sample = [
-        "CONTRACHEQUE MÊS/ANO: 10/2026",
-        "SALARIO BASE 4.834,92",
-        "LÍQUIDO A RECEBER: 5.074,39"
+        "CONTRACHEQUE",
+        "MATRÍCULA NOME CARGO ÓRGÃO ADMISSÃO",
+        "00502323 Max Guelber de Souza Tec. Proj. Eletric. Instr. 0000071606 16/11/2021",
+        "SALÁRIO BASE Número do PIS DEPEND. IR DEP. SAL. FAM. BANCO Nº CONTA MÊS/ANO",
+        "5.001,56 16379280473 02 02 BANCO BRADESCO S.A 0015403-2 09/2026"
       ].join("\n");
-      currentFileName = "contracheque_10_2026.txt";
+      currentFileName = "contracheque_09_2026.txt";
       document.getElementById("fileStatus").textContent = `Exemplo: ${currentFileName}`;
       document.getElementById("importText").value = sample;
       runAnalysis(sample, currentFileName);
@@ -2373,7 +2407,7 @@
 
       const upperAll = `${clean} ${fileName || ""}`.toUpperCase();
       const docMonth = detectDocumentMonth(clean, fileName);
-      const isPayslip = upperAll.includes("CONTRACHEQUE") || upperAll.includes("LÍQUIDO A RECEBER") || upperAll.includes("LIQUIDO A RECEBER") || upperAll.includes("PROVENTOS") && upperAll.includes("DESCONTOS");
+      const isPayslip = upperAll.includes("CONTRACHEQUE") || upperAll.includes("LÍQUIDO A RECEBER") || upperAll.includes("LIQUIDO A RECEBER") || (upperAll.includes("PROVENTOS") && upperAll.includes("DESCONTOS"));
       const isB3Position = upperAll.includes("EXTRATO DE POSIÇÃO") || upperAll.includes("EXTRATO DE POSICAO") || (upperAll.includes("B3.COM.BR") && upperAll.includes("FECHAMENTO"));
       const isCdbDoc = upperAll.includes("CDB") && !upperAll.includes("EXTRATO DE:") && !upperAll.includes("BRADESCO");
       const isBankStatement = upperAll.includes("EXTRATO DE:") || upperAll.includes("BRADESCO") || upperAll.includes("AGÊNCIA:") || upperAll.includes("AGENCIA:") || upperAll.includes("CONTA:");
@@ -2385,6 +2419,7 @@
       if (isPayslip) {
         const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         let netVal = null;
+        let baseSalaryVal = null;
         let extra13OrPlr = 0;
 
         for (let i = 0; i < lines.length; i++) {
@@ -2398,19 +2433,22 @@
           if (u.includes("LIQUIDO A RECEBER") || u.includes("LÍQUIDO A RECEBER") || u.includes("VALOR LIQUIDO") || u.includes("VALOR LÍQUIDO")) {
             if (nums && nums.length) netVal = parseMoneyPt(nums[nums.length - 1]);
             else if (nextNums && nextNums.length) netVal = parseMoneyPt(nextNums[0]);
+          } else if ((u.includes("SALÁRIO BASE") || u.includes("SALARIO BASE")) && nextNums && nextNums.length) {
+            baseSalaryVal = parseMoneyPt(nextNums[0]);
           } else if (u.includes("13º") || u.includes("13°") || u.includes("13 SAL") || u.includes("PLR") || u.includes("PARTICIPACAO NOS LUCROS") || u.includes("PARTICIPAÇÃO NOS LUCROS")) {
             const candidate = nums && nums.length ? parseMoneyPt(nums[nums.length - 1]) : (nextNums && nextNums.length ? parseMoneyPt(nextNums[0]) : 0);
             if (candidate > 0 && candidate < 150000) extra13OrPlr += candidate;
           }
         }
 
-        if (netVal !== null && netVal > 0) {
+        const chosenSalary = netVal !== null && netVal > 0 ? netVal : baseSalaryVal;
+        if (chosenSalary !== null && chosenSalary > 0) {
           items.push({
             id: 1,
             monthRef: docMonth,
-            amount: netVal,
+            amount: chosenSalary,
             category: "payslip_net",
-            desc: `Líquido a Receber (${formatMonthShort(docMonth)})`,
+            desc: `Líquido / Salário (${formatMonthShort(docMonth)})`,
             detail: `Direcionado para ${formatMonthShort(docMonth)} (${docMonth}) — atualiza receita líquida e saldo livre.`
           });
         }
@@ -2461,7 +2499,6 @@
             if (moneyMatches.length >= 2) {
               const p1 = moneyMatches[0];
               const p2 = moneyMatches[moneyMatches.length - 1];
-              // Evita tomar quantidade grande como cotação
               if (p1 > 0.05 && p1 < 5000 && Math.abs(p1 * qty - p2) < p2 * 0.35) {
                 price = p1;
                 lineTotal = p2;
