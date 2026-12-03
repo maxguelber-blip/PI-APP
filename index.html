@@ -54,7 +54,7 @@
     }
 
     .topbar-inner {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -172,7 +172,7 @@
     .btn-accent { background: var(--accent-soft); color: #0f766e; border-color: #99f6e4; }
     .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
 
-    .container { max-width: 1320px; margin: 20px auto 48px; padding: 0 20px; }
+    .container { max-width: 1340px; margin: 20px auto 48px; padding: 0 20px; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -197,13 +197,13 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 18px;
       margin-bottom: 18px;
       align-items: start;
     }
 
-    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card-header {
       display: flex;
@@ -243,7 +243,7 @@
     }
 
     .cat-row {
-      padding: 9px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--border);
     }
     .cat-row:last-child { border-bottom: none; }
@@ -342,10 +342,47 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: none; }
+
+    .month-panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .month-box-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .month-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .compact-entry {
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+    }
+    .compact-entry:last-child { border-bottom: none; }
+
+    .inline-select {
+      width: auto !important;
+      padding: 3px 6px !important;
+      font-size: 11px !important;
+      border-radius: 7px !important;
+    }
 
     .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
     .tag-ok { background: var(--ok-soft); color: var(--ok); }
@@ -371,7 +408,7 @@
 
     .modal {
       width: 100%;
-      max-width: 780px;
+      max-width: 800px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
@@ -430,7 +467,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.20</span>
+            <span class="pill-version">v3.21</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -650,7 +687,7 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Concentração de Gastos por Categoria (<span id="catMonthLabel">Dez/2026</span>)</h2>
-                <p class="card-desc" id="catConcentrationSummary">Atualizado automaticamente conforme faturas, extratos e lançamentos do mês</p>
+                <p class="card-desc" id="catConcentrationSummary">Distribuição real por categoria (sem categoria genérica de cartão)</p>
               </div>
               <span class="tag tag-warn" id="catAttentionTag">Pontos de Atenção</span>
             </div>
@@ -669,17 +706,28 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Histórico do Mês (<span id="histMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc">Lançamentos registrados e documentos importados neste período</p>
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Despesas &amp; Lançamentos por Mês</h2>
+                <p class="card-desc">Quadros separados por mês — reclassifique categoria ou mova de mês sem precisar reimportar</p>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn" id="toggleAllMonthsBtn" style="padding:5px 10px; font-size:11px;">Expandir / Recolher</button>
+              </div>
             </div>
+            <div id="monthlyPanelsGrid" class="month-panel-grid"></div>
           </div>
-          <div id="monthHistoryList"></div>
-          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-            <strong style="font-size:13px;">Documentos Importados (Controle anti-duplicidade &amp; exclusão)</strong>
-            <div id="importedDocsList" style="margin-top:6px;"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Anexos Organizados por Mês</h2>
+                <p class="card-desc">Agrupados em quadros mensais compactos para evitar rolagem excessiva</p>
+              </div>
+            </div>
+            <div id="importedDocsPanels" class="month-panel-grid"></div>
           </div>
         </div>
       </div>
@@ -778,7 +826,6 @@
               <option value="Avulsos">Avulsos</option>
               <option value="Educação">Educação</option>
               <option value="Alimentação">Alimentação</option>
-              <option value="Cartão de Crédito em Geral">Cartão de Crédito em Geral</option>
               <option value="Carro">Carro</option>
               <option value="Casa">Casa</option>
               <option value="Entretenimento / Lazer">Entretenimento / Lazer</option>
@@ -820,7 +867,7 @@
     <div class="modal">
       <div class="card-header">
         <div>
-          <h3 class="card-title">Importar Anexo com Detecção de Mês &amp; Cruzamento</h3>
+          <h3 class="card-title">Importar Anexo com Detecção de Mês &amp; Categoria</h3>
           <p class="card-desc">Extratos bancários, contracheques, faturas, CDB e movimentação/negociação/eventos/posição B3</p>
         </div>
         <button class="btn" data-close="importModal">✕</button>
@@ -892,7 +939,6 @@
               <option value="Carro">Carro</option>
               <option value="Educação">Educação</option>
               <option value="Alimentação">Alimentação</option>
-              <option value="Cartão de Crédito em Geral">Cartão de Crédito em Geral</option>
               <option value="Entretenimento / Lazer">Entretenimento / Lazer</option>
               <option value="Avulsos">Avulsos</option>
               <option value="Outros">Outros</option>
@@ -1021,13 +1067,12 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v320";
-    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v319"];
+    const STORAGE_KEY = "pi_planejamento_integrado_v321";
+    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v320", "pi_planejamento_integrado_v319"];
 
     const EXPENSE_CATEGORIES = [
       "Educação",
       "Alimentação",
-      "Cartão de Crédito em Geral",
       "Carro",
       "Casa",
       "Entretenimento / Lazer",
@@ -1100,6 +1145,11 @@
       GPUS11: { assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
     };
 
+    function sanitizeCategoryName(cat, fallback = "Avulsos") {
+      if (cat === "Cartão de Crédito em Geral") return "Avulsos";
+      return EXPENSE_CATEGORIES.includes(cat) ? cat : fallback;
+    }
+
     function loadInitialLocalState() {
       const rawCurrent = localStorage.getItem(STORAGE_KEY);
       if (rawCurrent) {
@@ -1129,14 +1179,42 @@
     let currentDocHash = "";
     let currentFileName = "";
     let forceDuplicateImport = false;
+    let expandAllMonthPanels = false;
 
     function normalizeMonthObj(rawMonth) {
       const cats = emptyCategoryTotals();
+      let legacyCardSum = 0;
+
       if (rawMonth && rawMonth.categories && typeof rawMonth.categories === "object") {
         for (const c of EXPENSE_CATEGORIES) {
           cats[c] = Number(rawMonth.categories[c] || 0);
         }
+        if (Number(rawMonth.categories["Cartão de Crédito em Geral"] || 0) > 0) {
+          legacyCardSum = Number(rawMonth.categories["Cartão de Crédito em Geral"] || 0);
+        }
       }
+
+      const logs = Array.isArray(rawMonth?.logs)
+        ? rawMonth.logs.map((l, idx) => {
+            const mappedCat = l.category ? sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos")) : null;
+            return {
+              ...l,
+              id: l.id || `${Date.now()}_${idx}`,
+              category: mappedCat
+            };
+          })
+        : [];
+
+      const hasCategorizedExpenses = Object.values(cats).some(v => v > 0);
+      if (!hasCategorizedExpenses && legacyCardSum > 0) {
+        for (const l of logs) {
+          if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type)) {
+            const c = sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos"));
+            cats[c] = Number((cats[c] + Number(l.amount || 0)).toFixed(2));
+          }
+        }
+      }
+
       return {
         netSalaryOverride: rawMonth?.netSalaryOverride ?? null,
         visa: Number(rawMonth?.visa || 0),
@@ -1144,7 +1222,7 @@
         extraIncome: Number(rawMonth?.extraIncome || 0),
         contributions: Number(rawMonth?.contributions || 0),
         categories: cats,
-        logs: Array.isArray(rawMonth?.logs) ? rawMonth.logs : []
+        logs
       };
     }
 
@@ -1170,7 +1248,12 @@
         concentrationCapPct: parsed.concentrationCapPct !== undefined ? Number(parsed.concentrationCapPct) : base.concentrationCapPct,
         projection: { ...base.projection, ...(parsed.projection || {}) },
         incomeBase: { ...base.incomeBase, ...(parsed.incomeBase || {}) },
-        commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
+        commitments: Array.isArray(parsed.commitments)
+          ? parsed.commitments.map(c => ({
+              ...c,
+              category: sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa"))
+            }))
+          : [],
         importedDocs: Array.isArray(parsed.importedDocs) ? parsed.importedDocs : [],
         assets: Array.isArray(parsed.assets) ? parsed.assets : [],
         months: monthsObj
@@ -1373,6 +1456,16 @@
       return state.months[mmYYYY];
     }
 
+    function getSortedMonthsKeys() {
+      const set = new Set(Object.keys(state.months || {}));
+      set.add(state.selectedMonth);
+      return [...set].sort((a, b) => {
+        const [ma, ya] = a.split("/").map(Number);
+        const [mb, yb] = b.split("/").map(Number);
+        return (ya * 100 + ma) - (yb * 100 + mb);
+      });
+    }
+
     function shiftMonth(mmYYYY, delta) {
       const [m, y] = mmYYYY.split("/").map(Number);
       const d = new Date(y, m - 1 + delta, 1);
@@ -1387,44 +1480,66 @@
       return `${names[(m - 1 + 12) % 12]}/${y}`;
     }
 
+    function isSummaryOrFooterLine(text) {
+      const u = String(text || "").toUpperCase();
+      return (
+        u.includes("TOTAL DA FATURA") ||
+        u.includes("(=)TOTAL DA FATURA") ||
+        u.includes("(+)DESPESAS LOCAIS") ||
+        u.includes("TOTAL DA FATURA EM REAL") ||
+        u.includes("PAGAMENTO MÍNIMO") ||
+        u.includes("PAGAMENTO MINIMO") ||
+        u.includes("TOTAL PARA ") ||
+        u.includes("SALDO ANTERIOR") ||
+        u.includes("LIMITE DE CRÉDITO") ||
+        u.includes("LIMITE DE CREDITO")
+      );
+    }
+
     function inferCategoryFromDescription(text, defaultCat = "Avulsos") {
       const u = String(text || "").toUpperCase();
-      if (/ESCOLA|FACULDADE|UNIVERSIDADE|CURSO|MENSALIDADE|LIVRO|APOSTILA|EDUCA|UDEMY|ALURA|POS\b|GRADUA/.test(u)) return "Educação";
-      if (/SUPERMERCADO|MERCADO|PADARIA|AÇOUGUE|ACOUGUE|HORTIFRUTI|RESTAURANTE|LANCHE|IFOOD|UBER EATS|CAFE|CAFÉ|ALIMENT/.test(u)) return "Alimentação";
-      if (/COMBUSTIVEL|COMBUSTÍVEL|GASOLINA|ETANOL|DIESEL|POSTO|OFICINA|MECANIC|MECÂNIC|PNEU|DETRAN|IPVA|SEGURO AUTO|ESTACIONAMENTO|PEDAGIO|PEDÁGIO|UBER|99POP|CARRO/.test(u)) return "Carro";
-      if (/ALUGUEL|CONDOMINIO|CONDOMÍNIO|IPTU|ENERGIA|CEMIG|LUZ|AGUA|ÁGUA|COPASA|GAS|GÁS|MORADIA|CASA|REFORMA|MATERIAL CONST|FERREIRA/.test(u)) return "Casa";
-      if (/CINEMA|STREAMING|NETFLIX|SPOTIFY|YOUTUBE|PRIME|DISNEY|LAZER|BAR|SHOW|VIAGEM|PASSEIO|JOGO|ENTRETEN/.test(u)) return "Entretenimento / Lazer";
-      if (/VIVO|CLARO|TIM|OI\b|INTERNET|FIBRA|TELEFONIA|CELULAR|BANDA LARGA|WIFI/.test(u)) return "Telefonia / Internet";
-      if (/FATURA|CARTAO|CARTÃO|VISA|SICREDI|ANUIDADE/.test(u)) return "Cartão de Crédito em Geral";
-      if (/AVULSO|PIX ENVIADO|PIX QR|SAQUE|TARIFA/.test(u)) return "Avulsos";
-      return defaultCat;
+      if (/ESCOLA|FACULDADE|UNIVERSIDADE|CURSO|MENSALIDADE|LIVRO|APOSTILA|EDUCA|UDEMY|ALURA|POS\b|GRADUA|COLEGIO|COLÉGIO/.test(u)) return "Educação";
+      if (/SUPERMERCADO|MERCADO|PADARIA|AÇOUGUE|ACOUGUE|HORTIFRUTI|RESTAURANTE|LANCHE|IFOOD|UBER EATS|CAFE|CAFÉ|ALIMENT|PIZZA|HAMBURGUER|SORVETE|MERCADINHO/.test(u)) return "Alimentação";
+      if (/COMBUSTIVEL|COMBUSTÍVEL|GASOLINA|ETANOL|DIESEL|POSTO|OFICINA|MECANIC|MECÂNIC|PNEU|DETRAN|IPVA|SEGURO AUTO|ESTACIONAMENTO|PEDAGIO|PEDÁGIO|UBER|99POP|CARRO|AUTO PECAS|AUTO PEÇAS|LAVA JATO/.test(u)) return "Carro";
+      if (/ALUGUEL|CONDOMINIO|CONDOMÍNIO|IPTU|ENERGIA|CEMIG|LUZ|AGUA|ÁGUA|COPASA|GAS|GÁS|MORADIA|CASA|REFORMA|MATERIAL CONST|FERREIRA|LEROY|OBRA/.test(u)) return "Casa";
+      if (/CINEMA|STREAMING|NETFLIX|SPOTIFY|YOUTUBE|PRIME|DISNEY|LAZER|BAR|SHOW|VIAGEM|PASSEIO|JOGO|ENTRETEN|INGRESSO|PARQUE/.test(u)) return "Entretenimento / Lazer";
+      if (/VIVO|CLARO|TIM|OI\b|INTERNET|FIBRA|TELEFONIA|CELULAR|BANDA LARGA|WIFI|OPERADORA/.test(u)) return "Telefonia / Internet";
+      if (/AVULSO|PIX ENVIADO|PIX QR|SAQUE|TARIFA|TRANSFERENCIA|TRANSFERÊNCIA/.test(u)) return "Avulsos";
+      return sanitizeCategoryName(defaultCat, "Avulsos");
     }
 
     function addCategoryExpense(mObj, category, amount, sourceHint = "") {
       const val = Number(amount || 0);
       if (!Number.isFinite(val) || val <= 0) return;
-      const chosen = EXPENSE_CATEGORIES.includes(category)
-        ? category
-        : inferCategoryFromDescription(sourceHint, "Avulsos");
+      const chosen = sanitizeCategoryName(
+        category,
+        inferCategoryFromDescription(sourceHint, "Avulsos")
+      );
       mObj.categories[chosen] = Number((Number(mObj.categories[chosen] || 0) + val).toFixed(2));
+    }
+
+    function recalculateMonthCategoriesFromLogs(mObj) {
+      const fresh = emptyCategoryTotals();
+      for (const l of mObj.logs || []) {
+        if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type)) {
+          const cat = sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos"));
+          l.category = cat;
+          fresh[cat] = Number((fresh[cat] + Number(l.amount || 0)).toFixed(2));
+        }
+      }
+      mObj.categories = fresh;
     }
 
     function getMonthCategoryTotals(mData) {
       const totals = emptyCategoryTotals();
       for (const c of EXPENSE_CATEGORIES) {
-        totals[c] = Number((mData.categories?.[c] || 0));
+        totals[c] = Number(mData.categories?.[c] || 0);
       }
       for (const comm of state.commitments || []) {
         const val = Number(comm.value || 0);
         if (val <= 0) continue;
-        const cat = EXPENSE_CATEGORIES.includes(comm.category)
-          ? comm.category
-          : inferCategoryFromDescription(`${comm.name} ${comm.type}`, "Casa");
+        const cat = sanitizeCategoryName(comm.category, inferCategoryFromDescription(`${comm.name} ${comm.type}`, "Casa"));
         totals[cat] = Number((totals[cat] + val).toFixed(2));
-      }
-      const cardSum = Number(mData.visa || 0) + Number(mData.sicredi || 0);
-      if (cardSum > 0 && totals["Cartão de Crédito em Geral"] < cardSum) {
-        totals["Cartão de Crédito em Geral"] = Number(cardSum.toFixed(2));
       }
       return totals;
     }
@@ -1470,12 +1585,12 @@
       }
 
       const explicitPatterns = [
-        /(?:M[ÊE]S\s*\/?\s*ANO|COMPET[ÊE]NCIA|REFER[ÊE]NCIA|FOLHA\s*(?:DE\s*PAGAMENTO)?|PER[ÍI]ODO)[:\s\-–]*(0[1-9]|1[0-2])\s*[\/\-]\s*(202[0-7])/gi,
-        /\b(0[1-9]|1[0-2])\s*\/\s*(202[0-7])\b(?=\s*(?:COMPET|REFER|FOLHA|PAGTO|PGTO|SAL[AÁ]RIO|CONTRACHEQUE))/gi
+        /(?:M[ÊE]S\s*\/?\s*ANO|COMPET[ÊE]NCIA|REFER[ÊE]NCIA|VENCIMENTO|FECHAMENTO|FOLHA\s*(?:DE\s*PAGAMENTO)?|PER[ÍI]ODO)[:\s\-–]*(?:[0-3]?\d\/)?(0[1-9]|1[0-2])\s*[\/\-]\s*(202[0-7])/gi,
+        /\b(0[1-9]|1[0-2])\s*\/\s*(202[0-7])\b(?=\s*(?:COMPET|REFER|FOLHA|PAGTO|PGTO|SAL[AÁ]RIO|CONTRACHEQUE|VENC))/gi
       ];
       for (const rx of explicitPatterns) {
         for (const m of flat.matchAll(rx)) {
-          addScore(m[1], m[2], 14);
+          addScore(m[1], m[2], 15);
         }
       }
 
@@ -1495,14 +1610,14 @@
       };
       const monthNameRx = /\b(JANEIRO|FEVEREIRO|MARCO|MARÇO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[\s\/\-]+(?:DE\s+)?(202[0-7])\b/gi;
       for (const m of flat.matchAll(monthNameRx)) {
-        addScore(ptMonths[m[1].toUpperCase()], m[2], 9);
+        addScore(ptMonths[m[1].toUpperCase()], m[2], 10);
       }
 
       for (const line of lines) {
         const u = line.toUpperCase();
         const isAdmissionLine = u.includes("ADMISSÃO") || u.includes("ADMISSAO") || u.includes("ADM.");
-        for (const m of line.matchAll(/(?<![\d\/])(0[1-9]|1[0-2])\s*\/\s*(202[0-7])(?![\d\/])/g)) {
-          addScore(m[1], m[2], isAdmissionLine ? -10 : 6);
+        for (const m of line.matchAll(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[0-7])\b/g)) {
+          addScore(m[1], m[2], isAdmissionLine ? -10 : 7);
         }
       }
 
@@ -1510,10 +1625,10 @@
       const isUuidLike = /^[0-9a-f]{8}-[0-9a-f]{4}/i.test(cleanNameNoStamp);
       if (!isUuidLike) {
         for (const m of cleanNameNoStamp.matchAll(/\b(0[1-9]|1[0-2])[\-_\/](202[0-7])\b/g)) {
-          addScore(m[1], m[2], 6);
+          addScore(m[1], m[2], 7);
         }
         for (const m of cleanNameNoStamp.matchAll(/\b(202[0-7])[\-_\/](0[1-9]|1[0-2])\b/g)) {
-          addScore(m[2], m[1], 6);
+          addScore(m[2], m[1], 7);
         }
       }
 
@@ -1729,7 +1844,7 @@
         })
         .sort((a, b) => b.val - a.val);
 
-      const highCats = ordered.filter(x => x.val > 0 && (x.pctBudget >= 20 || x.pctExpenses >= 30));
+      const highCats = ordered.filter(x => x.val > 0 && (x.pctBudget >= 20 || x.pctExpenses >= 35));
       if (highCats.length > 0) {
         tagEl.textContent = `Atenção: ${highCats.slice(0, 2).map(x => x.cat).join(" & ")}`;
         tagEl.className = "tag tag-warn";
@@ -1763,6 +1878,152 @@
               <span>${item.pctBudget.toFixed(1)}% ${refLabel}</span>
               <span>${item.pctExpenses.toFixed(1)}% dos gastos do mês</span>
             </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMonthlyPanels() {
+      const grid = document.getElementById("monthlyPanelsGrid");
+      const monthKeys = getSortedMonthsKeys();
+
+      grid.innerHTML = monthKeys.map(mKey => {
+        const mObj = ensureMonth(mKey);
+        const logs = mObj.logs || [];
+        const isCurrent = mKey === state.selectedMonth;
+        const limit = expandAllMonthPanels ? logs.length : 4;
+        const visibleLogs = logs.slice().reverse().slice(0, limit);
+        const monthSpend = Object.values(mObj.categories || {}).reduce((a, b) => a + Number(b || 0), 0);
+
+        return `
+          <div class="month-box-card" style="${isCurrent ? "border-color:#0d9488;" : ""}">
+            <div class="month-box-head">
+              <div>
+                <strong>${formatMonthShort(mKey)} (${mKey})</strong>
+                <div class="card-desc">Gastos cat.: ${fmtBRL(monthSpend)} • ${logs.length} lançamento(s)</div>
+              </div>
+              <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="selectMonthFromPanel('${mKey}')">${isCurrent ? "Selecionado" : "Ver Mês"}</button>
+            </div>
+            ${!visibleLogs.length
+              ? `<div class="card-desc">Sem lançamentos neste mês.</div>`
+              : visibleLogs.map(l => {
+                  const isExp = ["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type);
+                  const catOptions = EXPENSE_CATEGORIES.map(c =>
+                    `<option value="${c}" ${l.category === c ? "selected" : ""}>${c}</option>`
+                  ).join("");
+                  return `
+                    <div class="compact-entry">
+                      <div style="display:flex; justify-content:space-between; gap:6px;">
+                        <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.desc || l.type}</strong>
+                        <strong>${fmtBRL(l.amount)}</strong>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px; flex-wrap:wrap;">
+                        <span class="card-desc">${l.type}</span>
+                        <div style="display:flex; gap:4px; align-items:center;">
+                          ${isExp
+                            ? `<select class="inline-select" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catOptions}</select>`
+                            : ""}
+                          <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+            ${!expandAllMonthPanels && logs.length > 4
+              ? `<div class="card-desc" style="margin-top:6px;">+${logs.length - 4} lançamento(s) oculto(s) — clique em "Expandir / Recolher".</div>`
+              : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.selectMonthFromPanel = function(mKey) {
+      state.selectedMonth = mKey;
+      ensureMonth(mKey);
+      saveState();
+      renderAll();
+    };
+
+    window.reclassifyLogCategory = function(mKey, logId, newCat) {
+      const mObj = ensureMonth(mKey);
+      const target = (mObj.logs || []).find(l => String(l.id) === String(logId));
+      if (!target) return;
+      target.category = sanitizeCategoryName(newCat, "Avulsos");
+      recalculateMonthCategoriesFromLogs(mObj);
+      stampAutoRecalc(`Categoria ajustada para ${target.category}`);
+      saveState();
+      renderAll();
+      showToast(`Categoria atualizada para ${target.category}.`);
+    };
+
+    window.moveLogToMonth = function(fromMonth, logId, toMonthInput) {
+      const cleanM = (toMonthInput || "").trim();
+      if (!/^(0[1-9]|1[0-2])\/(202[0-7])$/.test(cleanM) || cleanM === fromMonth) {
+        renderAll();
+        return;
+      }
+      const src = ensureMonth(fromMonth);
+      const idx = (src.logs || []).findIndex(l => String(l.id) === String(logId));
+      if (idx === -1) return;
+      const [moved] = src.logs.splice(idx, 1);
+
+      if (moved.type === "expense_visa") src.visa = Math.max(0, Number((src.visa - Number(moved.amount || 0)).toFixed(2)));
+      if (moved.type === "expense_sicredi") src.sicredi = Math.max(0, Number((src.sicredi - Number(moved.amount || 0)).toFixed(2)));
+      if (moved.type === "extra_income") src.extraIncome = Math.max(0, Number((src.extraIncome - Number(moved.amount || 0)).toFixed(2)));
+
+      recalculateMonthCategoriesFromLogs(src);
+
+      const dst = ensureMonth(cleanM);
+      dst.logs.push(moved);
+      if (moved.type === "expense_visa") dst.visa = Number((dst.visa + Number(moved.amount || 0)).toFixed(2));
+      if (moved.type === "expense_sicredi") dst.sicredi = Number((dst.sicredi + Number(moved.amount || 0)).toFixed(2));
+      if (moved.type === "extra_income") dst.extraIncome = Number((dst.extraIncome + Number(moved.amount || 0)).toFixed(2));
+      recalculateMonthCategoriesFromLogs(dst);
+
+      stampAutoRecalc(`Lançamento movido para ${formatMonthShort(cleanM)}`);
+      saveState();
+      renderAll();
+      showToast(`Movido para ${formatMonthShort(cleanM)} (${cleanM}).`);
+    };
+
+    function renderImportedDocsPanels() {
+      const wrap = document.getElementById("importedDocsPanels");
+      const docs = state.importedDocs || [];
+      if (!docs.length) {
+        wrap.innerHTML = `<div class="card-desc">Nenhum documento importado registrado ainda.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      for (const d of docs) {
+        const key = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(d.monthRef) ? d.monthRef : state.selectedMonth;
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(d);
+      }
+
+      const orderedMonths = [...grouped.keys()].sort((a, b) => {
+        const [ma, ya] = a.split("/").map(Number);
+        const [mb, yb] = b.split("/").map(Number);
+        return (yb * 100 + mb) - (ya * 100 + ma);
+      });
+
+      wrap.innerHTML = orderedMonths.map(mKey => {
+        const list = grouped.get(mKey) || [];
+        return `
+          <div class="month-box-card">
+            <div class="month-box-head">
+              <strong>${formatMonthShort(mKey)} (${mKey})</strong>
+              <span class="tag tag-ok">${list.length} anexo(s)</span>
+            </div>
+            ${list.slice().reverse().map(d => `
+              <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.name || "Documento"}</div>
+                  <div class="card-desc">${d.dateStr} • #${d.hash}</div>
+                </div>
+                <button class="btn btn-danger-soft" style="padding:3px 7px; font-size:11px;" onclick="deleteImportedDoc('${d.hash}')">Excluir</button>
+              </div>
+            `).join("")}
           </div>
         `;
       }).join("");
@@ -1803,7 +2064,6 @@
 
       document.getElementById("currentMonthLabel").textContent = formatMonthShort(mKey);
       document.getElementById("kpiMonthName").textContent = formatMonthShort(mKey);
-      document.getElementById("histMonthLabel").textContent = formatMonthShort(mKey);
 
       document.getElementById("kpiPatrimonio").textContent = fmtBRL(totalPatrimony);
       document.getElementById("kpiPatrimonioSub").textContent = `B3 ${fmtBRL(rvTotal)} + Liquidez ${fmtBRL(liqTotal)}`;
@@ -1885,8 +2145,8 @@
       renderTopThreeAssets(enrichedAssets);
       renderCategoryConcentration(mKey, mData, receitaLiquidaMes, gastosMes);
       renderCommitments();
-      renderMonthLogs(mData);
-      renderImportedDocs();
+      renderMonthlyPanels();
+      renderImportedDocsPanels();
       renderPortfolio(enrichedAssets);
       populateTickerSelect();
       renderAuthUI();
@@ -1988,7 +2248,7 @@
         <div class="list-item">
           <div>
             <strong>${c.name}</strong>
-            <div class="card-desc">${c.category || inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa")} • ${c.type}${c.installments ? ` • Parcela ${c.installments}` : " • Recorrente"}</div>
+            <div class="card-desc">${sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa"))} • ${c.type}${c.installments ? ` • Parcela ${c.installments}` : " • Recorrente"}</div>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
             <strong>${fmtBRL(c.value)}</strong>
@@ -2006,45 +2266,6 @@
       showToast("Compromisso encerrado e saldo livre atualizado.");
     };
 
-    function renderMonthLogs(mData) {
-      const wrap = document.getElementById("monthHistoryList");
-      const logs = mData.logs || [];
-      if (!logs.length) {
-        wrap.innerHTML = `<p class="card-desc">Sem lançamentos registrados neste mês ainda.</p>`;
-        return;
-      }
-      wrap.innerHTML = logs.slice().reverse().map(l => `
-        <div class="list-item">
-          <div>
-            <strong>${l.desc || l.type}</strong>
-            <div class="card-desc">${l.category ? `${l.category} • ` : ""}${l.type}</div>
-          </div>
-          <strong>${fmtBRL(l.amount)}</strong>
-        </div>
-      `).join("");
-    }
-
-    function renderImportedDocs() {
-      const wrap = document.getElementById("importedDocsList");
-      const docs = state.importedDocs || [];
-      if (!docs.length) {
-        wrap.innerHTML = `<div class="card-desc">Nenhum documento importado registrado ainda.</div>`;
-        return;
-      }
-      wrap.innerHTML = docs.slice().reverse().map(d => `
-        <div class="list-item" style="padding:8px 0;">
-          <div>
-            <strong style="font-size:12px;">${d.name || "Documento sem nome"}</strong>
-            <div class="card-desc">${formatMonthShort(d.monthRef)} (${d.monthRef}) • Hash ${d.hash} • ${d.dateStr}</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="tag tag-ok">Registrado</span>
-            <button class="btn btn-danger-soft" style="padding:4px 8px; font-size:11px;" onclick="deleteImportedDoc('${d.hash}')">Eliminar</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
     window.deleteImportedDoc = function(hash) {
       const target = state.importedDocs.find(d => d.hash === hash);
       if (!target) return;
@@ -2060,7 +2281,7 @@
       document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
 
       if (!enriched.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato ou movimentação/negociação/posição da B3 para popular automaticamente.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato ou movimentação/posição da B3 para popular automaticamente.</td></tr>`;
         return;
       }
 
@@ -2103,6 +2324,11 @@
         tab.classList.add("active");
         document.getElementById(`view-${tab.dataset.view}`).classList.add("active");
       });
+    });
+
+    document.getElementById("toggleAllMonthsBtn").addEventListener("click", () => {
+      expandAllMonthPanels = !expandAllMonthPanels;
+      renderMonthlyPanels();
     });
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
@@ -2349,9 +2575,6 @@
       document.getElementById("qtyWrap").style.display = isBuy ? "block" : "none";
       document.getElementById("categorySelectWrap").style.display = isExpense ? "block" : "none";
       document.getElementById("amountLabel").textContent = isBuy ? "Valor Total da Compra (R$)" : "Valor (R$)";
-      if (val === "expense_visa" || val === "expense_sicredi") {
-        document.getElementById("launchCategory").value = "Cartão de Crédito em Geral";
-      }
     });
 
     document.getElementById("launchForm").addEventListener("submit", e => {
@@ -2360,7 +2583,10 @@
       const mmYYYY = document.getElementById("launchMonth").value.trim() || state.selectedMonth;
       const amount = Number(document.getElementById("launchAmount").value);
       const desc = document.getElementById("launchDesc").value.trim();
-      const chosenCat = document.getElementById("launchCategory").value || inferCategoryFromDescription(desc, "Avulsos");
+      const chosenCat = sanitizeCategoryName(
+        document.getElementById("launchCategory").value,
+        inferCategoryFromDescription(desc, "Avulsos")
+      );
       const mObj = ensureMonth(mmYYYY);
 
       if (type === "expense_visa") {
@@ -2395,7 +2621,7 @@
       }
 
       mObj.logs.push({
-        id: Date.now(),
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         type,
         category: ["expense_visa", "expense_sicredi", "expense_bill"].includes(type) ? chosenCat : null,
         desc: desc || `${type} (${formatMonthShort(mmYYYY)})`,
@@ -2416,7 +2642,10 @@
       e.preventDefault();
       const name = document.getElementById("commName").value.trim();
       const value = Number(document.getElementById("commValue").value);
-      const category = document.getElementById("commCategory").value || inferCategoryFromDescription(name, "Casa");
+      const category = sanitizeCategoryName(
+        document.getElementById("commCategory").value,
+        inferCategoryFromDescription(name, "Casa")
+      );
       const type = document.getElementById("commType").value;
       const installments = document.getElementById("commInstallments").value.trim() || null;
 
@@ -3110,13 +3339,12 @@
             u.startsWith("DATA") ||
             u.startsWith("FOLHA:") ||
             u.startsWith("TOTAL") ||
-            u.includes("SALDO ANTERIOR") ||
-            u.includes("LIMITE") ||
             u.includes("AGÊNCIA:") ||
             u.includes("AGENCIA:") ||
             u.includes("CONTA:") ||
             u.includes("CNPJ:") ||
-            u.includes("CPF/")
+            u.includes("CPF/") ||
+            isSummaryOrFooterLine(line)
           ) {
             return;
           }
@@ -3138,7 +3366,7 @@
           }
 
           let category = "ignore";
-          let expCat = inferCategoryFromDescription(line, isCardBill ? "Cartão de Crédito em Geral" : "Avulsos");
+          let expCat = inferCategoryFromDescription(line, "Avulsos");
 
           if (u.includes("APLICACAO CDB") || u.includes("APLICAÇÃO CDB")) {
             category = "reserve_cdb";
@@ -3166,12 +3394,12 @@
             expenseCategory: expCat,
             desc: `${line.slice(0, 72)} (${formatMonthShort(itemMonth)})`,
             detail: category === "ignore"
-              ? "Linha neutra ou já lançada — marcada como Ignorar."
+              ? "Linha neutra, resumo ou já lançada — marcada como Ignorar."
               : `${expCat} • Direcionado para ${formatMonthShort(itemMonth)} (${itemMonth}).`
           });
         });
 
-        metaNote += isBankStatement ? " Tipo: Extrato Bancário (inclui CDB, proventos e categorias)." : isCardBill ? " Tipo: Fatura de Cartão." : " Tipo: Extrato / Lançamentos.";
+        metaNote += isBankStatement ? " Tipo: Extrato Bancário (inclui CDB, proventos e categorias)." : isCardBill ? " Tipo: Fatura de Cartão (resumos filtrados)." : " Tipo: Extrato / Lançamentos.";
       }
 
       parsedPreviewItems = items;
@@ -3224,7 +3452,7 @@
 
     window.updatePreviewExpenseCat = function(idx, newExpCat) {
       if (parsedPreviewItems[idx]) {
-        parsedPreviewItems[idx].expenseCategory = newExpCat;
+        parsedPreviewItems[idx].expenseCategory = sanitizeCategoryName(newExpCat, "Avulsos");
       }
     };
 
@@ -3245,12 +3473,16 @@
       const activeItems = parsedPreviewItems.filter(it => it.category !== "ignore");
       const forcedMonth = document.getElementById("importForceMonthInput")?.value.trim();
       let primaryMonth = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(forcedMonth) ? forcedMonth : state.selectedMonth;
+      if (!forcedMonth && activeItems.length > 0) {
+        primaryMonth = activeItems[0].monthRef || primaryMonth;
+      }
 
       activeItems.forEach(it => {
         const mRef = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(forcedMonth)
           ? forcedMonth
           : (/^(0[1-9]|1[0-2])\/(202[0-7])$/.test(it.monthRef) ? it.monthRef : primaryMonth);
         const mObj = ensureMonth(mRef);
+        const safeExpCat = sanitizeCategoryName(it.expenseCategory, inferCategoryFromDescription(it.desc, "Avulsos"));
 
         if (it.category === "b3_position") {
           upsertAssetPosition(it.ticker, it.qty, it.price, it.amount, it.side || "credito");
@@ -3275,17 +3507,17 @@
           mObj.extraIncome = Number(mObj.extraIncome || 0) + it.amount;
         } else if (it.category === "expense_visa") {
           mObj.visa = Number(mObj.visa || 0) + it.amount;
-          addCategoryExpense(mObj, it.expenseCategory, it.amount, it.desc);
+          addCategoryExpense(mObj, safeExpCat, it.amount, it.desc);
         } else if (it.category === "expense_sicredi") {
           mObj.sicredi = Number(mObj.sicredi || 0) + it.amount;
-          addCategoryExpense(mObj, it.expenseCategory, it.amount, it.desc);
+          addCategoryExpense(mObj, safeExpCat, it.amount, it.desc);
         }
 
         if (!["payslip_net", "b3_position", "b3_selic_sync"].includes(it.category)) {
           mObj.logs.push({
-            id: Date.now() + Math.random(),
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             type: it.category,
-            category: ["expense_visa", "expense_sicredi"].includes(it.category) ? it.expenseCategory : null,
+            category: ["expense_visa", "expense_sicredi"].includes(it.category) ? safeExpCat : null,
             desc: it.desc,
             amount: it.amount
           });
