@@ -430,7 +430,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.19</span>
+            <span class="pill-version">v3.20</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -1021,7 +1021,8 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v319";
+    const STORAGE_KEY = "pi_planejamento_integrado_v320";
+    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v319"];
 
     const EXPENSE_CATEGORIES = [
       "Educação",
@@ -1099,7 +1100,27 @@
       GPUS11: { assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
     };
 
-    let state = structuredClone(CLEAN_STATE);
+    function loadInitialLocalState() {
+      const rawCurrent = localStorage.getItem(STORAGE_KEY);
+      if (rawCurrent) {
+        try {
+          return normalizeImportedState(JSON.parse(rawCurrent));
+        } catch {}
+      }
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        const rawLegacy = localStorage.getItem(legacyKey);
+        if (rawLegacy) {
+          try {
+            const migrated = normalizeImportedState(JSON.parse(rawLegacy));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          } catch {}
+        }
+      }
+      return structuredClone(CLEAN_STATE);
+    }
+
+    let state = loadInitialLocalState();
     let activeUser = null;
     let realtimeChannel = null;
     let isApplyingRemote = false;
