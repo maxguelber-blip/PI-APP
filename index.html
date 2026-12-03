@@ -54,7 +54,7 @@
     }
 
     .topbar-inner {
-      max-width: 1340px;
+      max-width: 1360px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -172,7 +172,7 @@
     .btn-accent { background: var(--accent-soft); color: #0f766e; border-color: #99f6e4; }
     .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
 
-    .container { max-width: 1340px; margin: 20px auto 48px; padding: 0 20px; }
+    .container { max-width: 1360px; margin: 20px auto 48px; padding: 0 20px; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -205,6 +205,16 @@
 
     @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
 
+    .month-focus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) { .month-focus-grid { grid-template-columns: 1fr; } }
+
     .card-header {
       display: flex;
       flex-wrap: wrap;
@@ -216,6 +226,38 @@
 
     .card-title { font-size: 16px; font-weight: 700; margin: 0; }
     .card-desc { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+    .month-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .month-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .month-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .month-pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .progress-track {
       width: 100%;
@@ -347,31 +389,8 @@
     }
     .list-item:last-child { border-bottom: none; }
 
-    .month-panel-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 12px;
-    }
-
-    .month-box-card {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .month-box-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
-
     .compact-entry {
-      padding: 7px 0;
+      padding: 8px 0;
       border-bottom: 1px dashed var(--border);
       font-size: 12px;
     }
@@ -408,7 +427,7 @@
 
     .modal {
       width: 100%;
-      max-width: 800px;
+      max-width: 820px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
@@ -467,7 +486,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.21</span>
+            <span class="pill-version">v3.22</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -681,55 +700,76 @@
 
     <!-- ABA 2: COMPROMISSOS & FLUXO -->
     <section id="view-fluxo" class="view">
-      <div class="grid-2">
-        <div style="display:flex; flex-direction:column; gap:18px;">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Concentração de Gastos por Categoria (<span id="catMonthLabel">Dez/2026</span>)</h2>
-                <p class="card-desc" id="catConcentrationSummary">Distribuição real por categoria (sem categoria genérica de cartão)</p>
-              </div>
-              <span class="tag tag-warn" id="catAttentionTag">Pontos de Atenção</span>
-            </div>
-            <div id="categoryBarsList"></div>
-          </div>
+      <div class="card month-selector-bar">
+        <div>
+          <h2 class="card-title">Painel do Mês: <span id="activeFocusMonthTitle">Dez/2026 (12/2026)</span></h2>
+          <p class="card-desc">Escolha o mês para visualizar os 4 quadros dedicados daquele período</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <select id="focusMonthSelect" style="width:auto; padding:6px 10px; font-size:12px; font-weight:700;"></select>
+          <div class="month-pills" id="recentMonthPills"></div>
+        </div>
+      </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Compromissos Mensais, Contas e Parcelamentos</h2>
-                <p class="card-desc">Adicione novas assinaturas, consórcios ou financiamentos — ou encerre contratos quitados</p>
-              </div>
-              <button class="btn btn-primary" id="openNewCommitmentBtn">+ Novo Compromisso</button>
+      <div class="month-focus-grid">
+        <!-- CARD 1: CONCENTRAÇÃO DE GASTOS POR CATEGORIA -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Concentração de Gastos por Categoria (<span id="catMonthLabel">Dez/2026</span>)</h2>
+              <p class="card-desc" id="catConcentrationSummary">Distribuição real por categoria do mês selecionado</p>
             </div>
-            <div id="commitmentsList"></div>
+            <span class="tag tag-warn" id="catAttentionTag">Pontos de Atenção</span>
           </div>
+          <div id="categoryBarsList"></div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:18px;">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Despesas &amp; Lançamentos por Mês</h2>
-                <p class="card-desc">Quadros separados por mês — reclassifique categoria ou mova de mês sem precisar reimportar</p>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn" id="toggleAllMonthsBtn" style="padding:5px 10px; font-size:11px;">Expandir / Recolher</button>
-              </div>
+        <!-- CARD 2: LANÇAMENTOS & DESPESAS DO MÊS -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Lançamentos &amp; Despesas do Mês (<span id="launchesMonthLabel">Dez/2026</span>)</h2>
+              <p class="card-desc">Reclassifique categoria ou mova para outro mês (MM/AAAA)</p>
             </div>
-            <div id="monthlyPanelsGrid" class="month-panel-grid"></div>
+            <button class="btn" id="toggleMonthLaunchesBtn" style="padding:5px 10px; font-size:11px;">Ver Todos</button>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Anexos Organizados por Mês</h2>
-                <p class="card-desc">Agrupados em quadros mensais compactos para evitar rolagem excessiva</p>
-              </div>
-            </div>
-            <div id="importedDocsPanels" class="month-panel-grid"></div>
-          </div>
+          <div id="monthLaunchesBox"></div>
         </div>
+
+        <!-- CARD 3: COMPRAS DE ATIVOS & RECEBIMENTO DE DIVIDENDOS -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">3. Compras de Ativos &amp; Dividendos (<span id="assetsMonthLabel">Dez/2026</span>)</h2>
+              <p class="card-desc">Proventos, JCP, aportes na reserva e movimentações de ativos no mês</p>
+            </div>
+            <span class="tag tag-ok" id="monthDividendsBadge">Proventos: R$ 0,00</span>
+          </div>
+          <div id="monthAssetsDividendsBox"></div>
+        </div>
+
+        <!-- CARD 4: ANEXOS DO MÊS IDENTIFICADOS POR TIPO -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">4. Anexos do Mês por Tipo (<span id="docsMonthLabel">Dez/2026</span>)</h2>
+              <p class="card-desc">Identificação automática: Contracheque, Extrato de Banco, Fatura de Cartão, Extrato Invest / B3</p>
+            </div>
+            <span class="tag tag-ok" id="monthDocsCountBadge">0 anexo(s)</span>
+          </div>
+          <div id="monthDocsBox"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Compromissos Mensais, Contas e Parcelamentos</h2>
+            <p class="card-desc">Adicione novas assinaturas, consórcios ou financiamentos — ou encerre contratos quitados</p>
+          </div>
+          <button class="btn btn-primary" id="openNewCommitmentBtn">+ Novo Compromisso</button>
+        </div>
+        <div id="commitmentsList"></div>
       </div>
     </section>
 
@@ -867,8 +907,8 @@
     <div class="modal">
       <div class="card-header">
         <div>
-          <h3 class="card-title">Importar Anexo com Detecção de Mês &amp; Categoria</h3>
-          <p class="card-desc">Extratos bancários, contracheques, faturas, CDB e movimentação/negociação/eventos/posição B3</p>
+          <h3 class="card-title">Importar Anexo com Detecção de Tipo &amp; Mês</h3>
+          <p class="card-desc">Contracheques, extratos bancários, faturas, CDB e movimentação/negociação/eventos/posição B3</p>
         </div>
         <button class="btn" data-close="importModal">✕</button>
       </div>
@@ -884,7 +924,7 @@
       <div class="form-grid" style="margin-top:10px;">
         <div>
           <label>Forçar Mês de Destino (opcional, MM/AAAA)</label>
-          <input type="text" id="importForceMonthInput" placeholder="Ex.: 12/2026 (vazio = auto)" />
+          <input type="text" id="importForceMonthInput" placeholder="Ex.: 12/2026 (vazio = auto por data)" />
         </div>
       </div>
 
@@ -1067,8 +1107,8 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v321";
-    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v320", "pi_planejamento_integrado_v319"];
+    const STORAGE_KEY = "pi_planejamento_integrado_v322";
+    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v321", "pi_planejamento_integrado_v320", "pi_planejamento_integrado_v319"];
 
     const EXPENSE_CATEGORIES = [
       "Educação",
@@ -1150,6 +1190,57 @@
       return EXPENSE_CATEGORIES.includes(cat) ? cat : fallback;
     }
 
+    function classifyDocType(nameOrText) {
+      const u = String(nameOrText || "").toUpperCase();
+      if (u.includes("CONTRACHEQUE") || u.includes("HOLERITE") || u.includes("LÍQUIDO A RECEBER") || u.includes("LIQUIDO A RECEBER")) {
+        return "Contracheque";
+      }
+      if (u.includes("FATURA") || u.includes("CARTÃO") || u.includes("CARTAO")) {
+        return "Fatura de Cartão";
+      }
+      if (u.includes("MOVIMENTA") || u.includes("NEGOCIA") || u.includes("EVENTOS") || u.includes("POSIÇÃO") || u.includes("POSICAO") || u.includes("B3")) {
+        return "Extrato Corretora / B3";
+      }
+      if (u.includes("CDB") || u.includes("INVEST") || u.includes("TESOURO") || u.includes("APLICACAO") || u.includes("APLICAÇÃO")) {
+        return "Extrato Investimentos / CDB";
+      }
+      if (u.includes("BRADESCO") || u.includes("EXTRATO") || u.includes("CONTA") || u.includes("AGÊNCIA") || u.includes("AGENCIA")) {
+        return "Extrato de Banco";
+      }
+      return "Comprovante / Documento";
+    }
+
+    function reconcileMonthTotals(mObj) {
+      const freshCats = emptyCategoryTotals();
+      let visaSum = 0;
+      let sicrediSum = 0;
+      let extraSum = 0;
+
+      for (const l of mObj.logs || []) {
+        const amt = Number(l.amount || 0);
+        if (!Number.isFinite(amt) || amt <= 0) continue;
+
+        if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type)) {
+          const cat = sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos"));
+          l.category = cat;
+          freshCats[cat] = Number((freshCats[cat] + amt).toFixed(2));
+          if (l.type === "expense_sicredi") sicrediSum = Number((sicrediSum + amt).toFixed(2));
+          else visaSum = Number((visaSum + amt).toFixed(2));
+        } else if (["extra_income", "extra_highlight", "dividend_received"].includes(l.type)) {
+          extraSum = Number((extraSum + amt).toFixed(2));
+        }
+      }
+
+      if ((mObj.logs || []).some(l => ["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type))) {
+        mObj.visa = visaSum;
+        mObj.sicredi = sicrediSum;
+        mObj.categories = freshCats;
+      }
+      if ((mObj.logs || []).some(l => ["extra_income", "extra_highlight", "dividend_received"].includes(l.type))) {
+        mObj.extraIncome = extraSum;
+      }
+    }
+
     function loadInitialLocalState() {
       const rawCurrent = localStorage.getItem(STORAGE_KEY);
       if (rawCurrent) {
@@ -1179,7 +1270,7 @@
     let currentDocHash = "";
     let currentFileName = "";
     let forceDuplicateImport = false;
-    let expandAllMonthPanels = false;
+    let showAllMonthLaunches = false;
 
     function normalizeMonthObj(rawMonth) {
       const cats = emptyCategoryTotals();
@@ -1215,7 +1306,7 @@
         }
       }
 
-      return {
+      const normalized = {
         netSalaryOverride: rawMonth?.netSalaryOverride ?? null,
         visa: Number(rawMonth?.visa || 0),
         sicredi: Number(rawMonth?.sicredi || 0),
@@ -1224,6 +1315,9 @@
         categories: cats,
         logs
       };
+
+      reconcileMonthTotals(normalized);
+      return normalized;
     }
 
     function normalizeImportedState(parsed) {
@@ -1236,6 +1330,13 @@
       } else {
         monthsObj["12/2026"] = normalizeMonthObj(base.months["12/2026"]);
       }
+
+      const docs = Array.isArray(parsed.importedDocs)
+        ? parsed.importedDocs.map(d => ({
+            ...d,
+            docType: d.docType || classifyDocType(d.name || "")
+          }))
+        : [];
 
       return {
         ...base,
@@ -1254,7 +1355,7 @@
               category: sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa"))
             }))
           : [],
-        importedDocs: Array.isArray(parsed.importedDocs) ? parsed.importedDocs : [],
+        importedDocs: docs,
         assets: Array.isArray(parsed.assets) ? parsed.assets : [],
         months: monthsObj
       };
@@ -1456,13 +1557,18 @@
       return state.months[mmYYYY];
     }
 
-    function getSortedMonthsKeys() {
-      const set = new Set(Object.keys(state.months || {}));
-      set.add(state.selectedMonth);
+    function getSortedMonthsDescending() {
+      const set = new Set(["12/2026", "11/2026", state.selectedMonth]);
+      for (const k of Object.keys(state.months || {})) {
+        if (/^(0[1-9]|1[0-2])\/(202[0-7])$/.test(k)) set.add(k);
+      }
+      for (const d of state.importedDocs || []) {
+        if (/^(0[1-9]|1[0-2])\/(202[0-7])$/.test(d.monthRef)) set.add(d.monthRef);
+      }
       return [...set].sort((a, b) => {
         const [ma, ya] = a.split("/").map(Number);
         const [mb, yb] = b.split("/").map(Number);
-        return (ya * 100 + ma) - (yb * 100 + mb);
+        return (yb * 100 + mb) - (ya * 100 + ma);
       });
     }
 
@@ -1516,18 +1622,6 @@
         inferCategoryFromDescription(sourceHint, "Avulsos")
       );
       mObj.categories[chosen] = Number((Number(mObj.categories[chosen] || 0) + val).toFixed(2));
-    }
-
-    function recalculateMonthCategoriesFromLogs(mObj) {
-      const fresh = emptyCategoryTotals();
-      for (const l of mObj.logs || []) {
-        if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type)) {
-          const cat = sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos"));
-          l.category = cat;
-          fresh[cat] = Number((fresh[cat] + Number(l.amount || 0)).toFixed(2));
-        }
-      }
-      mObj.categories = fresh;
     }
 
     function getMonthCategoryTotals(mData) {
@@ -1617,7 +1711,7 @@
         const u = line.toUpperCase();
         const isAdmissionLine = u.includes("ADMISSÃO") || u.includes("ADMISSAO") || u.includes("ADM.");
         for (const m of line.matchAll(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[0-7])\b/g)) {
-          addScore(m[1], m[2], isAdmissionLine ? -10 : 7);
+          addScore(m[1], m[2], isAdmissionLine ? -10 : 8);
         }
       }
 
@@ -1883,65 +1977,153 @@
       }).join("");
     }
 
-    function renderMonthlyPanels() {
-      const grid = document.getElementById("monthlyPanelsGrid");
-      const monthKeys = getSortedMonthsKeys();
+    function renderMonthFocusSelector(mKey) {
+      const selectEl = document.getElementById("focusMonthSelect");
+      const pillsEl = document.getElementById("recentMonthPills");
+      document.getElementById("activeFocusMonthTitle").textContent = `${formatMonthShort(mKey)} (${mKey})`;
+      document.getElementById("launchesMonthLabel").textContent = formatMonthShort(mKey);
+      document.getElementById("assetsMonthLabel").textContent = formatMonthShort(mKey);
+      document.getElementById("docsMonthLabel").textContent = formatMonthShort(mKey);
 
-      grid.innerHTML = monthKeys.map(mKey => {
-        const mObj = ensureMonth(mKey);
-        const logs = mObj.logs || [];
-        const isCurrent = mKey === state.selectedMonth;
-        const limit = expandAllMonthPanels ? logs.length : 4;
-        const visibleLogs = logs.slice().reverse().slice(0, limit);
-        const monthSpend = Object.values(mObj.categories || {}).reduce((a, b) => a + Number(b || 0), 0);
+      const allMonths = getSortedMonthsDescending();
+      selectEl.innerHTML = allMonths.map(k => `<option value="${k}" ${k === mKey ? "selected" : ""}>${formatMonthShort(k)} (${k})</option>`).join("");
 
+      const quickMonths = allMonths.slice(0, 6);
+      pillsEl.innerHTML = quickMonths.map(k => `
+        <button class="month-pill-btn ${k === mKey ? "active" : ""}" onclick="selectFocusMonth('${k}')">${formatMonthShort(k)}</button>
+      `).join("");
+    }
+
+    window.selectFocusMonth = function(mKey) {
+      state.selectedMonth = mKey;
+      ensureMonth(mKey);
+      saveState();
+      renderAll();
+    };
+
+    function renderMonthLaunchesCard(mKey, mData) {
+      const box = document.getElementById("monthLaunchesBox");
+      const expenseLogs = (mData.logs || []).filter(l => ["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type));
+
+      if (!expenseLogs.length) {
+        box.innerHTML = `<p class="card-desc">Nenhuma despesa ou lançamento de gasto registrado em ${formatMonthShort(mKey)}.</p>`;
+        return;
+      }
+
+      const list = showAllMonthLaunches ? expenseLogs.slice().reverse() : expenseLogs.slice().reverse().slice(0, 8);
+      box.innerHTML = list.map(l => {
+        const catOptions = EXPENSE_CATEGORIES.map(c =>
+          `<option value="${c}" ${l.category === c ? "selected" : ""}>${c}</option>`
+        ).join("");
         return `
-          <div class="month-box-card" style="${isCurrent ? "border-color:#0d9488;" : ""}">
-            <div class="month-box-head">
-              <div>
-                <strong>${formatMonthShort(mKey)} (${mKey})</strong>
-                <div class="card-desc">Gastos cat.: ${fmtBRL(monthSpend)} • ${logs.length} lançamento(s)</div>
-              </div>
-              <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="selectMonthFromPanel('${mKey}')">${isCurrent ? "Selecionado" : "Ver Mês"}</button>
+          <div class="compact-entry">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.desc || l.type}</strong>
+              <strong>${fmtBRL(l.amount)}</strong>
             </div>
-            ${!visibleLogs.length
-              ? `<div class="card-desc">Sem lançamentos neste mês.</div>`
-              : visibleLogs.map(l => {
-                  const isExp = ["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type);
-                  const catOptions = EXPENSE_CATEGORIES.map(c =>
-                    `<option value="${c}" ${l.category === c ? "selected" : ""}>${c}</option>`
-                  ).join("");
-                  return `
-                    <div class="compact-entry">
-                      <div style="display:flex; justify-content:space-between; gap:6px;">
-                        <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.desc || l.type}</strong>
-                        <strong>${fmtBRL(l.amount)}</strong>
-                      </div>
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px; flex-wrap:wrap;">
-                        <span class="card-desc">${l.type}</span>
-                        <div style="display:flex; gap:4px; align-items:center;">
-                          ${isExp
-                            ? `<select class="inline-select" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catOptions}</select>`
-                            : ""}
-                          <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
-            ${!expandAllMonthPanels && logs.length > 4
-              ? `<div class="card-desc" style="margin-top:6px;">+${logs.length - 4} lançamento(s) oculto(s) — clique em "Expandir / Recolher".</div>`
-              : ""}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px; flex-wrap:wrap;">
+              <span class="card-desc">${l.type === "expense_sicredi" ? "Sicredi" : l.type === "expense_bill" ? "Conta" : "Visa"}</span>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <select class="inline-select" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catOptions}</select>
+                <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("") + (!showAllMonthLaunches && expenseLogs.length > 8
+        ? `<div class="card-desc" style="margin-top:8px;">Exibindo 8 de ${expenseLogs.length} lançamentos — clique em "Ver Todos".</div>`
+        : "");
+    }
+
+    function renderMonthAssetsDividendsCard(mKey, mData) {
+      const box = document.getElementById("monthAssetsDividendsBox");
+      const badge = document.getElementById("monthDividendsBadge");
+
+      const divLogs = (mData.logs || []).filter(l => ["dividend_received", "extra_income", "extra_highlight", "reserve_selic", "reserve_cdb", "reserve_cash", "cdb_redeem"].includes(l.type));
+      const divTotal = (mData.logs || [])
+        .filter(l => l.type === "dividend_received")
+        .reduce((acc, l) => acc + Number(l.amount || 0), 0);
+
+      badge.textContent = `Proventos: ${fmtBRL(divTotal)}`;
+
+      const assetRows = (state.assets || []).map(a => `
+        <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong>${a.ticker}</strong> <span class="card-desc">(${Number(a.qty || 0)} un. • P.M. ${fmtBRL(a.avgPrice)})</span>
+          </div>
+          <strong>${fmtBRL(Number(a.qty || 0) * Number(a.price || 0))}</strong>
+        </div>
+      `);
+
+      const eventRows = divLogs.slice().reverse().slice(0, 8).map(l => `
+        <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.desc || l.type}</div>
+            <div class="card-desc">${l.type}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <strong>${fmtBRL(l.amount)}</strong>
+            <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
+          </div>
+        </div>
+      `);
+
+      if (!assetRows.length && !eventRows.length) {
+        box.innerHTML = `<p class="card-desc">Sem compras de ativos ou dividendos/aportes registrados em ${formatMonthShort(mKey)}.</p>`;
+        return;
+      }
+
+      box.innerHTML = `
+        ${eventRows.length ? `<div style="margin-bottom:8px;"><strong style="font-size:12px;">Dividendos, Aportes e Entradas (${formatMonthShort(mKey)})</strong>${eventRows.join("")}</div>` : ""}
+        ${assetRows.length ? `<div><strong style="font-size:12px;">Posições na Carteira Consolidada</strong>${assetRows.join("")}</div>` : ""}
+      `;
+    }
+
+    function renderMonthDocsCard(mKey) {
+      const box = document.getElementById("monthDocsBox");
+      const badge = document.getElementById("monthDocsCountBadge");
+      const docs = (state.importedDocs || []).filter(d => d.monthRef === mKey);
+
+      badge.textContent = `${docs.length} anexo(s)`;
+      if (!docs.length) {
+        box.innerHTML = `<p class="card-desc">Nenhum anexo vinculado a ${formatMonthShort(mKey)} (${mKey}).</p>`;
+        return;
+      }
+
+      box.innerHTML = docs.slice().reverse().map(d => {
+        const docType = d.docType || classifyDocType(d.name || "");
+        return `
+          <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="tag tag-ok">${docType}</span>
+                <strong style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.name || "Documento"}</strong>
+              </div>
+              <div class="card-desc">${d.dateStr} • #${d.hash}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover anexo para mês (MM/AAAA)" onchange="moveDocToMonth('${d.hash}', this.value)" />
+              <button class="btn btn-danger-soft" style="padding:3px 7px; font-size:11px;" onclick="deleteImportedDoc('${d.hash}')">Excluir</button>
+            </div>
           </div>
         `;
       }).join("");
     }
 
-    window.selectMonthFromPanel = function(mKey) {
-      state.selectedMonth = mKey;
-      ensureMonth(mKey);
+    window.moveDocToMonth = function(hash, newMonthInput) {
+      const cleanM = (newMonthInput || "").trim();
+      if (!/^(0[1-9]|1[0-2])\/(202[0-7])$/.test(cleanM)) {
+        renderAll();
+        return;
+      }
+      const doc = (state.importedDocs || []).find(d => d.hash === hash);
+      if (!doc || doc.monthRef === cleanM) return;
+      doc.monthRef = cleanM;
+      ensureMonth(cleanM);
+      stampAutoRecalc(`Anexo movido para ${formatMonthShort(cleanM)}`);
       saveState();
       renderAll();
+      showToast(`Anexo movido para ${formatMonthShort(cleanM)} (${cleanM}).`);
     };
 
     window.reclassifyLogCategory = function(mKey, logId, newCat) {
@@ -1949,7 +2131,7 @@
       const target = (mObj.logs || []).find(l => String(l.id) === String(logId));
       if (!target) return;
       target.category = sanitizeCategoryName(newCat, "Avulsos");
-      recalculateMonthCategoriesFromLogs(mObj);
+      reconcileMonthTotals(mObj);
       stampAutoRecalc(`Categoria ajustada para ${target.category}`);
       saveState();
       renderAll();
@@ -1966,68 +2148,17 @@
       const idx = (src.logs || []).findIndex(l => String(l.id) === String(logId));
       if (idx === -1) return;
       const [moved] = src.logs.splice(idx, 1);
-
-      if (moved.type === "expense_visa") src.visa = Math.max(0, Number((src.visa - Number(moved.amount || 0)).toFixed(2)));
-      if (moved.type === "expense_sicredi") src.sicredi = Math.max(0, Number((src.sicredi - Number(moved.amount || 0)).toFixed(2)));
-      if (moved.type === "extra_income") src.extraIncome = Math.max(0, Number((src.extraIncome - Number(moved.amount || 0)).toFixed(2)));
-
-      recalculateMonthCategoriesFromLogs(src);
+      reconcileMonthTotals(src);
 
       const dst = ensureMonth(cleanM);
       dst.logs.push(moved);
-      if (moved.type === "expense_visa") dst.visa = Number((dst.visa + Number(moved.amount || 0)).toFixed(2));
-      if (moved.type === "expense_sicredi") dst.sicredi = Number((dst.sicredi + Number(moved.amount || 0)).toFixed(2));
-      if (moved.type === "extra_income") dst.extraIncome = Number((dst.extraIncome + Number(moved.amount || 0)).toFixed(2));
-      recalculateMonthCategoriesFromLogs(dst);
+      reconcileMonthTotals(dst);
 
       stampAutoRecalc(`Lançamento movido para ${formatMonthShort(cleanM)}`);
       saveState();
       renderAll();
       showToast(`Movido para ${formatMonthShort(cleanM)} (${cleanM}).`);
     };
-
-    function renderImportedDocsPanels() {
-      const wrap = document.getElementById("importedDocsPanels");
-      const docs = state.importedDocs || [];
-      if (!docs.length) {
-        wrap.innerHTML = `<div class="card-desc">Nenhum documento importado registrado ainda.</div>`;
-        return;
-      }
-
-      const grouped = new Map();
-      for (const d of docs) {
-        const key = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(d.monthRef) ? d.monthRef : state.selectedMonth;
-        if (!grouped.has(key)) grouped.set(key, []);
-        grouped.get(key).push(d);
-      }
-
-      const orderedMonths = [...grouped.keys()].sort((a, b) => {
-        const [ma, ya] = a.split("/").map(Number);
-        const [mb, yb] = b.split("/").map(Number);
-        return (yb * 100 + mb) - (ya * 100 + ma);
-      });
-
-      wrap.innerHTML = orderedMonths.map(mKey => {
-        const list = grouped.get(mKey) || [];
-        return `
-          <div class="month-box-card">
-            <div class="month-box-head">
-              <strong>${formatMonthShort(mKey)} (${mKey})</strong>
-              <span class="tag tag-ok">${list.length} anexo(s)</span>
-            </div>
-            ${list.slice().reverse().map(d => `
-              <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div style="min-width:0;">
-                  <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.name || "Documento"}</div>
-                  <div class="card-desc">${d.dateStr} • #${d.hash}</div>
-                </div>
-                <button class="btn btn-danger-soft" style="padding:3px 7px; font-size:11px;" onclick="deleteImportedDoc('${d.hash}')">Excluir</button>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      }).join("");
-    }
 
     function renderAll() {
       const mKey = state.selectedMonth;
@@ -2143,10 +2274,12 @@
 
       const enrichedAssets = evaluatePortfolioAssets();
       renderTopThreeAssets(enrichedAssets);
+      renderMonthFocusSelector(mKey);
       renderCategoryConcentration(mKey, mData, receitaLiquidaMes, gastosMes);
+      renderMonthLaunchesCard(mKey, mData);
+      renderMonthAssetsDividendsCard(mKey, mData);
+      renderMonthDocsCard(mKey);
       renderCommitments();
-      renderMonthlyPanels();
-      renderImportedDocsPanels();
       renderPortfolio(enrichedAssets);
       populateTickerSelect();
       renderAuthUI();
@@ -2326,9 +2459,13 @@
       });
     });
 
-    document.getElementById("toggleAllMonthsBtn").addEventListener("click", () => {
-      expandAllMonthPanels = !expandAllMonthPanels;
-      renderMonthlyPanels();
+    document.getElementById("focusMonthSelect").addEventListener("change", e => {
+      selectFocusMonth(e.target.value);
+    });
+
+    document.getElementById("toggleMonthLaunchesBtn").addEventListener("click", () => {
+      showAllMonthLaunches = !showAllMonthLaunches;
+      renderAll();
     });
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
@@ -2589,21 +2726,7 @@
       );
       const mObj = ensureMonth(mmYYYY);
 
-      if (type === "expense_visa") {
-        mObj.visa += amount;
-        addCategoryExpense(mObj, chosenCat, amount, desc || "Cartão Visa");
-      } else if (type === "expense_sicredi") {
-        mObj.sicredi += amount;
-        addCategoryExpense(mObj, chosenCat, amount, desc || "Cartão Sicredi");
-      } else if (type === "expense_bill") {
-        mObj.visa += amount;
-        addCategoryExpense(mObj, chosenCat, amount, desc || "Conta Avulsa");
-      } else if (type === "extra_income") {
-        mObj.extraIncome += amount;
-      } else if (type === "dividend_received") {
-        state.dividends90d = Number(state.dividends90d || 0) + amount;
-        mObj.extraIncome = Number(mObj.extraIncome || 0) + amount;
-      } else if (type === "reserve_selic") {
+      if (type === "reserve_selic") {
         state.selicBalance += amount;
         mObj.contributions += amount;
       } else if (type === "reserve_cdb") {
@@ -2618,6 +2741,8 @@
         const unitPrice = qty > 0 ? Number((amount / qty).toFixed(2)) : 0;
         upsertAssetPosition(ticker, qty, unitPrice, amount, "compra");
         mObj.contributions += amount;
+      } else if (type === "dividend_received") {
+        state.dividends90d = Number(state.dividends90d || 0) + amount;
       }
 
       mObj.logs.push({
@@ -2628,6 +2753,7 @@
         amount
       });
 
+      reconcileMonthTotals(mObj);
       state.selectedMonth = mmYYYY;
       stampAutoRecalc(`Novo lançamento em ${formatMonthShort(mmYYYY)}`);
       saveState();
@@ -2914,10 +3040,11 @@
         ? forcedMonth
         : detectDocumentMonth(clean, fileName);
 
+      const detectedType = classifyDocType(`${fileName || ""} ${clean.slice(0, 400)}`);
       const upperAll = `${clean} ${fileName || ""}`.toUpperCase();
       const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-      const isPayslip = upperAll.includes("CONTRACHEQUE") || upperAll.includes("LÍQUIDO A RECEBER") || upperAll.includes("LIQUIDO A RECEBER") || (upperAll.includes("PROVENTOS") && upperAll.includes("DESCONTOS"));
+      const isPayslip = detectedType === "Contracheque";
       const isB3Negociacao =
         upperAll.includes("NEGOCIA") ||
         upperAll.includes("CÓDIGO DE NEGOCIAÇÃO") ||
@@ -2944,12 +3071,12 @@
         (upperAll.includes("EXTRATO DE POSIÇÃO") ||
           upperAll.includes("EXTRATO DE POSICAO") ||
           (upperAll.includes("B3.COM.BR") && upperAll.includes("FECHAMENTO")));
-      const isCdbDoc = upperAll.includes("CDB") && !upperAll.includes("EXTRATO DE:") && !upperAll.includes("BRADESCO") && !isB3Movement && !isB3Negociacao;
-      const isBankStatement = !isB3Movement && !isB3Negociacao && !isB3Eventos && (upperAll.includes("EXTRATO DE:") || upperAll.includes("BRADESCO") || upperAll.includes("AGÊNCIA:") || upperAll.includes("AGENCIA:") || upperAll.includes("CONTA:"));
-      const isCardBill = upperAll.includes("FATURA") || upperAll.includes("CARTÃO DE CRÉDITO") || upperAll.includes("CARTAO DE CREDITO");
+      const isCdbDoc = detectedType === "Extrato Investimentos / CDB" && !isB3Movement && !isB3Negociacao;
+      const isBankStatement = !isB3Movement && !isB3Negociacao && !isB3Eventos && detectedType === "Extrato de Banco";
+      const isCardBill = detectedType === "Fatura de Cartão";
 
       const items = [];
-      let metaNote = `Mês de destino: <strong>${formatMonthShort(docMonth)} (${docMonth})</strong>.`;
+      let metaNote = `Tipo: <strong>${detectedType}</strong> • Mês base: <strong>${formatMonthShort(docMonth)} (${docMonth})</strong>.`;
 
       if (isPayslip) {
         let netVal = null;
@@ -2999,16 +3126,11 @@
             detail: `Direcionado para ${formatMonthShort(docMonth)} (${docMonth}) — destaque sem duplicar o líquido.`
           });
         }
-
-        metaNote += " Tipo: Contracheque.";
       } else if (isB3Negociacao) {
         const positionByTicker = new Map();
-
         for (const line of lines) {
           const u = line.toUpperCase();
-          if (u.includes("CÓDIGO DE NEGOCIAÇÃO") || u.includes("CODIGO DE NEGOCIACAO") || u.startsWith("TOTAL")) {
-            continue;
-          }
+          if (u.includes("CÓDIGO DE NEGOCIAÇÃO") || u.includes("CODIGO DE NEGOCIACAO") || u.startsWith("TOTAL")) continue;
           const cols = line.includes("|") ? line.split("|").map(c => c.trim()) : null;
           const side = (u.includes("VENDA") || (cols && (cols[1] || "").toUpperCase().includes("VENDA"))) ? "venda" : "compra";
           const ticker = extractTickerFromText(cols ? (cols[5] || line) : line) || extractTickerFromText(line);
@@ -3066,10 +3188,7 @@
             detail: `Negociação B3 consolidada • Volume ${fmtBRL(absTotal)}.`
           });
         });
-
-        metaNote += ` Tipo: Planilha de Negociação B3 (${positionByTicker.size} ativos).`;
       } else if (isB3Eventos) {
-        let totalEventos = 0;
         for (const line of lines) {
           const u = line.toUpperCase();
           if (u.includes("TIPO DE EVENTO") || u.startsWith("TOTAL")) continue;
@@ -3077,39 +3196,31 @@
           if (!moneyMatches.length) continue;
           const val = moneyMatches[moneyMatches.length - 1];
           const ticker = extractTickerFromText(line);
-          totalEventos = Number((totalEventos + val).toFixed(2));
+          const lDate = line.match(/\b\d{2}\/(0[1-9]|1[0-2])\/(202[0-7])\b/);
+          const itemM = (!forcedMonth && lDate && isReasonableDocumentMonth(lDate[1], lDate[2]))
+            ? `${lDate[1]}/${lDate[2]}`
+            : docMonth;
           items.push({
             id: items.length + 1,
-            monthRef: docMonth,
+            monthRef: itemM,
             amount: val,
             category: "dividend_received",
             ticker: ticker || "",
-            desc: `${ticker ? ticker + " — " : ""}Evento / Provento B3 (${formatMonthShort(docMonth)})`,
-            detail: `Provento registrado em ${formatMonthShort(docMonth)} (${docMonth}).`
+            desc: `${ticker ? ticker + " — " : ""}Evento / Provento B3 (${formatMonthShort(itemM)})`,
+            detail: `Provento registrado em ${formatMonthShort(itemM)} (${itemM}).`
           });
         }
-        metaNote += ` Tipo: Planilha de Eventos B3 (Total ${fmtBRL(totalEventos)}).`;
       } else if (isB3Movement) {
         const positionByTicker = new Map();
         let selicAccum = 0;
 
         for (const line of lines) {
           const u = line.toUpperCase();
-          if (
-            u.includes("ENTRADA/SAÍDA") ||
-            u.includes("ENTRADA/SAIDA") ||
-            u.startsWith("DATA |") ||
-            u.startsWith("TOTAL")
-          ) {
-            continue;
-          }
+          if (u.includes("ENTRADA/SAÍDA") || u.includes("ENTRADA/SAIDA") || u.startsWith("DATA |") || u.startsWith("TOTAL")) continue;
 
           const cols = line.includes("|") ? line.split("|").map(c => c.trim()) : null;
           const sideRaw = cols ? (cols[0] || "").toUpperCase() : "";
-          const side = sideRaw.startsWith("DEB") || u.includes("TRANSFERÊNCIA - LIQUIDAÇÃO") || u.includes("VENDA")
-            ? "debito"
-            : "credito";
-
+          const side = sideRaw.startsWith("DEB") || u.includes("TRANSFERÊNCIA - LIQUIDAÇÃO") || u.includes("VENDA") ? "debito" : "credito";
           const movText = cols ? (cols[2] || "") : line;
           const prodText = cols ? (cols[3] || line) : line;
           const movU = movText.toUpperCase();
@@ -3126,15 +3237,9 @@
               unitPrice = parseMoneyPt(cols[6]);
               opValue = parseMoneyPt(cols[7]);
             }
-            if (!Number.isFinite(opValue) || opValue <= 0) {
-              opValue = numCols.length ? numCols[numCols.length - 1] : 0;
-            }
-            if ((!Number.isFinite(unitPrice) || unitPrice <= 0) && numCols.length >= 2) {
-              unitPrice = numCols[numCols.length - 2];
-            }
-            if (qty <= 0 && numCols.length >= 3) {
-              qty = parseQtyPt(cols[cols.length - 3]);
-            }
+            if (!Number.isFinite(opValue) || opValue <= 0) opValue = numCols.length ? numCols[numCols.length - 1] : 0;
+            if ((!Number.isFinite(unitPrice) || unitPrice <= 0) && numCols.length >= 2) unitPrice = numCols[numCols.length - 2];
+            if (qty <= 0 && numCols.length >= 3) qty = parseQtyPt(cols[cols.length - 3]);
           } else {
             const moneyMatches = [...line.matchAll(/(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}/g)].map(m => parseMoneyPt(m[0]));
             if (moneyMatches.length >= 2) {
@@ -3143,8 +3248,6 @@
             } else if (moneyMatches.length === 1) {
               opValue = moneyMatches[0];
             }
-            const qMatch = line.match(/(?:^|\s|\|)(\d+(?:,\d+)?)(?=\s|\|)/);
-            if (qMatch) qty = parseQtyPt(qMatch[1]);
           }
 
           if (!Number.isFinite(opValue) || opValue <= 0) continue;
@@ -3155,12 +3258,7 @@
             continue;
           }
 
-          const isDividendMov =
-            movU.includes("DIVIDENDO") ||
-            movU.includes("JRS SOBRE CAPITAL") ||
-            movU.includes("JUROS SOBRE CAPITAL") ||
-            movU.includes("RENDIMENTO");
-
+          const isDividendMov = movU.includes("DIVIDENDO") || movU.includes("JRS SOBRE CAPITAL") || movU.includes("JUROS SOBRE CAPITAL") || movU.includes("RENDIMENTO");
           const ticker = extractTickerFromText(prodText) || extractTickerFromText(line);
 
           if (isDividendMov) {
@@ -3177,20 +3275,9 @@
           }
 
           if (ticker) {
-            const effectiveQty = qty > 0
-              ? (side === "debito" ? -qty : qty)
-              : (unitPrice > 0 ? Number((opValue / unitPrice).toFixed(4)) : 1);
-            const effPrice = unitPrice > 0
-              ? unitPrice
-              : (Math.abs(effectiveQty) > 0 ? Number((opValue / Math.abs(effectiveQty)).toFixed(2)) : opValue);
-
-            const cur = positionByTicker.get(ticker) || {
-              ticker,
-              qty: 0,
-              price: effPrice,
-              total: 0,
-              side
-            };
+            const effectiveQty = qty > 0 ? (side === "debito" ? -qty : qty) : (unitPrice > 0 ? Number((opValue / unitPrice).toFixed(4)) : 1);
+            const effPrice = unitPrice > 0 ? unitPrice : (Math.abs(effectiveQty) > 0 ? Number((opValue / Math.abs(effectiveQty)).toFixed(2)) : opValue);
+            const cur = positionByTicker.get(ticker) || { ticker, qty: 0, price: effPrice, total: 0, side };
             cur.qty = Number((cur.qty + effectiveQty).toFixed(6));
             cur.price = effPrice;
             cur.total = Number((cur.total + (side === "debito" ? -opValue : opValue)).toFixed(2));
@@ -3229,8 +3316,6 @@
             detail: "Atualiza / soma o saldo de Tesouro Selic na Reserva de Emergência."
           });
         }
-
-        metaNote += ` Tipo: Planilha de Movimentação B3 (${positionByTicker.size} ativos identificados).`;
       } else if (isB3Position) {
         const aggregatedByTicker = new Map();
         let selicUpdatedVal = null;
@@ -3238,7 +3323,6 @@
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
           const u = line.toUpperCase();
-
           if (u.includes("TESOURO SELIC") && u.includes("2031")) {
             const block = `${line} ${lines[i + 1] || ""} ${lines[i + 2] || ""}`;
             const vals = [...block.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1]));
@@ -3251,7 +3335,6 @@
             const ticker = tickerMatch[1];
             const windowText = `${line} ${lines[i + 1] || ""} ${lines[i + 2] || ""}`;
             const moneyMatches = [...windowText.matchAll(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/gi)].map(m => parseMoneyPt(m[1]));
-
             const qtyTokens = [...windowText.matchAll(/(?:^|\s)(\d{1,4}(?:,\d{1,4})?)(?=\s|$)/g)]
               .map(m => parseQtyPt(m[1]))
               .filter(n => n > 0 && n < 2000 && !(n >= 2020 && n <= 2035));
@@ -3276,12 +3359,7 @@
             }
 
             if (lineTotal > 0 && price > 0) {
-              const cur = aggregatedByTicker.get(ticker) || {
-                ticker,
-                qty: 0,
-                price,
-                total: 0
-              };
+              const cur = aggregatedByTicker.get(ticker) || { ticker, qty: 0, price, total: 0 };
               cur.qty = Number((cur.qty + qty).toFixed(6));
               cur.total = Number((cur.total + lineTotal).toFixed(2));
               cur.price = price;
@@ -3315,8 +3393,6 @@
             detail: "Atualiza o saldo do Tesouro Selic na Reserva de Emergência."
           });
         }
-
-        metaNote += " Tipo: Extrato de Posição B3.";
       } else if (isCdbDoc) {
         const moneyMatches = [...clean.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1])).filter(v => v > 0);
         const val = moneyMatches.length ? moneyMatches[moneyMatches.length - 1] : 0;
@@ -3330,7 +3406,6 @@
             detail: "Atualiza o saldo de CDB na Reserva de Emergência / Liquidez."
           });
         }
-        metaNote += " Tipo: Documento CDB.";
       } else {
         lines.forEach((line, idx) => {
           const u = line.toUpperCase();
@@ -3366,7 +3441,7 @@
           }
 
           let category = "ignore";
-          let expCat = inferCategoryFromDescription(line, "Avulsos");
+          const expCat = inferCategoryFromDescription(line, "Avulsos");
 
           if (u.includes("APLICACAO CDB") || u.includes("APLICAÇÃO CDB")) {
             category = "reserve_cdb";
@@ -3398,8 +3473,6 @@
               : `${expCat} • Direcionado para ${formatMonthShort(itemMonth)} (${itemMonth}).`
           });
         });
-
-        metaNote += isBankStatement ? " Tipo: Extrato Bancário (inclui CDB, proventos e categorias)." : isCardBill ? " Tipo: Fatura de Cartão (resumos filtrados)." : " Tipo: Extrato / Lançamentos.";
       }
 
       parsedPreviewItems = items;
@@ -3472,16 +3545,20 @@
 
       const activeItems = parsedPreviewItems.filter(it => it.category !== "ignore");
       const forcedMonth = document.getElementById("importForceMonthInput")?.value.trim();
+      const rawText = document.getElementById("importText").value.trim();
       let primaryMonth = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(forcedMonth) ? forcedMonth : state.selectedMonth;
       if (!forcedMonth && activeItems.length > 0) {
         primaryMonth = activeItems[0].monthRef || primaryMonth;
       }
+
+      const touchedMonths = new Set();
 
       activeItems.forEach(it => {
         const mRef = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(forcedMonth)
           ? forcedMonth
           : (/^(0[1-9]|1[0-2])\/(202[0-7])$/.test(it.monthRef) ? it.monthRef : primaryMonth);
         const mObj = ensureMonth(mRef);
+        touchedMonths.add(mRef);
         const safeExpCat = sanitizeCategoryName(it.expenseCategory, inferCategoryFromDescription(it.desc, "Avulsos"));
 
         if (it.category === "b3_position") {
@@ -3498,19 +3575,8 @@
           state.cdbBalance = Math.max(0, Number((Number(state.cdbBalance || 0) - it.amount).toFixed(2)));
         } else if (it.category === "payslip_net") {
           mObj.netSalaryOverride = it.amount;
-        } else if (it.category === "extra_highlight") {
-          mObj.extraIncome = Math.max(Number(mObj.extraIncome || 0), it.amount);
         } else if (it.category === "dividend_received") {
           state.dividends90d = Number(state.dividends90d || 0) + it.amount;
-          mObj.extraIncome = Number(mObj.extraIncome || 0) + it.amount;
-        } else if (it.category === "extra_income") {
-          mObj.extraIncome = Number(mObj.extraIncome || 0) + it.amount;
-        } else if (it.category === "expense_visa") {
-          mObj.visa = Number(mObj.visa || 0) + it.amount;
-          addCategoryExpense(mObj, safeExpCat, it.amount, it.desc);
-        } else if (it.category === "expense_sicredi") {
-          mObj.sicredi = Number(mObj.sicredi || 0) + it.amount;
-          addCategoryExpense(mObj, safeExpCat, it.amount, it.desc);
         }
 
         if (!["payslip_net", "b3_position", "b3_selic_sync"].includes(it.category)) {
@@ -3524,6 +3590,8 @@
         }
       });
 
+      touchedMonths.forEach(mk => reconcileMonthTotals(ensureMonth(mk)));
+
       if (activeItems.some(i => i.category === "b3_position")) {
         const now = new Date();
         state.quotesUpdatedAt = `Planilha B3 (${now.toLocaleDateString("pt-BR")})`;
@@ -3534,6 +3602,7 @@
         state.importedDocs.push({
           hash: currentDocHash,
           name: currentFileName || "Importação automática",
+          docType: classifyDocType(`${currentFileName || ""} ${rawText.slice(0, 400)}`),
           monthRef: primaryMonth,
           dateStr: `${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
         });
