@@ -269,7 +269,7 @@
 
     .progress-track-sm {
       width: 100%;
-      height: 9px;
+      height: 8px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -283,8 +283,16 @@
       transition: width 0.25s ease;
     }
 
-    .cat-row { padding: 9px 0; border-bottom: 1px solid var(--border); }
-    .cat-row:last-child { border-bottom: none; }
+    .seg-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .seg-card:last-child { margin-bottom: 0; }
+
     .cat-top {
       display: flex;
       justify-content: space-between;
@@ -292,6 +300,7 @@
       gap: 8px;
       font-size: 13px;
     }
+
     .cat-meta {
       display: flex;
       justify-content: space-between;
@@ -299,7 +308,7 @@
       gap: 8px;
       font-size: 11px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .card3-split {
@@ -505,7 +514,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.24</span>
+            <span class="pill-version">v3.25</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -734,10 +743,10 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">1. Resumo por Categoria (<span id="catMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc" id="catConcentrationSummary">Onde os gastos do mês estão concentrados</p>
+              <h2 class="card-title">1. Segregação por Peso &amp; Natureza (<span id="catMonthLabel">Dez/2026</span>)</h2>
+              <p class="card-desc" id="catConcentrationSummary">Agrupamento adaptativo ao peso das faturas e gastos familiares</p>
             </div>
-            <span class="tag tag-warn" id="catAttentionTag">Pontos de Atenção</span>
+            <span class="tag tag-warn" id="catAttentionTag">Pesos do Mês</span>
           </div>
           <div id="categoryBarsList"></div>
         </div>
@@ -746,7 +755,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">2. Lançamentos &amp; Itens do Mês (<span id="launchesMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc">Detalhe dos lançamentos — ajuste categoria, mês ou remova</p>
+              <p class="card-desc">Detalhe dos lançamentos — ajuste grupo/categoria, mês ou remova</p>
             </div>
             <button class="btn" id="toggleMonthLaunchesBtn" style="padding:5px 10px; font-size:11px;">Ver Todos</button>
           </div>
@@ -810,7 +819,8 @@
               </select>
             </label>
             <span class="card-desc" id="quotesTimestamp">Cotações: aguardando importação</span>
-            <button class="btn btn-accent" id="refreshQuotesBtn">Atualizar Cotações</button>
+            <button class="btn" id="resetBaseQuotesBtn" title="Voltar cotações ao valor base importado">Restaurar Base</button>
+            <button class="btn btn-accent" id="refreshQuotesBtn">Simular Cotações</button>
           </div>
         </div>
 
@@ -879,16 +889,8 @@
             </select>
           </div>
           <div id="categorySelectWrap">
-            <label>Categoria de Gasto (Compromissos &amp; Fluxo)</label>
-            <select id="launchCategory">
-              <option value="Avulsos">Avulsos</option>
-              <option value="Educação">Educação</option>
-              <option value="Alimentação">Alimentação</option>
-              <option value="Carro">Carro</option>
-              <option value="Casa">Casa</option>
-              <option value="Entretenimento / Lazer">Entretenimento / Lazer</option>
-              <option value="Telefonia / Internet">Telefonia / Internet</option>
-            </select>
+            <label>Categoria Familiar (Compromissos &amp; Fluxo)</label>
+            <select id="launchCategory"></select>
           </div>
           <div>
             <label>Mês/Ano (MM/AAAA)</label>
@@ -908,7 +910,7 @@
           </div>
           <div>
             <label>Descrição / Observação</label>
-            <input type="text" id="launchDesc" placeholder="Ex.: Mercado, Internet, CDB, TAEE4..." />
+            <input type="text" id="launchDesc" placeholder="Ex.: Supermercado, Farmácia, Gasolina, Escola..." />
           </div>
         </div>
         <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
@@ -941,7 +943,7 @@
       <div class="form-grid" style="margin-top:10px;">
         <div>
           <label>Forçar Mês de Destino (opcional, MM/AAAA)</label>
-          <input type="text" id="importForceMonthInput" placeholder="Ex.: 12/2026 (vazio = auto por data)" />
+          <input type="text" id="importForceMonthInput" placeholder="Ex.: 11/2026 (vazio = auto por data)" />
         </div>
       </div>
 
@@ -982,23 +984,15 @@
         <div class="form-grid">
           <div>
             <label>Nome do Compromisso</label>
-            <input type="text" id="commName" placeholder="Ex.: Fibra Óptica, Consórcio..." required />
+            <input type="text" id="commName" placeholder="Ex.: Escola, Farmácia, Fibra Óptica..." required />
           </div>
           <div>
             <label>Valor Mensal (R$)</label>
             <input type="number" step="0.01" id="commValue" required />
           </div>
           <div>
-            <label>Categoria de Controle</label>
-            <select id="commCategory">
-              <option value="Casa">Casa</option>
-              <option value="Telefonia / Internet">Telefonia / Internet</option>
-              <option value="Carro">Carro</option>
-              <option value="Educação">Educação</option>
-              <option value="Alimentação">Alimentação</option>
-              <option value="Entretenimento / Lazer">Entretenimento / Lazer</option>
-              <option value="Avulsos">Avulsos</option>
-            </select>
+            <label>Categoria Familiar</label>
+            <select id="commCategory"></select>
           </div>
           <div>
             <label>Tipo</label>
@@ -1129,21 +1123,23 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v324";
-    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v323", "pi_planejamento_integrado_v322", "pi_planejamento_integrado_v321"];
+    const STORAGE_KEY = "pi_planejamento_integrado_v325";
+    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v324", "pi_planejamento_integrado_v323", "pi_planejamento_integrado_v322"];
 
-    const EXPENSE_CATEGORIES = [
-      "Educação",
-      "Alimentação",
-      "Carro",
-      "Casa",
-      "Entretenimento / Lazer",
-      "Telefonia / Internet",
+    const FAMILY_CATEGORIES = [
+      "Supermercado & Alimentação",
+      "Farmácia & Saúde",
+      "Carro & Combustível",
+      "Casa & Contas",
+      "Escola & Educação",
+      "Lazer & Viagem",
+      "Cartão: Encargos & Saques",
+      "Cartão: Créditos / Ajustes",
       "Avulsos"
     ];
 
     function emptyCategoryTotals() {
-      return Object.fromEntries(EXPENSE_CATEGORIES.map(cat => [cat, 0]));
+      return Object.fromEntries(FAMILY_CATEGORIES.map(cat => [cat, 0]));
     }
 
     const CLEAN_STATE = {
@@ -1154,6 +1150,7 @@
       cashBalance: 0,
       dividends90d: 0,
       quotesUpdatedAt: "Aguardando importação da B3",
+      quoteSimStep: 0,
       marketScenario: "base",
       concentrationCapPct: 15,
       importedDocs: [],
@@ -1207,8 +1204,47 @@
     };
 
     function sanitizeCategoryName(cat, fallback = "Avulsos") {
-      if (cat === "Outros" || cat === "Cartão de Crédito em Geral") return "Avulsos";
-      return EXPENSE_CATEGORIES.includes(cat) ? cat : fallback;
+      if (FAMILY_CATEGORIES.includes(cat)) return cat;
+      const mapLegacy = {
+        "Alimentação": "Supermercado & Alimentação",
+        "Carro": "Carro & Combustível",
+        "Casa": "Casa & Contas",
+        "Educação": "Escola & Educação",
+        "Entretenimento / Lazer": "Lazer & Viagem",
+        "Telefonia / Internet": "Casa & Contas",
+        "Outros": "Avulsos",
+        "Cartão de Crédito em Geral": "Avulsos"
+      };
+      return mapLegacy[cat] || fallback;
+    }
+
+    function inferCategoryFromDescription(text, defaultCat = "Avulsos") {
+      const u = String(text || "").toUpperCase();
+      if (/PAGAMENTOS\/CR[ÉE]DITOS|CR[ÉE]DITOS\b|ESTORNO|PAGTO FATURA|PAGAMENTO FATURA/.test(u)) {
+        return "Cartão: Créditos / Ajustes";
+      }
+      if (/ROTATIVO|CREDI[ÁA]RIO|SAQUE PARCELADO|SAQUE [ÀA] VISTA|ENCARGOS|JUROS|IOF|MORA|MULTA|ANUIDADE/.test(u)) {
+        return "Cartão: Encargos & Saques";
+      }
+      if (/FARM[ÁA]CIA|DROGARIA|DROGA|MEDICAMENTO|REM[ÉE]DIO|HOSPITAL|CL[ÍI]NICA|LABORAT[ÓO]RIO|ODONTO|DENTISTA|EXAME|SA[ÚU]DE|PLANO DE SA[ÚU]DE/.test(u)) {
+        return "Farmácia & Saúde";
+      }
+      if (/ESCOLA|FACULDADE|UNIVERSIDADE|CURSO|MENSALIDADE|LIVRO|APOSTILA|EDUCA|UDEMY|ALURA|POS\b|GRADUA|COLEGIO|COL[ÉE]GIO|MATR[ÍI]CULA/.test(u)) {
+        return "Escola & Educação";
+      }
+      if (/SUPERMERCADO|MERCADO|PADARIA|A[ÇC]OUGUE|HORTIFRUTI|RESTAURANTE|LANCHE|IFOOD|UBER EATS|CAF[ÉE]|ALIMENT|PIZZA|HAMBURGUER|SORVETE|MERCADINHO|ATACAD[ÃA]O|ASSA[ÍI]|A[ÇC]A[ÍI]/.test(u)) {
+        return "Supermercado & Alimentação";
+      }
+      if (/COMBUST[ÍI]VEL|GASOLINA|ETANOL|DIESEL|POSTO|OFICINA|MEC[ÂA]NIC|PNEU|DETRAN|IPVA|SEGURO AUTO|ESTACIONAMENTO|PED[ÁA]GIO|UBER|99POP|CARRO|AUTO PE[ÇC]AS|LAVA JATO|SHELL|IPIRANGA/.test(u)) {
+        return "Carro & Combustível";
+      }
+      if (/ALUGUEL|CONDOM[ÍI]NIO|IPTU|ENERGIA|CEMIG|LUZ|[ÁA]GUA|COPASA|G[ÁA]S|MORADIA|CASA|REFORMA|MATERIAL CONST|FERREIRA|LEROY|OBRA|M[ÓO]VEIS|ELETRO|VIVO|CLARO|TIM|OI\b|INTERNET|FIBRA|TELEFONIA|CELULAR|BANDA LARGA/.test(u)) {
+        return "Casa & Contas";
+      }
+      if (/CINEMA|STREAMING|NETFLIX|SPOTIFY|YOUTUBE|PRIME|DISNEY|LAZER|BAR|SHOW|VIAGEM|PASSEIO|JOGO|ENTRETEN|INGRESSO|PARQUE|HOTEL|POUSADA/.test(u)) {
+        return "Lazer & Viagem";
+      }
+      return sanitizeCategoryName(defaultCat, "Avulsos");
     }
 
     function classifyDocType(nameOrText) {
@@ -1337,8 +1373,9 @@
       const cats = emptyCategoryTotals();
 
       if (rawMonth && rawMonth.categories && typeof rawMonth.categories === "object") {
-        for (const c of EXPENSE_CATEGORIES) {
-          cats[c] = Number(rawMonth.categories[c] || 0);
+        for (const [k, v] of Object.entries(rawMonth.categories)) {
+          const mapped = sanitizeCategoryName(k, "Avulsos");
+          cats[mapped] = Number((Number(cats[mapped] || 0) + Number(v || 0)).toFixed(2));
         }
       }
 
@@ -1385,6 +1422,18 @@
           }))
         : [];
 
+      const assets = Array.isArray(parsed.assets)
+        ? parsed.assets.map(a => {
+            const p = Number(a.price || 0);
+            const bp = Number(a.basePrice || p || 0);
+            return {
+              ...a,
+              price: p,
+              basePrice: bp
+            };
+          })
+        : [];
+
       return {
         ...base,
         ...parsed,
@@ -1392,6 +1441,7 @@
         cdbBalance: parsed.cdbBalance !== undefined ? Number(parsed.cdbBalance) : base.cdbBalance,
         cashBalance: parsed.cashBalance !== undefined ? Number(parsed.cashBalance) : base.cashBalance,
         dividends90d: parsed.dividends90d !== undefined ? Number(parsed.dividends90d) : base.dividends90d,
+        quoteSimStep: parsed.quoteSimStep !== undefined ? Number(parsed.quoteSimStep) : 0,
         marketScenario: parsed.marketScenario || base.marketScenario,
         concentrationCapPct: parsed.concentrationCapPct !== undefined ? Number(parsed.concentrationCapPct) : base.concentrationCapPct,
         projection: { ...base.projection, ...(parsed.projection || {}) },
@@ -1399,11 +1449,11 @@
         commitments: Array.isArray(parsed.commitments)
           ? parsed.commitments.map(c => ({
               ...c,
-              category: sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa"))
+              category: sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa & Contas"))
             }))
           : [],
         importedDocs: docs,
-        assets: Array.isArray(parsed.assets) ? parsed.assets : [],
+        assets,
         months: monthsObj
       };
     }
@@ -1650,26 +1700,15 @@
       return `${names[(m - 1 + 12) % 12]}/${y}`;
     }
 
-    function inferCategoryFromDescription(text, defaultCat = "Avulsos") {
-      const u = String(text || "").toUpperCase();
-      if (/ESCOLA|FACULDADE|UNIVERSIDADE|CURSO|MENSALIDADE|LIVRO|APOSTILA|EDUCA|UDEMY|ALURA|POS\b|GRADUA|COLEGIO|COLÉGIO/.test(u)) return "Educação";
-      if (/SUPERMERCADO|MERCADO|PADARIA|AÇOUGUE|ACOUGUE|HORTIFRUTI|RESTAURANTE|LANCHE|IFOOD|UBER EATS|CAFE|CAFÉ|ALIMENT|PIZZA|HAMBURGUER|SORVETE|MERCADINHO|ATACADAO|ATACADÃO|ASSAI|AÇAÍ/.test(u)) return "Alimentação";
-      if (/COMBUSTIVEL|COMBUSTÍVEL|GASOLINA|ETANOL|DIESEL|POSTO|OFICINA|MECANIC|MECÂNIC|PNEU|DETRAN|IPVA|SEGURO AUTO|ESTACIONAMENTO|PEDAGIO|PEDÁGIO|UBER|99POP|CARRO|AUTO PECAS|AUTO PEÇAS|LAVA JATO|SHELL|IPIRANGA|BR\b/.test(u)) return "Carro";
-      if (/ALUGUEL|CONDOMINIO|CONDOMÍNIO|IPTU|ENERGIA|CEMIG|LUZ|AGUA|ÁGUA|COPASA|GAS|GÁS|MORADIA|CASA|REFORMA|MATERIAL CONST|FERREIRA|LEROY|OBRA|MOVEIS|MÓVEIS|ELETRO/.test(u)) return "Casa";
-      if (/CINEMA|STREAMING|NETFLIX|SPOTIFY|YOUTUBE|PRIME|DISNEY|LAZER|BAR|SHOW|VIAGEM|PASSEIO|JOGO|ENTRETEN|INGRESSO|PARQUE|HOTEL|POUSADA/.test(u)) return "Entretenimento / Lazer";
-      if (/VIVO|CLARO|TIM|OI\b|INTERNET|FIBRA|TELEFONIA|CELULAR|BANDA LARGA|WIFI|OPERADORA/.test(u)) return "Telefonia / Internet";
-      return sanitizeCategoryName(defaultCat, "Avulsos");
-    }
-
     function getMonthCategoryTotals(mData) {
       const totals = emptyCategoryTotals();
-      for (const c of EXPENSE_CATEGORIES) {
+      for (const c of FAMILY_CATEGORIES) {
         totals[c] = Number(mData.categories?.[c] || 0);
       }
       for (const comm of state.commitments || []) {
         const val = Number(comm.value || 0);
         if (val <= 0) continue;
-        const cat = sanitizeCategoryName(comm.category, inferCategoryFromDescription(`${comm.name} ${comm.type}`, "Casa"));
+        const cat = sanitizeCategoryName(comm.category, inferCategoryFromDescription(`${comm.name} ${comm.type}`, "Casa & Contas"));
         totals[cat] = Number((totals[cat] + val).toFixed(2));
       }
       return totals;
@@ -1741,7 +1780,7 @@
       };
       const monthNameRx = /\b(JANEIRO|FEVEREIRO|MARCO|MARÇO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[\s\/\-]+(?:DE\s+)?(202[0-7])\b/gi;
       for (const m of flat.matchAll(monthNameRx)) {
-        addScore(ptMonths[m[1].toUpperCase()], m[2], 10);
+        addScore(ptMonths[m[1].toUpperCase()], m[2], 12);
       }
 
       for (const line of lines) {
@@ -1756,10 +1795,10 @@
       const isUuidLike = /^[0-9a-f]{8}-[0-9a-f]{4}/i.test(cleanNameNoStamp);
       if (!isUuidLike) {
         for (const m of cleanNameNoStamp.matchAll(/\b(0[1-9]|1[0-2])[\-_\/](202[0-7])\b/g)) {
-          addScore(m[1], m[2], 7);
+          addScore(m[1], m[2], 10);
         }
         for (const m of cleanNameNoStamp.matchAll(/\b(202[0-7])[\-_\/](0[1-9]|1[0-2])\b/g)) {
-          addScore(m[2], m[1], 7);
+          addScore(m[2], m[1], 10);
         }
       }
 
@@ -1962,58 +2001,75 @@
       document.getElementById("catMonthLabel").textContent = formatMonthShort(mKey);
 
       const totals = getMonthCategoryTotals(mData);
-      const totalCategorized = Object.values(totals).reduce((a, b) => a + b, 0);
-      const baseRef = receitaLiquidaMes > 0 ? receitaLiquidaMes : Math.max(totalCategorized, gastosMes, 1);
-      const refLabel = receitaLiquidaMes > 0 ? "da renda líquida" : "dos gastos do mês";
+      const totalAll = Object.values(totals).reduce((a, b) => a + b, 0);
+      const baseRef = receitaLiquidaMes > 0 ? receitaLiquidaMes : Math.max(totalAll, gastosMes, 1);
+      const refLabel = receitaLiquidaMes > 0 ? "da renda líquida" : "do volume do mês";
 
-      const ordered = EXPENSE_CATEGORIES
+      const ordered = FAMILY_CATEGORIES
         .map(cat => {
           const val = totals[cat] || 0;
           const pctBudget = (val / baseRef) * 100;
-          const pctExpenses = totalCategorized > 0 ? (val / totalCategorized) * 100 : 0;
-          return { cat, val, pctBudget, pctExpenses };
+          const pctWeight = totalAll > 0 ? (val / totalAll) * 100 : 0;
+          return { cat, val, pctBudget, pctWeight };
         })
         .filter(item => item.val > 0)
-        .sort((a, b) => b.val - a.val);
+        .sort((a, b) => b.pctWeight - a.pctWeight);
 
       if (!ordered.length) {
-        tagEl.textContent = "Sem gastos no mês";
+        tagEl.textContent = "Sem itens no mês";
         tagEl.className = "tag tag-ok";
-        summaryEl.textContent = `Nenhum gasto categorizado em ${formatMonthShort(mKey)}.`;
-        listEl.innerHTML = `<p class="card-desc">Sem movimentações de despesa ou compromissos registrados para ${formatMonthShort(mKey)}.</p>`;
+        summaryEl.textContent = `Nenhum lançamento ou compromisso registrado em ${formatMonthShort(mKey)}.`;
+        listEl.innerHTML = `<p class="card-desc">Sem movimentações para ${formatMonthShort(mKey)}.</p>`;
         return;
       }
 
-      const highCats = ordered.filter(x => x.pctBudget >= 20 || x.pctExpenses >= 40);
-      if (highCats.length > 0) {
-        tagEl.textContent = `Atenção: ${highCats.slice(0, 2).map(x => x.cat).join(" & ")}`;
+      const dominant = ordered[0];
+      if (dominant.cat === "Cartão: Encargos & Saques" && dominant.pctWeight >= 25) {
+        tagEl.textContent = `Peso Alto: Encargos/Saques (${dominant.pctWeight.toFixed(0)}%)`;
+        tagEl.className = "tag tag-danger";
+      } else if (dominant.pctWeight >= 35 || dominant.pctBudget >= 25) {
+        tagEl.textContent = `Maior Peso: ${dominant.cat} (${dominant.pctWeight.toFixed(0)}%)`;
         tagEl.className = "tag tag-warn";
       } else {
-        tagEl.textContent = "Concentração Equilibrada";
+        tagEl.textContent = "Distribuição Equilibrada";
         tagEl.className = "tag tag-ok";
       }
 
-      summaryEl.textContent = `Total em ${formatMonthShort(mKey)}: ${fmtBRL(totalCategorized)} (${refLabel}: ${fmtBRL(baseRef)})`;
+      summaryEl.textContent = `Soma segregada em ${formatMonthShort(mKey)}: ${fmtBRL(totalAll)} (${refLabel}: ${fmtBRL(baseRef)})`;
 
       listEl.innerHTML = ordered.map(item => {
-        const barPct = Math.min(100, item.pctBudget);
-        const barColor = item.pctBudget >= 30
-          ? "var(--danger)"
-          : item.pctBudget >= 18
-            ? "var(--warn)"
-            : "linear-gradient(90deg, #0d9488, #16a34a)";
+        const isCredit = item.cat === "Cartão: Créditos / Ajustes";
+        const isCharge = item.cat === "Cartão: Encargos & Saques";
+        const barPct = Math.min(100, item.pctWeight);
+        const barColor = isCredit
+          ? "#0284c7"
+          : isCharge
+            ? "var(--danger)"
+            : item.pctWeight >= 35
+              ? "var(--warn)"
+              : "linear-gradient(90deg, #0d9488, #16a34a)";
+
+        const badgeText = isCredit
+          ? "Crédito / Ajuste"
+          : isCharge
+            ? "Encargos / Juros / Saque"
+            : `Peso ${item.pctWeight.toFixed(1)}%`;
+
         return `
-          <div class="cat-row">
+          <div class="seg-card">
             <div class="cat-top">
-              <strong>${item.cat}</strong>
+              <div>
+                <strong>${item.cat}</strong>
+                <span class="tag ${isCredit ? "tag-accent" : isCharge ? "tag-danger" : "tag-ok"}" style="margin-left:6px;">${badgeText}</span>
+              </div>
               <strong>${fmtBRL(item.val)}</strong>
             </div>
             <div class="progress-track-sm">
               <div class="progress-fill" style="width:${barPct.toFixed(1)}%; background:${barColor};"></div>
             </div>
             <div class="cat-meta">
+              <span>${item.pctWeight.toFixed(1)}% do peso dos itens do mês</span>
               <span>${item.pctBudget.toFixed(1)}% ${refLabel}</span>
-              <span>${item.pctExpenses.toFixed(1)}% do total do mês</span>
             </div>
           </div>
         `;
@@ -2066,7 +2122,7 @@
       const list = showAllMonthLaunches ? relevantLogs.slice().reverse() : relevantLogs.slice().reverse().slice(0, 7);
       box.innerHTML = list.map(l => {
         const isHighlight = ["extra_income", "extra_highlight"].includes(l.type);
-        const catOptions = EXPENSE_CATEGORIES.map(c =>
+        const catOptions = FAMILY_CATEGORIES.map(c =>
           `<option value="${c}" ${l.category === c ? "selected" : ""}>${c}</option>`
         ).join("");
         const originBadge = isHighlight
@@ -2257,7 +2313,16 @@
       showToast(`Movido para ${formatMonthShort(cleanM)} (${cleanM}).`);
     };
 
+    function populateCategorySelects() {
+      const opts = FAMILY_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+      const lCat = document.getElementById("launchCategory");
+      const cCat = document.getElementById("commCategory");
+      if (lCat && !lCat.innerHTML) lCat.innerHTML = opts;
+      if (cCat && !cCat.innerHTML) cCat.innerHTML = opts;
+    }
+
     function renderAll() {
+      populateCategorySelects();
       const mKey = state.selectedMonth;
       const mData = ensureMonth(mKey);
       const breakdown = getPortfolioBreakdown();
@@ -2478,7 +2543,7 @@
         <div class="list-item">
           <div>
             <strong>${c.name}</strong>
-            <div class="card-desc">${sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa"))} • ${c.type}${c.installments ? ` • Parcela ${c.installments}` : " • Recorrente"}</div>
+            <div class="card-desc">${sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa & Contas"))} • ${c.type}${c.installments ? ` • Parcela ${c.installments}` : " • Recorrente"}</div>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
             <strong>${fmtBRL(c.value)}</strong>
@@ -2891,7 +2956,7 @@
       const value = Number(document.getElementById("commValue").value);
       const category = sanitizeCategoryName(
         document.getElementById("commCategory").value,
-        inferCategoryFromDescription(name, "Casa")
+        inferCategoryFromDescription(name, "Casa & Contas")
       );
       const type = document.getElementById("commType").value;
       const installments = document.getElementById("commInstallments").value.trim() || null;
@@ -2913,17 +2978,38 @@
       showToast("Compromisso adicionado ao orçamento e às categorias.");
     });
 
+    const SIM_FACTORS = [1.0, 1.015, 0.985, 1.025, 0.975, 1.01];
+
     document.getElementById("refreshQuotesBtn").addEventListener("click", () => {
+      state.quoteSimStep = (Number(state.quoteSimStep || 0) + 1) % SIM_FACTORS.length;
+      const factor = SIM_FACTORS[state.quoteSimStep];
       state.assets = state.assets.map(a => {
-        const delta = 1 + ((Math.random() - 0.48) * 0.025);
-        return { ...a, price: Number((Number(a.price || 0) * delta).toFixed(2)) };
+        const base = Number(a.basePrice || a.price || 0);
+        return {
+          ...a,
+          basePrice: base,
+          price: Number((base * factor).toFixed(2))
+        };
       });
       const now = new Date();
-      state.quotesUpdatedAt = `${now.toLocaleDateString("pt-BR")} às ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
-      stampAutoRecalc("Atualização de cotações");
+      state.quotesUpdatedAt = `Simulação (${((factor - 1) * 100).toFixed(1)}%) • ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+      stampAutoRecalc("Simulação de cotações (±3%)");
       saveState();
       renderAll();
-      showToast("Cotações atualizadas e ranking/meta recalculados.");
+      showToast(`Simulação aplicada (${((factor - 1) * 100).toFixed(1)}%) sobre a cotação base.`);
+    });
+
+    document.getElementById("resetBaseQuotesBtn").addEventListener("click", () => {
+      state.quoteSimStep = 0;
+      state.assets = state.assets.map(a => {
+        const base = Number(a.basePrice || a.price || 0);
+        return { ...a, basePrice: base, price: base };
+      });
+      state.quotesUpdatedAt = "Cotação base restaurada";
+      stampAutoRecalc("Cotação base restaurada");
+      saveState();
+      renderAll();
+      showToast("Cotações restauradas ao valor base.");
     });
 
     document.getElementById("openImportBtn").addEventListener("click", () => {
@@ -3008,11 +3094,11 @@
 
     document.getElementById("fillSampleBtn").addEventListener("click", () => {
       const sample = [
-        "10/12/2026 | SUPERMERCADO CENTRAL | -340,50",
-        "12/12/2026 | FIBRA OPTICA INTERNET | -119,90",
-        "15/12/2026 | POSTO COMBUSTIVEL CARRO | -210,00"
+        "10/11/2026 | SUPERMERCADO CENTRAL | -340,50",
+        "12/11/2026 | FARMACIA DROGA RAIA | -95,40",
+        "15/11/2026 | POSTO GASOLINA CARRO | -210,00"
       ].join("\n");
-      currentFileName = "extrato-exemplo-12-2026.txt";
+      currentFileName = "extrato-exemplo-11-2026.txt";
       document.getElementById("fileStatus").textContent = `Exemplo: ${currentFileName}`;
       document.getElementById("importText").value = sample;
       runAnalysis(sample, currentFileName);
@@ -3085,6 +3171,7 @@
           pillar: meta.pillar,
           qty: 0,
           avgPrice: price || 0,
+          basePrice: price || 0,
           price: price || 0,
           dy: meta.dy,
           usdSens: meta.usdSens,
@@ -3114,6 +3201,7 @@
       }
 
       if (unitP > 0) {
+        asset.basePrice = Number(unitP.toFixed(2));
         asset.price = Number(unitP.toFixed(2));
         if (!asset.avgPrice || asset.avgPrice <= 0) asset.avgPrice = asset.price;
       }
@@ -3626,7 +3714,7 @@
 
       listEl.innerHTML = items.map((it, i) => {
         const isExp = ["expense_visa", "expense_sicredi"].includes(it.category);
-        const catOptions = EXPENSE_CATEGORIES.map(c => `<option value="${c}" ${it.expenseCategory === c ? "selected" : ""}>${c}</option>`).join("");
+        const catOptions = FAMILY_CATEGORIES.map(c => `<option value="${c}" ${it.expenseCategory === c ? "selected" : ""}>${c}</option>`).join("");
         return `
           <div class="list-item" style="padding:8px 0;">
             <div style="flex:1;">
@@ -3634,7 +3722,7 @@
               <div style="font-weight:600; color:var(--text); margin-top:3px;">${it.desc}</div>
               <div class="card-desc">${it.detail}</div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:6px; min-width:210px;">
+            <div style="display:flex; flex-direction:column; gap:6px; min-width:220px;">
               <input type="text" value="${it.monthRef}" title="Mês de destino (MM/AAAA)" onchange="updatePreviewMonth(${i}, this.value)" />
               <select onchange="updatePreviewCategory(${i}, this.value)">
                 <option value="b3_position" ${it.category === "b3_position" ? "selected" : ""}>Posição Ativo B3</option>
