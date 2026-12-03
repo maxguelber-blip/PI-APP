@@ -514,7 +514,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.25</span>
+            <span class="pill-version">v3.26</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -1123,8 +1123,8 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v325";
-    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v324", "pi_planejamento_integrado_v323", "pi_planejamento_integrado_v322"];
+    const STORAGE_KEY = "pi_planejamento_integrado_v326";
+    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v325", "pi_planejamento_integrado_v324", "pi_planejamento_integrado_v323", "pi_planejamento_integrado_v322"];
 
     const FAMILY_CATEGORIES = [
       "Supermercado & Alimentação",
@@ -1308,7 +1308,9 @@
         cleanedLogs.push(l);
 
         if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type)) {
-          const cat = sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos"));
+          const inferred = inferCategoryFromDescription(l.desc, "Avulsos");
+          const currentSanitized = sanitizeCategoryName(l.category, inferred);
+          const cat = (currentSanitized === "Avulsos" && inferred !== "Avulsos") ? inferred : currentSanitized;
           l.category = cat;
           freshCats[cat] = Number((freshCats[cat] + amt).toFixed(2));
           if (l.type === "expense_sicredi") sicrediSum = Number((sicrediSum + amt).toFixed(2));
@@ -1381,7 +1383,9 @@
 
       const logs = Array.isArray(rawMonth?.logs)
         ? rawMonth.logs.map((l, idx) => {
-            const mappedCat = l.category ? sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos")) : null;
+            const inferred = inferCategoryFromDescription(l.desc, "Avulsos");
+            const sanitized = l.category ? sanitizeCategoryName(l.category, inferred) : inferred;
+            const mappedCat = (sanitized === "Avulsos" && inferred !== "Avulsos") ? inferred : sanitized;
             return {
               ...l,
               id: l.id || `${Date.now()}_${idx}`,
