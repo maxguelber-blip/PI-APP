@@ -293,6 +293,62 @@
 
     .seg-card:last-child { margin-bottom: 0; }
 
+    .arrow-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .arrow-toggle-btn:hover { background: var(--border); }
+    .arrow-toggle-btn.open {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cat-popover-drawer {
+      margin-top: 9px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .drawer-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin: 6px 0 4px;
+    }
+
+    .drawer-section-title:first-child { margin-top: 0; }
+
+    .drawer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+    }
+
+    .drawer-row:last-child { border-bottom: none; }
+
     .cat-top {
       display: flex;
       justify-content: space-between;
@@ -410,17 +466,42 @@
     .list-item:last-child { border-bottom: none; }
 
     .compact-entry {
-      padding: 7px 0;
-      border-bottom: 1px dashed var(--border);
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 7px;
       font-size: 12px;
     }
-    .compact-entry:last-child { border-bottom: none; }
+    .compact-entry:last-child { margin-bottom: 0; }
     .highlight-entry {
-      background: var(--surface-soft);
-      border-radius: 10px;
-      padding: 8px 10px;
+      background: #f0fdfa;
+      border-color: #99f6e4;
       border-left: 3px solid var(--accent);
-      margin-bottom: 6px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
     .inline-select {
@@ -514,7 +595,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.26</span>
+            <span class="pill-version">v3.27</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -744,7 +825,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">1. Segregação por Peso &amp; Natureza (<span id="catMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc" id="catConcentrationSummary">Agrupamento adaptativo ao peso das faturas e gastos familiares</p>
+              <p class="card-desc" id="catConcentrationSummary">Clique na seta (▾) ao lado para abrir compromissos, contas e parcelamentos</p>
             </div>
             <span class="tag tag-warn" id="catAttentionTag">Pesos do Mês</span>
           </div>
@@ -754,10 +835,16 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">2. Lançamentos &amp; Itens do Mês (<span id="launchesMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc">Detalhe dos lançamentos — ajuste grupo/categoria, mês ou remova</p>
+              <h2 class="card-title">2. Resumo Objetivo de Lançamentos (<span id="launchesMonthLabel">Dez/2026</span>)</h2>
+              <p class="card-desc">Leitura direta de compras, contas, encargos e créditos — ajuste categoria ou remova</p>
             </div>
             <button class="btn" id="toggleMonthLaunchesBtn" style="padding:5px 10px; font-size:11px;">Ver Todos</button>
+          </div>
+          <div class="filter-pills" id="launchesFilterPills">
+            <button type="button" class="filter-pill active" data-lfilter="all">Todos</button>
+            <button type="button" class="filter-pill" data-lfilter="compras">Compras &amp; Contas</button>
+            <button type="button" class="filter-pill" data-lfilter="encargos">Encargos &amp; Saques</button>
+            <button type="button" class="filter-pill" data-lfilter="creditos">Créditos</button>
           </div>
           <div id="monthLaunchesBox"></div>
         </div>
@@ -792,7 +879,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Compromissos Mensais, Contas e Parcelamentos</h2>
-            <p class="card-desc">Adicione novas assinaturas, consórcios ou financiamentos — ou encerre contratos quitados</p>
+            <p class="card-desc">Farmácia, saúde, escola, financiamento, consórcio ou assinaturas — aparecem no Card 1 ao abrir a seta</p>
           </div>
           <button class="btn btn-primary" id="openNewCommitmentBtn">+ Novo Compromisso</button>
         </div>
@@ -877,8 +964,8 @@
           <div>
             <label>Tipo de Lançamento</label>
             <select id="launchType">
-              <option value="expense_visa">Gasto / Fatura Cartão Visa</option>
-              <option value="expense_sicredi">Gasto / Fatura Cartão Sicredi</option>
+              <option value="expense_visa">Compra / Gasto Cartão Visa</option>
+              <option value="expense_sicredi">Compra / Gasto Cartão Sicredi</option>
               <option value="expense_bill">Conta / Despesa Avulsa</option>
               <option value="extra_income">Renda Extra / PLR / 13º (Destaque sem duplicar líquido)</option>
               <option value="dividend_received">Dividendo / Provento Recebido</option>
@@ -909,8 +996,8 @@
             <input type="number" step="0.01" id="launchAmount" required />
           </div>
           <div>
-            <label>Descrição / Observação</label>
-            <input type="text" id="launchDesc" placeholder="Ex.: Supermercado, Farmácia, Gasolina, Escola..." />
+            <label>Estabelecimento / Descrição</label>
+            <input type="text" id="launchDesc" placeholder="Ex.: Drogaria, Escola, Financiamento, Supermercado..." />
           </div>
         </div>
         <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
@@ -984,7 +1071,7 @@
         <div class="form-grid">
           <div>
             <label>Nome do Compromisso</label>
-            <input type="text" id="commName" placeholder="Ex.: Escola, Farmácia, Fibra Óptica..." required />
+            <input type="text" id="commName" placeholder="Ex.: Escola, Farmácia, Financiamento Carro..." required />
           </div>
           <div>
             <label>Valor Mensal (R$)</label>
@@ -998,8 +1085,9 @@
             <label>Tipo</label>
             <select id="commType">
               <option value="Conta Fixa">Conta Fixa</option>
-              <option value="Consórcio">Consórcio</option>
               <option value="Financiamento">Financiamento</option>
+              <option value="Parcelamento">Parcelamento</option>
+              <option value="Consórcio">Consórcio</option>
               <option value="Assinatura">Assinatura</option>
             </select>
           </div>
@@ -1123,8 +1211,8 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v326";
-    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v325", "pi_planejamento_integrado_v324", "pi_planejamento_integrado_v323", "pi_planejamento_integrado_v322"];
+    const STORAGE_KEY = "pi_planejamento_integrado_v327";
+    const LEGACY_STORAGE_KEYS = ["pi_planejamento_integrado_v326", "pi_planejamento_integrado_v325", "pi_planejamento_integrado_v324"];
 
     const FAMILY_CATEGORIES = [
       "Supermercado & Alimentação",
@@ -1238,13 +1326,29 @@
       if (/COMBUST[ÍI]VEL|GASOLINA|ETANOL|DIESEL|POSTO|OFICINA|MEC[ÂA]NIC|PNEU|DETRAN|IPVA|SEGURO AUTO|ESTACIONAMENTO|PED[ÁA]GIO|UBER|99POP|CARRO|AUTO PE[ÇC]AS|LAVA JATO|SHELL|IPIRANGA/.test(u)) {
         return "Carro & Combustível";
       }
-      if (/ALUGUEL|CONDOM[ÍI]NIO|IPTU|ENERGIA|CEMIG|LUZ|[ÁA]GUA|COPASA|G[ÁA]S|MORADIA|CASA|REFORMA|MATERIAL CONST|FERREIRA|LEROY|OBRA|M[ÓO]VEIS|ELETRO|VIVO|CLARO|TIM|OI\b|INTERNET|FIBRA|TELEFONIA|CELULAR|BANDA LARGA/.test(u)) {
+      if (/FINANCIAMENTO|ALUGUEL|CONDOM[ÍI]NIO|IPTU|ENERGIA|CEMIG|LUZ|[ÁA]GUA|COPASA|G[ÁA]S|MORADIA|CASA|REFORMA|MATERIAL CONST|FERREIRA|LEROY|OBRA|M[ÓO]VEIS|ELETRO|VIVO|CLARO|TIM|OI\b|INTERNET|FIBRA|TELEFONIA|CELULAR|BANDA LARGA/.test(u)) {
         return "Casa & Contas";
       }
       if (/CINEMA|STREAMING|NETFLIX|SPOTIFY|YOUTUBE|PRIME|DISNEY|LAZER|BAR|SHOW|VIAGEM|PASSEIO|JOGO|ENTRETEN|INGRESSO|PARQUE|HOTEL|POUSADA/.test(u)) {
         return "Lazer & Viagem";
       }
       return sanitizeCategoryName(defaultCat, "Avulsos");
+    }
+
+    function formatCleanItemTitle(rawDesc, fallbackType = "Lançamento") {
+      const s = String(rawDesc || "").trim();
+      if (!s) return fallbackType;
+      const u = s.toUpperCase();
+      if (u.startsWith("ROTATIVO")) return "Rotativo do Cartão";
+      if (u.startsWith("CREDIÁRIO") || u.startsWith("CREDIARIO")) return "Crediário do Cartão";
+      if (u.includes("SAQUE PARCELADO")) return "Saque Parcelado";
+      if (u.includes("SAQUE À VISTA") || u.includes("SAQUE A VISTA")) return "Saque à Vista";
+      if (u.includes("PAGAMENTOS/CRÉDITOS") || u.includes("PAGAMENTOS/CREDITOS")) return "Pagamentos / Créditos da Fatura";
+
+      const noMonthTag = s.replace(/\s*\((?:Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\/\d{4}\)\s*$/i, "").trim();
+      const firstSegment = noMonthTag.split("|")[0].trim();
+      const cleaned = firstSegment.replace(/^\(-\)|^[-–—:"]+|["]+$/g, "").trim();
+      return cleaned || fallbackType;
     }
 
     function classifyDocType(nameOrText) {
@@ -1370,6 +1474,8 @@
     let forceDuplicateImport = false;
     let showAllMonthLaunches = false;
     let showAllCard3Positions = false;
+    let activeLaunchFilter = "all";
+    const expandedCategories = new Set();
 
     function normalizeMonthObj(rawMonth) {
       const cats = emptyCategoryTotals();
@@ -1718,6 +1824,30 @@
       return totals;
     }
 
+    function getCategoryBreakdownItems(catName, mData) {
+      const commitmentsInCat = (state.commitments || []).filter(c => {
+        const cCat = sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa & Contas"));
+        return cCat === catName && Number(c.value || 0) > 0;
+      });
+
+      const logsInCat = (mData.logs || []).filter(l =>
+        ["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type) &&
+        sanitizeCategoryName(l.category, inferCategoryFromDescription(l.desc, "Avulsos")) === catName &&
+        Number(l.amount || 0) > 0
+      );
+
+      return { commitmentsInCat, logsInCat };
+    }
+
+    window.toggleCategoryDrawer = function(catName) {
+      if (expandedCategories.has(catName)) {
+        expandedCategories.delete(catName);
+      } else {
+        expandedCategories.add(catName);
+      }
+      renderAll();
+    };
+
     function isReasonableDocumentMonth(mm, yy) {
       const year = Number(yy);
       const month = Number(mm);
@@ -2014,9 +2144,10 @@
           const val = totals[cat] || 0;
           const pctBudget = (val / baseRef) * 100;
           const pctWeight = totalAll > 0 ? (val / totalAll) * 100 : 0;
-          return { cat, val, pctBudget, pctWeight };
+          const breakdown = getCategoryBreakdownItems(cat, mData);
+          return { cat, val, pctBudget, pctWeight, breakdown };
         })
-        .filter(item => item.val > 0)
+        .filter(item => item.val > 0 || item.breakdown.commitmentsInCat.length > 0)
         .sort((a, b) => b.pctWeight - a.pctWeight);
 
       if (!ordered.length) {
@@ -2045,6 +2176,7 @@
         const isCredit = item.cat === "Cartão: Créditos / Ajustes";
         const isCharge = item.cat === "Cartão: Encargos & Saques";
         const barPct = Math.min(100, item.pctWeight);
+        const isOpen = expandedCategories.has(item.cat);
         const barColor = isCredit
           ? "#0284c7"
           : isCharge
@@ -2059,12 +2191,52 @@
             ? "Encargos / Juros / Saque"
             : `Peso ${item.pctWeight.toFixed(1)}%`;
 
+        const encodedCat = encodeURIComponent(item.cat);
+        const { commitmentsInCat, logsInCat } = item.breakdown;
+
+        const drawerHtml = isOpen
+          ? `
+            <div class="cat-popover-drawer">
+              ${commitmentsInCat.length ? `
+                <div class="drawer-section-title">Compromissos Mensais, Contas e Parcelamentos (${commitmentsInCat.length})</div>
+                ${commitmentsInCat.map(c => `
+                  <div class="drawer-row">
+                    <div>
+                      <strong>${c.name}</strong>
+                      <span class="card-desc"> • ${c.type}${c.installments ? ` (${c.installments}x)` : ""}</span>
+                    </div>
+                    <strong>${fmtBRL(c.value)}/mês</strong>
+                  </div>
+                `).join("")}
+              ` : ""}
+
+              ${logsInCat.length ? `
+                <div class="drawer-section-title">Lançamentos &amp; Compras do Mês (${logsInCat.length})</div>
+                ${logsInCat.map(l => `
+                  <div class="drawer-row">
+                    <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                      <strong>${formatCleanItemTitle(l.desc, item.cat)}</strong>
+                      <span class="card-desc"> • ${l.type === "expense_sicredi" ? "Sicredi" : l.type === "expense_bill" ? "Conta" : "Visa"}</span>
+                    </div>
+                    <strong>${fmtBRL(l.amount)}</strong>
+                  </div>
+                `).join("")}
+              ` : ""}
+
+              ${!commitmentsInCat.length && !logsInCat.length ? `
+                <div class="card-desc">Sem itens detalhados adicionais nesta categoria.</div>
+              ` : ""}
+            </div>
+          `
+          : "";
+
         return `
           <div class="seg-card">
             <div class="cat-top">
-              <div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;">
+                <button type="button" class="arrow-toggle-btn ${isOpen ? "open" : ""}" title="Ver compromissos, contas e parcelamentos" onclick="toggleCategoryDrawer(decodeURIComponent('${encodedCat}'))">${isOpen ? "▴" : "▾"}</button>
                 <strong>${item.cat}</strong>
-                <span class="tag ${isCredit ? "tag-accent" : isCharge ? "tag-danger" : "tag-ok"}" style="margin-left:6px;">${badgeText}</span>
+                <span class="tag ${isCredit ? "tag-accent" : isCharge ? "tag-danger" : "tag-ok"}">${badgeText}</span>
               </div>
               <strong>${fmtBRL(item.val)}</strong>
             </div>
@@ -2075,6 +2247,7 @@
               <span>${item.pctWeight.toFixed(1)}% do peso dos itens do mês</span>
               <span>${item.pctBudget.toFixed(1)}% ${refLabel}</span>
             </div>
+            ${drawerHtml}
           </div>
         `;
       }).join("");
@@ -2114,43 +2287,62 @@
 
     function renderMonthLaunchesCard(mKey, mData) {
       const box = document.getElementById("monthLaunchesBox");
-      const relevantLogs = (mData.logs || []).filter(l =>
+      const baseLogs = (mData.logs || []).filter(l =>
         ["expense_visa", "expense_sicredi", "expense_bill", "extra_income", "extra_highlight"].includes(l.type)
       );
 
-      if (!relevantLogs.length) {
-        box.innerHTML = `<p class="card-desc">Nenhuma despesa ou entrada de 13º/PLR registrada em ${formatMonthShort(mKey)}.</p>`;
+      const filteredLogs = baseLogs.filter(l => {
+        const isHighlight = ["extra_income", "extra_highlight"].includes(l.type);
+        if (activeLaunchFilter === "creditos") {
+          return isHighlight || l.category === "Cartão: Créditos / Ajustes";
+        }
+        if (activeLaunchFilter === "encargos") {
+          return !isHighlight && l.category === "Cartão: Encargos & Saques";
+        }
+        if (activeLaunchFilter === "compras") {
+          return !isHighlight && !["Cartão: Encargos & Saques", "Cartão: Créditos / Ajustes"].includes(l.category);
+        }
+        return true;
+      });
+
+      if (!filteredLogs.length) {
+        box.innerHTML = `<p class="card-desc">Nenhum item neste filtro para ${formatMonthShort(mKey)}.</p>`;
         return;
       }
 
-      const list = showAllMonthLaunches ? relevantLogs.slice().reverse() : relevantLogs.slice().reverse().slice(0, 7);
+      const list = showAllMonthLaunches ? filteredLogs.slice().reverse() : filteredLogs.slice().reverse().slice(0, 6);
       box.innerHTML = list.map(l => {
         const isHighlight = ["extra_income", "extra_highlight"].includes(l.type);
+        const cleanTitle = formatCleanItemTitle(l.desc, isHighlight ? "Entrada Extra" : "Movimentação");
         const catOptions = FAMILY_CATEGORIES.map(c =>
           `<option value="${c}" ${l.category === c ? "selected" : ""}>${c}</option>`
         ).join("");
         const originBadge = isHighlight
           ? `<span class="tag tag-accent">13º / PLR / Extra</span>`
-          : `<span class="tag tag-warn">${l.type === "expense_sicredi" ? "Sicredi" : l.type === "expense_bill" ? "Conta" : "Visa"}</span>`;
+          : l.category === "Cartão: Créditos / Ajustes"
+            ? `<span class="tag tag-accent">Crédito</span>`
+            : l.category === "Cartão: Encargos & Saques"
+              ? `<span class="tag tag-danger">Encargo / Saque</span>`
+              : `<span class="tag tag-ok">${l.type === "expense_sicredi" ? "Sicredi" : l.type === "expense_bill" ? "Conta" : "Visa"}</span>`;
 
         return `
           <div class="compact-entry ${isHighlight ? "highlight-entry" : ""}">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.desc || l.type}</strong>
-              <strong style="color:${isHighlight ? "#0f766e" : "var(--text)"};">${isHighlight ? "+" : ""}${fmtBRL(l.amount)}</strong>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px; flex-wrap:wrap;">
-              ${originBadge}
-              <div style="display:flex; gap:4px; align-items:center;">
-                ${!isHighlight ? `<select class="inline-select" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catOptions}</select>` : ""}
-                <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
-                <button class="btn btn-danger-soft" style="padding:2px 6px; font-size:11px;" title="Excluir lançamento" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="display:flex; align-items:center; gap:7px; min-width:0; flex-wrap:wrap;">
+                ${originBadge}
+                <strong style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cleanTitle}</strong>
               </div>
+              <strong style="font-size:13px; color:${isHighlight || l.category === "Cartão: Créditos / Ajustes" ? "#0f766e" : "var(--text)"};">${isHighlight ? "+" : ""}${fmtBRL(l.amount)}</strong>
+            </div>
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:5px; margin-top:6px; flex-wrap:wrap;">
+              ${!isHighlight ? `<select class="inline-select" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catOptions}</select>` : ""}
+              <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
+              <button class="btn btn-danger-soft" style="padding:2px 7px; font-size:11px;" title="Excluir lançamento" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
             </div>
           </div>
         `;
-      }).join("") + (!showAllMonthLaunches && relevantLogs.length > 7
-        ? `<div class="card-desc" style="margin-top:8px;">Exibindo 7 de ${relevantLogs.length} itens — clique em "Ver Todos".</div>`
+      }).join("") + (!showAllMonthLaunches && filteredLogs.length > 6
+        ? `<div class="card-desc" style="margin-top:6px;">Mostrando 6 de ${filteredLogs.length} itens — clique em "Ver Todos".</div>`
         : "");
     }
 
@@ -2186,7 +2378,7 @@
       const eventRows = divAndReserveLogs.slice().reverse().slice(0, 6).map(l => `
         <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div style="min-width:0;">
-            <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${l.desc || l.type}</div>
+            <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${formatCleanItemTitle(l.desc, "Evento")}</div>
             <div class="card-desc">${l.type === "dividend_received" ? "Provento / JCP" : "Reserva / Liquidez"}</div>
           </div>
           <div style="display:flex; align-items:center; gap:4px;">
@@ -2547,7 +2739,7 @@
         <div class="list-item">
           <div>
             <strong>${c.name}</strong>
-            <div class="card-desc">${sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa & Contas"))} • ${c.type}${c.installments ? ` • Parcela ${c.installments}` : " • Recorrente"}</div>
+            <div class="card-desc">${sanitizeCategoryName(c.category, inferCategoryFromDescription(`${c.name} ${c.type}`, "Casa & Contas"))} • ${c.type}${c.installments ? ` • ${c.installments} parcelas` : " • Mensal"}</div>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
             <strong>${fmtBRL(c.value)}</strong>
@@ -2623,6 +2815,14 @@
         document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
         tab.classList.add("active");
         document.getElementById(`view-${tab.dataset.view}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("[data-lfilter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeLaunchFilter = btn.dataset.lfilter;
+        document.querySelectorAll("[data-lfilter]").forEach(b => b.classList.toggle("active", b === btn));
+        renderAll();
       });
     });
 
