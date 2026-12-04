@@ -105,6 +105,7 @@
       padding: 4px;
       border-radius: 12px;
       border: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .nav-tab {
@@ -167,6 +168,7 @@
     }
 
     .btn:hover { background: var(--surface-soft); }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { opacity: 0.92; background: var(--primary); }
     .btn-accent { background: var(--accent-soft); color: #0f766e; border-color: #99f6e4; }
@@ -332,23 +334,44 @@
       text-transform: uppercase;
       letter-spacing: 0.4px;
       color: var(--muted);
-      margin: 6px 0 4px;
+      margin: 8px 0 4px;
     }
 
     .drawer-section-title:first-child { margin-top: 0; }
 
-    .drawer-row {
+    /* Card 1: cada item em linha própria, valor isolado sem misturar múltiplos valores na mesma linha */
+    .drawer-item-block {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 0;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 0;
       border-bottom: 1px dashed var(--border);
       font-size: 12px;
-      flex-wrap: wrap;
     }
 
-    .drawer-row:last-child { border-bottom: none; }
+    .drawer-item-block:last-child { border-bottom: none; }
+
+    .drawer-item-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .drawer-item-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .drawer-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
     .cat-top {
       display: flex;
@@ -484,17 +507,17 @@
     .filter-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
     .filter-pill {
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--muted);
-      padding: 4px 9px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -507,7 +530,7 @@
 
     .inline-select {
       width: auto !important;
-      padding: 3px 6px !important;
+      padding: 4px 8px !important;
       font-size: 11px !important;
       border-radius: 7px !important;
     }
@@ -625,7 +648,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.29</span>
+            <span class="pill-version">v3.30</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -855,7 +878,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">1. Segregação por Peso &amp; Natureza (<span id="catMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc" id="catConcentrationSummary">Clique na seta (▾) para abrir a lista suspensa e realocar compras entre categorias</p>
+              <p class="card-desc" id="catConcentrationSummary">Clique na seta (▾) para abrir a lista e realocar compras entre categorias</p>
             </div>
             <span class="tag tag-warn" id="catAttentionTag">Pesos do Mês</span>
           </div>
@@ -879,9 +902,10 @@
               <h2 class="card-title">3. Carteira &amp; Proventos (<span id="assetsMonthLabel">Dez/2026</span>)</h2>
               <p class="card-desc">Posições por % / valor ao lado de dividendos, JCP e aportes</p>
             </div>
-            <div style="display:flex; align-items:center; gap:6px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span class="tag tag-ok" id="monthDividendsBadge">Proventos: R$ 0,00</span>
-              <button class="btn" id="toggleCard3PositionsBtn" style="padding:4px 9px; font-size:11px;">Ver Todos</button>
+              <button type="button" class="btn" id="filterPaidInMonthBtn" style="padding:4px 9px; font-size:11px;">Pagaram no Mês</button>
+              <button type="button" class="btn" id="toggleCard3PositionsBtn" style="padding:4px 9px; font-size:11px;">Ver Todos</button>
             </div>
           </div>
           <div id="monthAssetsDividendsBox"></div>
@@ -936,22 +960,33 @@
               </select>
             </label>
             <span class="card-desc" id="quotesTimestamp">Cotações: aguardando atualização</span>
-            <button class="btn" id="resetBaseQuotesBtn" title="Restaurar cotações ao valor original importado">Restaurar Base</button>
-            <button class="btn btn-accent" id="refreshQuotesBtn">Atualizar Cotações (Mercado)</button>
+            <button type="button" class="btn btn-primary" id="openAssetSelectorBtn">+ Selecionar / Adicionar Ativo</button>
+            <button type="button" class="btn" id="resetBaseQuotesBtn" title="Restaurar cotações ao valor original importado">Restaurar Base</button>
+            <button type="button" class="btn btn-accent" id="refreshQuotesBtn">Atualizar Cotações (Google / B3)</button>
           </div>
+        </div>
+
+        <!-- ABAS DE CLASSES DE INVESTIMENTO -->
+        <div class="filter-pills" id="assetClassTabs" style="margin-bottom:14px;">
+          <button type="button" class="filter-pill active" data-aclass="ALL">Todos</button>
+          <button type="button" class="filter-pill" data-aclass="ACOES">Ações</button>
+          <button type="button" class="filter-pill" data-aclass="FIIS">FIIs</button>
+          <button type="button" class="filter-pill" data-aclass="CRIPTO">Cripto</button>
+          <button type="button" class="filter-pill" data-aclass="RF">Renda Fixa</button>
+          <button type="button" class="filter-pill" data-aclass="INTL">ETF / Exterior</button>
         </div>
 
         <div class="mini-grid" style="margin-bottom:14px;">
           <div class="mini-box">
-            <div class="mini-label">Renda Variável (BR)</div>
+            <div class="mini-label">Ações (BR)</div>
             <div class="mini-val" id="b3RvBrVal">R$ 0,00</div>
           </div>
           <div class="mini-box">
-            <div class="mini-label">Renda Fixa (B3 / Selic)</div>
+            <div class="mini-label">FIIs &amp; Renda Fixa</div>
             <div class="mini-val" id="b3RvRfVal">R$ 0,00</div>
           </div>
           <div class="mini-box">
-            <div class="mini-label">Internacional (B3)</div>
+            <div class="mini-label">Cripto &amp; Exterior</div>
             <div class="mini-val" id="b3IntlVal">R$ 0,00</div>
           </div>
           <div class="mini-box">
@@ -982,6 +1017,65 @@
     </section>
   </main>
 
+  <!-- MODAL 0: SELECIONAR / ADICIONAR ATIVO (TODOS OS TIPOS) -->
+  <div class="modal-backdrop" id="assetSelectorModal">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Selecionar ou Cadastrar Ativo (Todos os Tipos)</h3>
+          <p class="card-desc">Escolha um ativo do catálogo (Ações, FIIs, Cripto, Renda Fixa, ETF/Exterior) ou informe um ticker personalizado</p>
+        </div>
+        <button type="button" class="btn" data-close="assetSelectorModal">✕</button>
+      </div>
+      <form id="assetSelectorForm">
+        <div class="form-grid">
+          <div>
+            <label>Tipo de Investimento</label>
+            <select id="selAssetClass">
+              <option value="ACOES">Ação (B3)</option>
+              <option value="FIIS">FII (Fundo Imobiliário)</option>
+              <option value="CRIPTO">Criptomoeda (Ex.: BTC, ETH, SOL)</option>
+              <option value="RF">Renda Fixa (Tesouro / CDB / CRI / LCI)</option>
+              <option value="INTL">ETF / Exterior / BDR</option>
+            </select>
+          </div>
+          <div>
+            <label>Selecionar Ativo Sugerido</label>
+            <select id="selCatalogAsset"></select>
+          </div>
+          <div>
+            <label>Código / Ticker / Nome</label>
+            <input type="text" id="selCustomTicker" placeholder="Ex.: TAEE4, KNCR11, BTC, CDB-110" required />
+          </div>
+          <div>
+            <label>Quantidade</label>
+            <input type="number" step="any" id="selAssetQty" value="1" required />
+          </div>
+          <div>
+            <label>Preço Médio / Custo Unitário (R$)</label>
+            <input type="number" step="any" id="selAssetAvg" value="0" required />
+          </div>
+          <div>
+            <label>Cotação Atual (R$)</label>
+            <input type="number" step="any" id="selAssetPrice" value="0" required />
+          </div>
+          <div>
+            <label>Dividend Yield Anual Est. (% a.a.)</label>
+            <input type="number" step="0.1" id="selAssetDy" value="8.0" />
+          </div>
+          <div>
+            <label>Segmento</label>
+            <input type="text" id="selAssetSegment" value="Ação B3" />
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" data-close="assetSelectorModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar na Carteira</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL 1: NOVO LANÇAMENTO -->
   <div class="modal-backdrop" id="launchModal">
     <div class="modal">
@@ -1002,7 +1096,7 @@
               <option value="reserve_selic">Aporte Reserva — Tesouro Selic</option>
               <option value="reserve_cdb">Aporte Reserva — CDB</option>
               <option value="reserve_cash">Aporte Reserva — Caixa</option>
-              <option value="asset_buy">Compra de Ativo (Ação / FII / ETF)</option>
+              <option value="asset_buy">Compra de Ativo (Ação / FII / Cripto / RF / ETF)</option>
             </select>
           </div>
           <div id="categorySelectWrap">
@@ -1030,8 +1124,8 @@
             <input type="number" step="0.01" id="launchAmount" required />
           </div>
           <div>
-            <label>Estabelecimento / Descrição</label>
-            <input type="text" id="launchDesc" placeholder="Ex.: Drogaria, Escola, Financiamento, Supermercado..." />
+            <label>Estabelecimento / Descrição / Ticker</label>
+            <input type="text" id="launchDesc" placeholder="Ex.: TAEE4, Drogaria, Escola, Supermercado..." />
           </div>
         </div>
         <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
@@ -1249,8 +1343,9 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v329";
+    const STORAGE_KEY = "pi_planejamento_integrado_v330";
     const LEGACY_STORAGE_KEYS = [
+      "pi_planejamento_integrado_v329",
       "pi_planejamento_integrado_v328",
       "pi_planejamento_integrado_v327",
       "pi_planejamento_integrado_v326",
@@ -1314,25 +1409,51 @@
     };
 
     const ASSET_CATALOG = {
-      KNCR11: { assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.145, usdSens: -0.2, govSens: -0.2, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
-      CMIG4: { assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.115, usdSens: -0.3, govSens: -0.8, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
-      SNCI11: { assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.135, usdSens: -0.2, govSens: -0.2, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
-      MXRF11: { assetClass: "RF", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.122, usdSens: -0.2, govSens: -0.2, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
-      ITUB4: { assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", dy: 0.068, usdSens: -0.3, govSens: -0.4, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
-      BBSE3: { assetClass: "RV", segment: "Seguros", pillar: "BESST — Seguros", dy: 0.105, usdSens: -0.2, govSens: -0.5, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
-      TAEE4: { assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.088, usdSens: -0.2, govSens: -0.6, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
-      ITSA4: { assetClass: "RV", segment: "Holding", pillar: "BESST — Bancos", dy: 0.082, usdSens: -0.3, govSens: -0.4, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
-      KLBN4: { assetClass: "RV", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", dy: 0.072, usdSens: 0.8, govSens: -0.2, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
-      HGBS11: { assetClass: "RV", segment: "FII Shoppings", pillar: "Renda Imobiliária", dy: 0.092, usdSens: -0.2, govSens: -0.2, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
-      ISAE4: { assetClass: "RV", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.075, usdSens: -0.2, govSens: -0.6, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
-      BBAS3: { assetClass: "RV", segment: "Bancos", pillar: "BESST — Bancos", dy: 0.095, usdSens: -0.4, govSens: -0.8, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
-      CSMG3: { assetClass: "RV", segment: "Água e Saneamento", pillar: "BESST — Saneamento", dy: 0.065, usdSens: -0.2, govSens: -0.7, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
-      ABEV3: { assetClass: "RV", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", dy: 0.062, usdSens: -0.4, govSens: -0.2, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
-      PETR4: { assetClass: "RV", segment: "Petróleo e Gás", pillar: "Commodities / Energia", dy: 0.110, usdSens: 0.7, govSens: -0.8, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
-      UNIP6: { assetClass: "RV", segment: "Químicos Diversos", pillar: "Cíclico Industrial", dy: 0.120, usdSens: 0.6, govSens: -0.3, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
-      VIVT3: { assetClass: "RV", segment: "Telefonia", pillar: "BESST — Telecom", dy: 0.078, usdSens: -0.2, govSens: -0.3, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
-      GPUS11: { assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 }
+      // Ações
+      TAEE4: { assetClass: "ACOES", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.088, usdSens: -0.2, govSens: -0.6, moat: "Receitas previsíveis de transmissão de energia com RAP", buffettScore: 86 },
+      ITUB4: { assetClass: "ACOES", segment: "Bancos", pillar: "BESST — Bancos", dy: 0.068, usdSens: -0.3, govSens: -0.4, moat: "Escala bancária, ROE consistente e liderança em varejo/empresas", buffettScore: 92 },
+      BBSE3: { assetClass: "ACOES", segment: "Seguros", pillar: "BESST — Seguros", dy: 0.105, usdSens: -0.2, govSens: -0.5, moat: "Distribuição via rede BB com alta eficiência de capital", buffettScore: 90 },
+      ITSA4: { assetClass: "ACOES", segment: "Holding", pillar: "BESST — Bancos", dy: 0.082, usdSens: -0.3, govSens: -0.4, moat: "Exposição diversificada a financeiro, energia e saneamento", buffettScore: 84 },
+      CMIG4: { assetClass: "ACOES", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.115, usdSens: -0.3, govSens: -0.8, moat: "Concessões de distribuição/geração em MG e foco em dividendos", buffettScore: 80 },
+      KLBN4: { assetClass: "ACOES", segment: "Papel e Celulose", pillar: "Cíclico / Celulose", dy: 0.072, usdSens: 0.8, govSens: -0.2, moat: "Integração florestal e contratos de longo prazo em embalagens", buffettScore: 77 },
+      ISAE4: { assetClass: "ACOES", segment: "Energia Elétrica", pillar: "BESST — Energia", dy: 0.075, usdSens: -0.2, govSens: -0.6, moat: "Transmissão elétrica com previsibilidade regulatória", buffettScore: 83 },
+      BBAS3: { assetClass: "ACOES", segment: "Bancos", pillar: "BESST — Bancos", dy: 0.095, usdSens: -0.4, govSens: -0.8, moat: "Capilaridade nacional e forte presença no agronegócio", buffettScore: 82 },
+      CSMG3: { assetClass: "ACOES", segment: "Água e Saneamento", pillar: "BESST — Saneamento", dy: 0.065, usdSens: -0.2, govSens: -0.7, moat: "Serviço essencial de saneamento em Minas Gerais", buffettScore: 79 },
+      ABEV3: { assetClass: "ACOES", segment: "Consumo não Cíclico", pillar: "Consumo Essencial", dy: 0.062, usdSens: -0.4, govSens: -0.2, moat: "Marcas líderes em bebidas e rede logística capilarizada", buffettScore: 81 },
+      PETR4: { assetClass: "ACOES", segment: "Petróleo e Gás", pillar: "Commodities / Energia", dy: 0.110, usdSens: 0.7, govSens: -0.8, moat: "Reservas do pré-sal com baixo custo de extração", buffettScore: 75 },
+      UNIP6: { assetClass: "ACOES", segment: "Químicos Diversos", pillar: "Cíclico Industrial", dy: 0.120, usdSens: 0.6, govSens: -0.3, moat: "Liderança regional em cloro, soda e PVC", buffettScore: 73 },
+      VIVT3: { assetClass: "ACOES", segment: "Telefonia", pillar: "BESST — Telecom", dy: 0.078, usdSens: -0.2, govSens: -0.3, moat: "Base de clientes líder e forte geração de caixa em fibra/móvel", buffettScore: 85 },
+      // FIIs
+      KNCR11: { assetClass: "FIIS", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.145, usdSens: -0.2, govSens: -0.2, moat: "Gestão consolidada e lastro em CRIs high grade", buffettScore: 78 },
+      SNCI11: { assetClass: "FIIS", segment: "FII Papéis", pillar: "Renda Imobiliária", dy: 0.135, usdSens: -0.2, govSens: -0.2, moat: "Carteira de CRIs indexados com distribuição recorrente", buffettScore: 74 },
+      MXRF11: { assetClass: "FIIS", segment: "FII Híbrido / Papel", pillar: "Renda Imobiliária", dy: 0.122, usdSens: -0.2, govSens: -0.2, moat: "Alta pulverização de cotistas e liquidez elevada", buffettScore: 76 },
+      HGBS11: { assetClass: "FIIS", segment: "FII Shoppings", pillar: "Renda Imobiliária", dy: 0.092, usdSens: -0.2, govSens: -0.2, moat: "Portfólio relevante de shoppings dominantes", buffettScore: 81 },
+      XPLG11: { assetClass: "FIIS", segment: "FII Logística", pillar: "Renda Imobiliária", dy: 0.095, usdSens: -0.2, govSens: -0.2, moat: "Galpões logísticos em praças estratégicas", buffettScore: 80 },
+      // Cripto
+      BTC: { assetClass: "CRIPTO", segment: "Bitcoin", pillar: "Reserva Digital", dy: 0.0, usdSens: 0.8, govSens: 0.2, moat: "Escassez programada e rede descentralizada de maior liquidez", buffettScore: 80 },
+      ETH: { assetClass: "CRIPTO", segment: "Ethereum", pillar: "Smart Contracts", dy: 0.025, usdSens: 0.8, govSens: 0.1, moat: "Principal rede de contratos inteligentes e tokenização", buffettScore: 76 },
+      SOL: { assetClass: "CRIPTO", segment: "Solana", pillar: "Alta Performance", dy: 0.04, usdSens: 0.8, govSens: 0.0, moat: "Alta vazão e taxas baixas para aplicações on-chain", buffettScore: 75 },
+      // Renda Fixa
+      "TESOURO-SELIC": { assetClass: "RF", segment: "Tesouro Direto", pillar: "Liquidez / Pós-fixado", dy: 0.105, usdSens: -0.1, govSens: -0.2, moat: "Soberania nacional e liquidez diária", buffettScore: 90 },
+      "CDB-LIQ": { assetClass: "RF", segment: "CDB Pós-fixado", pillar: "Renda Fixa", dy: 0.108, usdSens: -0.1, govSens: -0.2, moat: "Rentabilidade atrelada ao CDI com liquidez", buffettScore: 82 },
+      // ETF / Exterior
+      GPUS11: { assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 },
+      IVVB11: { assetClass: "INTL", segment: "ETF S&P 500 (B3)", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Réplica do S&P 500 negociada na B3 em reais", buffettScore: 88 }
     };
+
+    function cloneStateSafe(obj) {
+      if (typeof structuredClone === "function") return structuredClone(obj);
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function normalizeTicker(rawTicker) {
+      let t = String(rawTicker || "").trim().toUpperCase();
+      if (!t) return "";
+      if (/^[A-Z]{4}(?:3|4|5|6|11)F$/.test(t)) {
+        t = t.slice(0, -1);
+      }
+      return t;
+    }
 
     function sanitizeCategoryName(cat, fallback = "Avulsos") {
       if (FAMILY_CATEGORIES.includes(cat)) return cat;
@@ -1560,7 +1681,7 @@
           } catch {}
         }
       }
-      return structuredClone(CLEAN_STATE);
+      return cloneStateSafe(CLEAN_STATE);
     }
 
     let state = loadInitialLocalState();
@@ -1575,6 +1696,8 @@
     let forceDuplicateImport = false;
     let showAllMonthLaunches = false;
     let showAllCard3Positions = false;
+    let onlyPaidInMonthCard3 = false;
+    let activeAssetClassTab = "ALL";
     let activeCard4Filter = "all";
     const expandedCategories = new Set();
 
@@ -1616,7 +1739,7 @@
     }
 
     function normalizeImportedState(parsed) {
-      const base = structuredClone(CLEAN_STATE);
+      const base = cloneStateSafe(CLEAN_STATE);
       const monthsObj = {};
       if (parsed && parsed.months && typeof parsed.months === "object") {
         for (const [k, v] of Object.entries(parsed.months)) {
@@ -1645,8 +1768,11 @@
         ? parsed.assets.map(a => {
             const p = Number(a.price || 0);
             const bp = Number(a.basePrice || p || 0);
+            const t = normalizeTicker(a.ticker);
             return {
               ...a,
+              ticker: t,
+              assetClass: mapToCanonicalAssetClass(a.assetClass, t, a.segment, a.pillar),
               price: p,
               basePrice: bp
             };
@@ -1678,6 +1804,27 @@
         assets,
         months: monthsObj
       };
+    }
+
+    function mapToCanonicalAssetClass(rawClass, ticker, segment = "", pillar = "") {
+      const c = String(rawClass || "").toUpperCase();
+      const segU = String(segment || "").toUpperCase();
+      const pilU = String(pillar || "").toUpperCase();
+      const t = normalizeTicker(ticker);
+
+      if (c === "CRIPTO" || c === "CRYPTO" || ["BTC", "ETH", "SOL", "ADA", "XRP", "USDT", "USDC"].includes(t) || segU.includes("CRIPTO") || segU.includes("BITCOIN")) {
+        return "CRIPTO";
+      }
+      if (c === "INTL" || c === "EXTERIOR" || ["GPUS11", "IVVB11", "NASD11", "WRLD11", "SPXI11"].includes(t) || pilU.includes("GLOBAL") || segU.includes("S&P 500") || segU.includes("EXTERIOR")) {
+        return "INTL";
+      }
+      if (c === "FIIS" || c === "FII" || t.endsWith("11") || segU.includes("FII")) {
+        return "FIIS";
+      }
+      if (c === "RF" || c === "RENDA_FIXA" || t.startsWith("TESOURO") || t.startsWith("CDB") || segU.includes("TESOURO") || segU.includes("CDB") || segU.includes("RENDA FIXA")) {
+        return "RF";
+      }
+      return "ACOES";
     }
 
     function saveState(syncCloud = true) {
@@ -1922,7 +2069,7 @@
       return `${names[(m - 1 + 12) % 12]}/${y}`;
     }
 
-    function getMonthCategoryTotals(mData) {
+    function getMonthCategoryTotals(mData, refMonth) {
       const totals = emptyCategoryTotals();
       for (const c of FAMILY_CATEGORIES) {
         totals[c] = Number(mData.categories?.[c] || 0);
@@ -1930,7 +2077,7 @@
       for (const comm of state.commitments || []) {
         const val = Number(comm.value || 0);
         if (val <= 0) continue;
-        const info = getCommitmentInstallmentInfo(comm, state.selectedMonth);
+        const info = getCommitmentInstallmentInfo(comm, refMonth);
         if (!info.isActive) continue;
         const cat = sanitizeCategoryName(comm.category, getLearnedCategory(`${comm.name} ${comm.type}`, "Casa & Contas").category);
         totals[cat] = Number((totals[cat] + val).toFixed(2));
@@ -1938,10 +2085,10 @@
       return totals;
     }
 
-    function getCategoryBreakdownItems(catName, mData) {
+    function getCategoryBreakdownItems(catName, mData, refMonth) {
       const commitmentsInCat = (state.commitments || []).filter(c => {
         const cCat = sanitizeCategoryName(c.category, getLearnedCategory(`${c.name} ${c.type}`, "Casa & Contas").category);
-        const info = getCommitmentInstallmentInfo(c, state.selectedMonth);
+        const info = getCommitmentInstallmentInfo(c, refMonth);
         return cCat === catName && Number(c.value || 0) > 0 && info.isActive;
       });
 
@@ -2066,25 +2213,22 @@
     }
 
     function getAssetClass(asset) {
-      if (asset.assetClass) return asset.assetClass;
-      if (asset.ticker === "GPUS11" || String(asset.pillar || "").toLowerCase().includes("global")) return "INTL";
-      if (String(asset.segment || "").toLowerCase().includes("fii")) return "RF";
-      return "RV";
+      return mapToCanonicalAssetClass(asset.assetClass, asset.ticker, asset.segment, asset.pillar);
     }
 
     function getPortfolioBreakdown() {
-      let rvBr = 0;
-      let rvRf = 0;
-      let intl = 0;
+      let acoesVal = 0;
+      let fiisAndRfVal = 0;
+      let criptoAndIntlVal = 0;
       for (const a of state.assets) {
         const val = Number(a.qty || 0) * Number(a.price || 0);
         const cls = getAssetClass(a);
-        if (cls === "INTL") intl += val;
-        else if (cls === "RF") rvRf += val;
-        else rvBr += val;
+        if (cls === "ACOES") acoesVal += val;
+        else if (cls === "FIIS" || cls === "RF") fiisAndRfVal += val;
+        else criptoAndIntlVal += val;
       }
-      const total = rvBr + rvRf + intl;
-      return { rvBr, rvRf, intl, total };
+      const total = acoesVal + fiisAndRfVal + criptoAndIntlVal;
+      return { rvBr: acoesVal, rvRf: fiisAndRfVal, intl: criptoAndIntlVal, total };
     }
 
     function getEstimatedMonthlyDividends() {
@@ -2162,14 +2306,15 @@
       const portfolioSum = rawList.reduce((acc, item) => acc + item.val, 0) || breakdown.total;
 
       return rawList.map(a => {
+        const assetClass = getAssetClass(a);
         const pct = portfolioSum > 0 ? (a.val / portfolioSum) * 100 : 0;
         const dy = Number(a.dy || 0);
         const dpa = a.effectivePrice * dy;
         const ceilingPrice = dy > 0 ? dpa / 0.06 : 0;
         const underCap = capPct >= 100 ? true : (pct < capPct);
-        const underCeiling = ceilingPrice <= 0 ? (a.ticker === "GPUS11") : (a.effectivePrice <= ceilingPrice);
+        const underCeiling = ceilingPrice <= 0 ? (["INTL", "CRIPTO", "RF"].includes(assetClass)) : (a.effectivePrice <= ceilingPrice);
         const goodQuality = Number(a.buffettScore || 0) >= 75;
-        const eligible = underCap && underCeiling && goodQuality && (dy >= 0.05 || a.ticker === "GPUS11");
+        const eligible = underCap && underCeiling && goodQuality && (dy >= 0.05 || ["INTL", "CRIPTO", "RF"].includes(assetClass));
 
         const discountPct = ceilingPrice > 0 ? ((ceilingPrice - a.effectivePrice) / ceilingPrice) * 100 : 0;
         const capRoomPct = capPct >= 100 ? 10 : Math.max(0, capPct - pct);
@@ -2190,12 +2335,12 @@
         } else if (!goodQuality) {
           note = `Score Buffett (${a.buffettScore}/100) abaixo do critério mínimo — acompanhar fundamentos.`;
         } else {
-          note = `${a.moat} • ${a.adj.label} • Preço teto ${fmtBRL(ceilingPrice)} (Buffett ${a.buffettScore}/100).`;
+          note = `${a.moat || "Ativo qualificado"} • ${a.adj.label}${ceilingPrice > 0 ? ` • Preço teto ${fmtBRL(ceilingPrice)}` : ""} (Buffett ${a.buffettScore || 78}/100).`;
         }
 
         return {
           ...a,
-          assetClass: getAssetClass(a),
+          assetClass,
           pct,
           ceilingPrice,
           eligible,
@@ -2211,7 +2356,7 @@
       const box = document.getElementById("topThreeAssetsBox");
       if (!box) return;
       if (!enriched.length) {
-        box.innerHTML = `<div class="card-desc">Importe um extrato ou movimentação/posição da B3 para ver os 3 principais candidatos ao próximo aporte.</div>`;
+        box.innerHTML = `<div class="card-desc">Importe um extrato ou selecione ativos na aba Carteira Buffett/Barsi para ver os 3 principais candidatos.</div>`;
         return;
       }
 
@@ -2243,14 +2388,14 @@
       `).join("");
     }
 
-    /* CARD 1 — MANTIDO INTACTO CONFORME APROVADO */
+    /* CARD 1 — LINHAS VERTICAIS LIMPAS, SEM MÚLTIPLOS VALORES MISTURADOS NA MESMA LINHA */
     function renderCategoryConcentration(mKey, mData, receitaLiquidaMes, gastosMes) {
       const listEl = document.getElementById("categoryBarsList");
       const summaryEl = document.getElementById("catConcentrationSummary");
       const tagEl = document.getElementById("catAttentionTag");
       document.getElementById("catMonthLabel").textContent = formatMonthShort(mKey);
 
-      const totals = getMonthCategoryTotals(mData);
+      const totals = getMonthCategoryTotals(mData, mKey);
       const totalAll = Object.values(totals).reduce((a, b) => a + b, 0);
       const baseRef = receitaLiquidaMes > 0 ? receitaLiquidaMes : Math.max(totalAll, gastosMes, 1);
       const refLabel = receitaLiquidaMes > 0 ? "da renda líquida" : "do volume do mês";
@@ -2260,7 +2405,7 @@
           const val = totals[cat] || 0;
           const pctBudget = (val / baseRef) * 100;
           const pctWeight = totalAll > 0 ? (val / totalAll) * 100 : 0;
-          const breakdown = getCategoryBreakdownItems(cat, mData);
+          const breakdown = getCategoryBreakdownItems(cat, mData, mKey);
           return { cat, val, pctBudget, pctWeight, breakdown };
         })
         .filter(item => item.val > 0 || item.breakdown.commitmentsInCat.length > 0)
@@ -2318,12 +2463,10 @@
                 ${commitmentsInCat.map(c => {
                   const inst = getCommitmentInstallmentInfo(c, mKey);
                   return `
-                    <div class="drawer-row">
-                      <div>
-                        <strong>${c.name}</strong>
-                        <span class="card-desc"> • ${c.type} (${inst.summaryText})</span>
-                      </div>
-                      <strong>${fmtBRL(c.value)}/mês</strong>
+                    <div class="drawer-item-block">
+                      <div class="drawer-item-title">${c.name}</div>
+                      <div class="card-desc" style="margin:0;">${c.type} • ${inst.summaryText}</div>
+                      <div class="drawer-item-val">${fmtBRL(c.value)}/mês</div>
                     </div>
                   `;
                 }).join("")}
@@ -2337,13 +2480,13 @@
                     `<option value="${c}" ${l.category === c ? "selected" : ""}>Realocar: ${c}</option>`
                   ).join("");
                   return `
-                    <div class="drawer-row">
-                      <div style="min-width:0; flex:1;">
-                        ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span> ` : ""}
-                        <strong>${exact.descStr}</strong>
+                    <div class="drawer-item-block">
+                      <div class="drawer-item-title">
+                        ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span>` : ""}
+                        <span>${exact.descStr}</span>
                       </div>
-                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <strong>${fmtBRL(l.amount)}</strong>
+                      <div class="drawer-item-val">${fmtBRL(l.amount)}</div>
+                      <div class="drawer-item-actions">
                         <select class="inline-select" title="Realocar para outra categoria" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catSel}</select>
                       </div>
                     </div>
@@ -2467,41 +2610,74 @@
         : "");
     }
 
+    /* CARD 3 — CARTEIRA & PROVENTOS COM FILTRO "PAGARAM NO MÊS" */
+    function getPaidTickersInMonth(mData) {
+      const paid = new Map();
+      const divLogs = (mData.logs || []).filter(l => l.type === "dividend_received");
+      for (const l of divLogs) {
+        const t = normalizeTicker(l.ticker || extractTickerFromText(l.desc) || l.desc);
+        const amt = Number(l.amount || 0);
+        if (t) {
+          paid.set(t, Number(((paid.get(t) || 0) + amt).toFixed(2)));
+        }
+      }
+      return { paid, divLogs };
+    }
+
     function renderMonthAssetsDividendsCard(mKey, mData) {
       const box = document.getElementById("monthAssetsDividendsBox");
       const badge = document.getElementById("monthDividendsBadge");
+      const paidBtn = document.getElementById("filterPaidInMonthBtn");
+      if (paidBtn) {
+        paidBtn.classList.toggle("active", onlyPaidInMonthCard3);
+      }
 
+      const { paid, divLogs } = getPaidTickersInMonth(mData);
       const divAndReserveLogs = (mData.logs || []).filter(l =>
-        ["dividend_received", "reserve_selic", "reserve_cdb", "reserve_cash", "cdb_redeem", "b3_selic_sync"].includes(l.type)
+        onlyPaidInMonthCard3
+          ? l.type === "dividend_received"
+          : ["dividend_received", "reserve_selic", "reserve_cdb", "reserve_cash", "cdb_redeem", "b3_selic_sync"].includes(l.type)
       );
-      const divTotal = (mData.logs || [])
-        .filter(l => l.type === "dividend_received")
-        .reduce((acc, l) => acc + Number(l.amount || 0), 0);
 
+      const divTotal = divLogs.reduce((acc, l) => acc + Number(l.amount || 0), 0);
       badge.textContent = `Proventos: ${fmtBRL(divTotal)}`;
 
-      const enriched = evaluatePortfolioAssets().sort((a, b) => b.val - a.val);
+      let enriched = evaluatePortfolioAssets().sort((a, b) => b.val - a.val);
+      if (onlyPaidInMonthCard3) {
+        if (paid.size > 0) {
+          enriched = enriched.filter(a => paid.has(a.ticker));
+        } else {
+          // Caso o usuário tenha lançado provento sem ticker explícito, exibe ativos com DY > 0 como referência
+          enriched = enriched.filter(a => Number(a.dy || 0) > 0);
+        }
+      }
+
       const visiblePositions = showAllCard3Positions ? enriched : enriched.slice(0, 6);
 
-      const assetRows = visiblePositions.map(a => `
-        <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="min-width:0;">
-            <strong>${a.ticker}</strong>
-            <span class="tag tag-ok" style="margin-left:4px;">${a.pct.toFixed(1)}%</span>
-            <div class="card-desc">${Number(a.qty || 0)} un. • Cot. ${fmtBRL(a.effectivePrice)}</div>
-          </div>
-          <div style="text-align:right;">
-            <strong>${fmtBRL(a.val)}</strong>
-          </div>
-        </div>
-      `);
-
-      const eventRows = divAndReserveLogs.slice().reverse().slice(0, 6).map(l => {
-        const exact = formatExactExtractDisplay(l.desc, l.txDate);
+      const assetRows = visiblePositions.map(a => {
+        const paidInM = paid.get(a.ticker);
         return `
           <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div style="min-width:0;">
-              <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${exact.descStr}</div>
+              <strong>${a.ticker}</strong>
+              <span class="tag tag-ok" style="margin-left:4px;">${a.pct.toFixed(1)}%</span>
+              ${paidInM ? `<span class="tag tag-accent" style="margin-left:4px;">Pagou ${fmtBRL(paidInM)}</span>` : ""}
+              <div class="card-desc">${Number(a.qty || 0)} un. • Cot. ${fmtBRL(a.effectivePrice)}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong>${fmtBRL(a.val)}</strong>
+            </div>
+          </div>
+        `;
+      });
+
+      const eventRows = divAndReserveLogs.slice().reverse().slice(0, 6).map(l => {
+        const exact = formatExactExtractDisplay(l.desc, l.txDate);
+        const tTag = l.ticker ? `<span class="tag tag-accent" style="margin-right:4px;">${l.ticker}</span>` : "";
+        return `
+          <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${tTag}${exact.descStr}</div>
               <div class="card-desc">${l.type === "dividend_received" ? "Provento / JCP" : "Reserva / Liquidez"}</div>
             </div>
             <div style="display:flex; align-items:center; gap:4px;">
@@ -2513,20 +2689,22 @@
       });
 
       if (!assetRows.length && !eventRows.length) {
-        box.innerHTML = `<p class="card-desc">Sem posições, aportes ou proventos registrados em ${formatMonthShort(mKey)}.</p>`;
+        box.innerHTML = `<p class="card-desc">${onlyPaidInMonthCard3
+          ? `Nenhum ativo com pagamento registrado em ${formatMonthShort(mKey)}.`
+          : `Sem posições, aportes ou proventos registrados em ${formatMonthShort(mKey)}.`}</p>`;
         return;
       }
 
       box.innerHTML = `
         <div class="card3-split">
           <div class="card3-col">
-            <strong style="font-size:12px;">Posições (% e Valor)</strong>
+            <strong style="font-size:12px;">${onlyPaidInMonthCard3 ? `Ativos que Pagaram (${formatMonthShort(mKey)})` : "Posições (% e Valor)"}</strong>
             <div style="margin-top:6px;">
-              ${assetRows.length ? assetRows.join("") : `<div class="card-desc">Sem ativos cadastrados.</div>`}
+              ${assetRows.length ? assetRows.join("") : `<div class="card-desc">Nenhum ativo correspondente.</div>`}
             </div>
           </div>
           <div class="card3-col">
-            <strong style="font-size:12px;">Proventos &amp; Aportes (${formatMonthShort(mKey)})</strong>
+            <strong style="font-size:12px;">${onlyPaidInMonthCard3 ? `Proventos Pagos (${formatMonthShort(mKey)})` : `Proventos & Aportes (${formatMonthShort(mKey)})`}</strong>
             <div style="margin-top:6px;">
               ${eventRows.length ? eventRows.join("") : `<div class="card-desc">Sem eventos no mês.</div>`}
             </div>
@@ -2694,8 +2872,16 @@
       const opts = FAMILY_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
       const lCat = document.getElementById("launchCategory");
       const cCat = document.getElementById("commCategory");
-      if (lCat && !lCat.innerHTML) lCat.innerHTML = opts;
-      if (cCat && !cCat.innerHTML) cCat.innerHTML = opts;
+      if (lCat) {
+        const prev = lCat.value;
+        lCat.innerHTML = opts;
+        if (prev && FAMILY_CATEGORIES.includes(prev)) lCat.value = prev;
+      }
+      if (cCat) {
+        const prev = cCat.value;
+        cCat.innerHTML = opts;
+        if (prev && FAMILY_CATEGORIES.includes(prev)) cCat.value = prev;
+      }
     }
 
     function renderAll() {
@@ -2739,7 +2925,7 @@
       document.getElementById("kpiMonthName").textContent = formatMonthShort(mKey);
 
       document.getElementById("kpiPatrimonio").textContent = fmtBRL(totalPatrimony);
-      document.getElementById("kpiPatrimonioSub").textContent = `B3 ${fmtBRL(rvTotal)} + Liquidez ${fmtBRL(liqTotal)}`;
+      document.getElementById("kpiPatrimonioSub").textContent = `Carteira ${fmtBRL(rvTotal)} + Liquidez ${fmtBRL(liqTotal)}`;
 
       const saldoEl = document.getElementById("kpiSaldoMes");
       saldoEl.textContent = fmtBRL(saldoLivre);
@@ -2783,6 +2969,10 @@
 
       document.querySelectorAll("[data-const]").forEach(btn => {
         btn.classList.toggle("active", Number(btn.dataset.const) === Number(state.projection.constancy));
+      });
+
+      document.querySelectorAll("[data-aclass]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.aclass === activeAssetClassTab);
       });
 
       document.getElementById("radarBanner").innerHTML = `
@@ -2984,7 +3174,6 @@
       }
       asset[field] = Number(parsed.toFixed(2));
       if (field === "price") {
-        asset.basePrice = asset.price;
         const now = new Date();
         state.quotesUpdatedAt = `Manual (${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })})`;
       }
@@ -2998,12 +3187,20 @@
       const tbody = document.getElementById("portfolioBody");
       document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
 
-      if (!enriched.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Nenhum ativo cadastrado na carteira. Importe um extrato ou movimentação/posição da B3 para popular automaticamente.</td></tr>`;
+      const filtered = activeAssetClassTab === "ALL"
+        ? enriched
+        : enriched.filter(a => a.assetClass === activeAssetClassTab);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">${
+          enriched.length
+            ? "Nenhum ativo nesta aba de investimento. Clique em '+ Selecionar / Adicionar Ativo' para cadastrar."
+            : "Nenhum ativo cadastrado na carteira. Clique em '+ Selecionar / Adicionar Ativo' ou importe um extrato/B3."
+        }</td></tr>`;
         return;
       }
 
-      const sorted = enriched.slice().sort((a, b) => {
+      const sorted = filtered.slice().sort((a, b) => {
         if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
         if (Math.abs(b.dynamicScore - a.dynamicScore) > 0.01) return b.dynamicScore - a.dynamicScore;
         return b.val - a.val;
@@ -3039,9 +3236,52 @@
     function populateTickerSelect() {
       const sel = document.getElementById("launchTicker");
       const current = sel.value;
-      const list = state.assets.length ? state.assets : [{ ticker: "TAEE4", price: 14.31 }];
-      sel.innerHTML = list.map(a => `<option value="${a.ticker}">${a.ticker} (${fmtBRL(a.price)})</option>`).join("");
-      if (current) sel.value = current;
+      const catalogEntries = Object.keys(ASSET_CATALOG).map(t => ({
+        ticker: t,
+        price: (state.assets.find(a => a.ticker === t)?.price) || 0
+      }));
+      const mergedMap = new Map();
+      for (const a of state.assets) mergedMap.set(a.ticker, a);
+      for (const c of catalogEntries) {
+        if (!mergedMap.has(c.ticker)) mergedMap.set(c.ticker, c);
+      }
+      const list = [...mergedMap.values()];
+      sel.innerHTML = list.map(a => `<option value="${a.ticker}">${a.ticker}${Number(a.price) > 0 ? ` (${fmtBRL(a.price)})` : ""}</option>`).join("");
+      if (current && mergedMap.has(current)) sel.value = current;
+    }
+
+    function populateAssetSelectorModal(clsFilter = "ACOES") {
+      const catSel = document.getElementById("selCatalogAsset");
+      const matches = Object.entries(ASSET_CATALOG)
+        .filter(([, meta]) => mapToCanonicalAssetClass(meta.assetClass, "") === clsFilter);
+
+      catSel.innerHTML = `<option value="">— Personalizado / Outro —</option>` + matches.map(([t, m]) =>
+        `<option value="${t}">${t} (${m.segment})</option>`
+      ).join("");
+
+      if (matches.length > 0) {
+        catSel.value = matches[0][0];
+        applyCatalogSelectionToModal(matches[0][0], clsFilter);
+      } else {
+        document.getElementById("selCustomTicker").value = "";
+        document.getElementById("selAssetSegment").value = clsFilter;
+        document.getElementById("selAssetDy").value = "0";
+      }
+    }
+
+    function applyCatalogSelectionToModal(ticker, clsFilter) {
+      const meta = ASSET_CATALOG[ticker];
+      const existing = state.assets.find(a => a.ticker === ticker);
+      if (meta) {
+        document.getElementById("selCustomTicker").value = ticker;
+        document.getElementById("selAssetSegment").value = meta.segment;
+        document.getElementById("selAssetDy").value = String((Number(meta.dy || 0) * 100).toFixed(1));
+      } else {
+        document.getElementById("selAssetSegment").value = clsFilter;
+      }
+      document.getElementById("selAssetQty").value = existing ? String(existing.qty || 1) : "1";
+      document.getElementById("selAssetAvg").value = existing ? String(existing.avgPrice || 0) : "0";
+      document.getElementById("selAssetPrice").value = existing ? String(existing.price || 0) : "0";
     }
 
     document.querySelectorAll(".nav-tab").forEach(tab => {
@@ -3050,6 +3290,14 @@
         document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
         tab.classList.add("active");
         document.getElementById(`view-${tab.dataset.view}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("[data-aclass]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeAssetClassTab = btn.dataset.aclass;
+        document.querySelectorAll("[data-aclass]").forEach(b => b.classList.toggle("active", b === btn));
+        renderAll();
       });
     });
 
@@ -3068,6 +3316,11 @@
     document.getElementById("toggleMonthLaunchesBtn").addEventListener("click", () => {
       showAllMonthLaunches = !showAllMonthLaunches;
       document.getElementById("toggleMonthLaunchesBtn").textContent = showAllMonthLaunches ? "Compactar" : "Ver Todas";
+      renderAll();
+    });
+
+    document.getElementById("filterPaidInMonthBtn").addEventListener("click", () => {
+      onlyPaidInMonthCard3 = !onlyPaidInMonthCard3;
       renderAll();
     });
 
@@ -3156,6 +3409,77 @@
 
     document.querySelectorAll("[data-close]").forEach(btn => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.getElementById("openAssetSelectorBtn").addEventListener("click", () => {
+      const initialCls = activeAssetClassTab === "ALL" ? "ACOES" : activeAssetClassTab;
+      document.getElementById("selAssetClass").value = initialCls;
+      populateAssetSelectorModal(initialCls);
+      openModal("assetSelectorModal");
+    });
+
+    document.getElementById("selAssetClass").addEventListener("change", e => {
+      populateAssetSelectorModal(e.target.value);
+    });
+
+    document.getElementById("selCatalogAsset").addEventListener("change", e => {
+      const cls = document.getElementById("selAssetClass").value;
+      if (e.target.value) {
+        applyCatalogSelectionToModal(e.target.value, cls);
+      } else {
+        document.getElementById("selCustomTicker").value = "";
+      }
+    });
+
+    document.getElementById("assetSelectorForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const rawTicker = document.getElementById("selCustomTicker").value;
+      const ticker = normalizeTicker(rawTicker);
+      if (!ticker) {
+        showToast("Informe um código/ticker válido.");
+        return;
+      }
+      const cls = document.getElementById("selAssetClass").value;
+      const qty = Math.max(0, Number(document.getElementById("selAssetQty").value || 0));
+      const avgPrice = Math.max(0, Number(document.getElementById("selAssetAvg").value || 0));
+      const price = Math.max(0, Number(document.getElementById("selAssetPrice").value || avgPrice || 0));
+      const dyPct = Math.max(0, Number(document.getElementById("selAssetDy").value || 0));
+      const segment = document.getElementById("selAssetSegment").value.trim() || cls;
+      const meta = ASSET_CATALOG[ticker] || {};
+
+      let asset = state.assets.find(a => a.ticker === ticker);
+      if (!asset) {
+        asset = {
+          ticker,
+          assetClass: cls,
+          segment,
+          pillar: meta.pillar || segment,
+          qty,
+          avgPrice,
+          basePrice: price,
+          price,
+          dy: Number((dyPct / 100).toFixed(4)),
+          usdSens: meta.usdSens ?? (cls === "INTL" || cls === "CRIPTO" ? 0.8 : -0.2),
+          govSens: meta.govSens ?? -0.3,
+          moat: meta.moat || "Ativo selecionado na carteira",
+          buffettScore: meta.buffettScore ?? 78
+        };
+        state.assets.push(asset);
+      } else {
+        asset.assetClass = cls;
+        asset.segment = segment;
+        asset.qty = qty;
+        asset.avgPrice = avgPrice;
+        asset.price = price;
+        if (!asset.basePrice) asset.basePrice = price;
+        asset.dy = Number((dyPct / 100).toFixed(4));
+      }
+
+      stampAutoRecalc(`Ativo ${ticker} salvo na carteira`);
+      saveState(true);
+      closeModal("assetSelectorModal");
+      renderAll();
+      showToast(`${ticker} salvo na carteira.`);
     });
 
     document.getElementById("openLaunchBtn").addEventListener("click", () => {
@@ -3314,7 +3638,7 @@
     });
 
     document.getElementById("cleanZeroBtn").addEventListener("click", () => {
-      state = structuredClone(CLEAN_STATE);
+      state = cloneStateSafe(CLEAN_STATE);
       saveState(true);
       document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
       renderAll();
@@ -3322,7 +3646,7 @@
     });
 
     document.getElementById("resetDefaultBtn").addEventListener("click", () => {
-      state = structuredClone(CLEAN_STATE);
+      state = cloneStateSafe(CLEAN_STATE);
       saveState(true);
       document.getElementById("syncJsonBox").value = JSON.stringify(state, null, 2);
       renderAll();
@@ -3353,6 +3677,7 @@
         "Avulsos"
       );
       const mObj = ensureMonth(mmYYYY);
+      let detectedTicker = "";
 
       if (type === "reserve_selic") {
         state.selicBalance += amount;
@@ -3364,13 +3689,15 @@
         state.cashBalance += amount;
         mObj.contributions += amount;
       } else if (type === "asset_buy") {
-        const ticker = document.getElementById("launchTicker").value;
+        const ticker = normalizeTicker(document.getElementById("launchTicker").value || extractTickerFromText(desc) || desc);
+        detectedTicker = ticker;
         const qty = Number(document.getElementById("launchQty").value || 1);
         const unitPrice = qty > 0 ? Number((amount / qty).toFixed(2)) : 0;
-        upsertAssetPosition(ticker, qty, unitPrice, amount, "compra");
+        if (ticker) upsertAssetPosition(ticker, qty, unitPrice, amount, "compra");
         mObj.contributions += amount;
       } else if (type === "dividend_received") {
         state.dividends90d = Number(state.dividends90d || 0) + amount;
+        detectedTicker = normalizeTicker(extractTickerFromText(desc) || desc);
       }
 
       if (isExpense && desc) {
@@ -3380,6 +3707,7 @@
       mObj.logs.push({
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         type,
+        ticker: detectedTicker || undefined,
         txDate: txDate || extractLineDate(desc),
         category: isExpense ? chosenCat : null,
         desc: desc || type,
@@ -3432,7 +3760,48 @@
       showToast("Compromisso adicionado ao orçamento e às categorias.");
     });
 
-    /* ATUALIZAÇÃO DE COTAÇÕES REAIS DO MERCADO (BRAPI / B3) */
+    /* ATUALIZAÇÃO DE COTAÇÕES REAIS DO MERCADO (GOOGLE FINANCE / YAHOO + BRAPI FALLBACK) */
+    function toMarketSymbols(asset) {
+      const t = normalizeTicker(asset.ticker);
+      const cls = getAssetClass(asset);
+      if (cls === "CRIPTO") {
+        const base = t.replace(/-?BRL$/i, "").replace(/-?USD$/i, "");
+        return { brapi: base, yahoo: `${base}-BRL` };
+      }
+      return { brapi: t, yahoo: `${t}.SA` };
+    }
+
+    async function fetchSingleQuote(asset) {
+      const syms = toMarketSymbols(asset);
+
+      // 1) Tenta brapi.dev
+      try {
+        const resp = await fetch(`https://brapi.dev/api/quote/${encodeURIComponent(syms.brapi)}`);
+        if (resp.ok) {
+          const json = await resp.json();
+          const price = Number(json?.results?.[0]?.regularMarketPrice);
+          if (Number.isFinite(price) && price > 0) {
+            return { price, source: "Google/B3" };
+          }
+        }
+      } catch {}
+
+      // 2) Fallback Yahoo Finance (mesma base de cotações do Google Finance para B3 e Cripto)
+      try {
+        const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(syms.yahoo)}?interval=1d&range=1d`;
+        const yResp = await fetch(yUrl);
+        if (yResp.ok) {
+          const yJson = await yResp.json();
+          const yPrice = Number(yJson?.chart?.result?.[0]?.meta?.regularMarketPrice);
+          if (Number.isFinite(yPrice) && yPrice > 0) {
+            return { price: yPrice, source: "Google/Yahoo" };
+          }
+        }
+      } catch {}
+
+      return null;
+    }
+
     async function fetchLiveQuotesFromMarket() {
       if (!state.assets.length) {
         showToast("Adicione ou importe ativos antes de atualizar cotações.");
@@ -3444,22 +3813,19 @@
       btn.textContent = "Buscando cotações...";
 
       let updatedCount = 0;
+      let lastSource = "Mercado";
       const now = new Date();
 
       for (const asset of state.assets) {
-        const ticker = String(asset.ticker || "").trim().toUpperCase();
-        if (!ticker) continue;
-        try {
-          const resp = await fetch(`https://brapi.dev/api/quote/${encodeURIComponent(ticker)}`);
-          if (!resp.ok) continue;
-          const json = await resp.json();
-          const marketPrice = Number(json?.results?.[0]?.regularMarketPrice);
-          if (Number.isFinite(marketPrice) && marketPrice > 0) {
-            asset.price = Number(marketPrice.toFixed(2));
-            updatedCount++;
+        if (!asset.ticker) continue;
+        const found = await fetchSingleQuote(asset);
+        if (found && Number.isFinite(found.price) && found.price > 0) {
+          asset.price = Number(found.price.toFixed(2));
+          if (!asset.basePrice || asset.basePrice <= 0) {
+            asset.basePrice = asset.price;
           }
-        } catch (err) {
-          console.warn(`Falha ao consultar ${ticker}:`, err);
+          lastSource = found.source;
+          updatedCount++;
         }
       }
 
@@ -3467,13 +3833,13 @@
       btn.textContent = origText;
 
       if (updatedCount > 0) {
-        state.quotesUpdatedAt = `Mercado (${updatedCount}/${state.assets.length}) • ${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+        state.quotesUpdatedAt = `${lastSource} (${updatedCount}/${state.assets.length}) • ${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
         stampAutoRecalc(`Cotações atualizadas (${updatedCount} ativos)`);
         saveState();
         renderAll();
-        showToast(`${updatedCount} cotação(ões) atualizada(s) com valores reais de mercado!`);
+        showToast(`${updatedCount} cotação(ões) atualizada(s) com sucesso!`);
       } else {
-        showToast("Não foi possível consultar a B3 agora. Clique no preço na tabela para editar manualmente.");
+        showToast("Não foi possível consultar cotação externa agora. Clique no preço na tabela para editar manualmente.");
       }
     }
 
@@ -3614,10 +3980,12 @@
 
     function extractTickerFromText(text) {
       const u = String(text || "").toUpperCase();
-      const startMatch = u.match(/(?:^|\|\s*)([A-Z]{4}(?:3|4|5|6|11))\b/);
-      if (startMatch) return startMatch[1];
-      const anyMatch = u.match(/\b([A-Z]{4}(?:3|4|5|6|11))\b/);
-      return anyMatch ? anyMatch[1] : null;
+      const startMatch = u.match(/(?:^|\|\s*)([A-Z]{4}(?:3|4|5|6|11)F?)\b/);
+      if (startMatch) return normalizeTicker(startMatch[1]);
+      const anyMatch = u.match(/\b([A-Z]{4}(?:3|4|5|6|11)F?)\b/);
+      if (anyMatch) return normalizeTicker(anyMatch[1]);
+      const cryptoMatch = u.match(/\b(BTC|ETH|SOL|ADA|XRP)\b/);
+      return cryptoMatch ? cryptoMatch[1] : null;
     }
 
     function hasExistingMatch(monthRef, amount, category) {
@@ -3629,9 +3997,10 @@
     }
 
     function upsertAssetPosition(ticker, qtyDelta, price, totalOp, side) {
-      const cleanTicker = ticker.toUpperCase();
+      const cleanTicker = normalizeTicker(ticker);
+      if (!cleanTicker) return;
       const meta = ASSET_CATALOG[cleanTicker] || {
-        assetClass: cleanTicker === "GPUS11" ? "INTL" : (cleanTicker.endsWith("11") ? "RF" : "RV"),
+        assetClass: mapToCanonicalAssetClass("", cleanTicker),
         segment: cleanTicker.endsWith("11") ? "FII / ETF" : "Ação B3",
         pillar: "Carteira B3",
         dy: 0.08,
@@ -3645,7 +4014,7 @@
       if (!asset) {
         asset = {
           ticker: cleanTicker,
-          assetClass: meta.assetClass,
+          assetClass: mapToCanonicalAssetClass(meta.assetClass, cleanTicker, meta.segment, meta.pillar),
           segment: meta.segment,
           pillar: meta.pillar,
           qty: 0,
@@ -4341,6 +4710,7 @@
           mObj.logs.push({
             id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             type: it.category,
+            ticker: it.ticker || extractTickerFromText(it.desc) || undefined,
             txDate: it.txDate || "",
             category: ["expense_visa", "expense_sicredi"].includes(it.category) ? safeExpCat : null,
             desc: it.desc,
