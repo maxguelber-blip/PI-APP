@@ -167,10 +167,11 @@
       transition: all 0.15s ease;
     }
 
-    .btn:hover { background: var(--surface-soft); }
+    .btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; background: var(--primary); }
     .btn-accent { background: var(--accent-soft); color: #0f766e; border-color: #99f6e4; }
     .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
 
@@ -405,6 +406,30 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
+    }
+
+    .card3-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .class-total-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
     }
 
     .banner-info {
@@ -649,7 +674,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.31</span>
+            <span class="pill-version">v3.32</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -676,7 +701,7 @@
   </header>
 
   <main class="container">
-    <!-- ABA 1: VISÃO & RADAR -->
+    <!-- ABA 1: VISÃO & RADAR (MANTIDA SEM ALTERAÇÕES) -->
     <section id="view-visao" class="view active">
       <div class="kpi-grid">
         <div class="card">
@@ -902,7 +927,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">3. Carteira &amp; Proventos (<span id="assetsMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc">Posições por % / valor ao lado de dividendos, JCP, reservas e movimentações</p>
+              <p class="card-desc">Ativos e valores ao lado dos proventos pagos no mês e aportes/reservas</p>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span class="tag tag-ok" id="monthDividendsBadge">Proventos: R$ 0,00</span>
@@ -917,9 +942,12 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">4. Anexos, Encargos &amp; Créditos (<span id="docsMonthLabel">Dez/2026</span>)</h2>
-              <p class="card-desc">Documentos anexados e conferência de encargos/saques e créditos do mês</p>
+              <p class="card-desc">Documentos anexados (5 primeiros por padrão) e conferência de encargos/saques e créditos</p>
             </div>
-            <span class="tag tag-ok" id="monthDocsCountBadge">0 anexo(s)</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="tag tag-ok" id="monthDocsCountBadge">0 anexo(s)</span>
+              <button type="button" class="btn" id="toggleCard4DocsBtn" style="padding:4px 9px; font-size:11px; display:none;">Ver todos</button>
+            </div>
           </div>
           <div class="filter-pills" id="card4FilterPills">
             <button type="button" class="filter-pill active" data-c4filter="all">Todos</button>
@@ -968,13 +996,21 @@
           </div>
         </div>
 
-        <div class="filter-pills" id="assetClassTabs" style="margin-bottom:14px;">
+        <div class="filter-pills" id="assetClassTabs" style="margin-bottom:10px;">
           <button type="button" class="filter-pill active" data-aclass="ALL">Todos</button>
           <button type="button" class="filter-pill" data-aclass="ACOES">Ações</button>
           <button type="button" class="filter-pill" data-aclass="FIIS">FIIs</button>
           <button type="button" class="filter-pill" data-aclass="CRIPTO">Cripto</button>
           <button type="button" class="filter-pill" data-aclass="RF">Renda Fixa</button>
           <button type="button" class="filter-pill" data-aclass="INTL">ETF / Exterior</button>
+        </div>
+
+        <div class="class-total-banner" id="selectedClassTotalBanner">
+          <div>
+            <span class="card-desc" id="selectedClassLabel">Saldo Total — Todos os Investimentos</span>
+            <div style="font-size:18px; font-weight:800;" id="selectedClassTotalValue">R$ 0,00</div>
+          </div>
+          <span class="tag tag-accent" id="selectedClassCountTag">0 ativo(s)</span>
         </div>
 
         <div class="mini-grid" style="margin-bottom:14px;">
@@ -1344,8 +1380,9 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v331";
+    const STORAGE_KEY = "pi_planejamento_integrado_v332";
     const LEGACY_STORAGE_KEYS = [
+      "pi_planejamento_integrado_v331",
       "pi_planejamento_integrado_v330",
       "pi_planejamento_integrado_v329",
       "pi_planejamento_integrado_v328",
@@ -1433,7 +1470,7 @@
       ETH: { assetClass: "CRIPTO", segment: "Ethereum", pillar: "Smart Contracts", dy: 0.025, usdSens: 0.8, govSens: 0.1, moat: "Principal rede de contratos inteligentes e tokenização", buffettScore: 76 },
       SOL: { assetClass: "CRIPTO", segment: "Solana", pillar: "Alta Performance", dy: 0.04, usdSens: 0.8, govSens: 0.0, moat: "Alta vazão e taxas baixas para aplicações on-chain", buffettScore: 75 },
       "TESOURO-SELIC": { assetClass: "RF", segment: "Tesouro Direto", pillar: "Liquidez / Pós-fixado", dy: 0.105, usdSens: -0.1, govSens: -0.2, moat: "Soberania nacional e liquidez diária", buffettScore: 90 },
-      "CDB-LIQ": { assetClass: "RF", segment: "CDB Pós-fixado", pillar: "Renda Fixa", dy: 0.108, usdSens: -0.1, govSens: -0.2, moat: "Rentabilidade atrelada ao CDI com liquidez", buffettScore: 82 },
+      "CDB-LIQ": { assetClass: "RF", segment: "CDB Pós-fixado", pillar: "Renda Fixa", dy: 0.108, usdSens: -0.1, govSens: -0.2, moat: "Rentabilidade atrelada ao CDI", buffettScore: 82 },
       GPUS11: { assetClass: "INTL", segment: "ETF S&P 500", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Exposição direta às 500 maiores empresas dos EUA", buffettScore: 88 },
       IVVB11: { assetClass: "INTL", segment: "ETF S&P 500 (B3)", pillar: "Diversificação Global", dy: 0.015, usdSens: 0.9, govSens: 0.2, moat: "Réplica do S&P 500 negociada na B3 em reais", buffettScore: 88 }
     };
@@ -1511,10 +1548,9 @@
       return m ? m[0] : "";
     }
 
-    /* LIMPA RUÍDO DE COLUNAS/PIPES MISTURADOS NA DESCRIÇÃO */
     function cleanExtractDescription(rawText) {
       let s = String(rawText || "").trim();
-      // Remove sequências numéricas coladas com "|" (ex: || 4,990 | 79,380 | 85,940 | 6,990)
+      s = s.replace(/\s*\|\s*\((?:Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\/\d{4}\)\s*$/i, "");
       s = s.replace(/(?:\s*\|\s*-?\d+(?:[.,]\d+)*){2,}/g, " ");
       s = s.replace(/\|\|+/g, " | ").replace(/\s*\|\s*$/g, "").replace(/^\s*\|\s*/g, "");
       s = s.replace(/\s{2,}/g, " ").trim();
@@ -1706,6 +1742,7 @@
     let showAllMonthLaunches = false;
     let showAllCard3Positions = false;
     let onlyPaidInMonthCard3 = false;
+    let showAllCard4Docs = false;
     let activeAssetClassTab = "ALL";
     let activeCard4Filter = "all";
     const expandedCategories = new Set();
@@ -2482,7 +2519,6 @@
       `).join("");
     }
 
-    /* CARD 1 — LINHAS VERTICAIS LIMPAS, SEM VALORES MISTURADOS */
     function renderCategoryConcentration(mKey, mData, receitaLiquidaMes, gastosMes) {
       const listEl = document.getElementById("categoryBarsList");
       const summaryEl = document.getElementById("catConcentrationSummary");
@@ -2650,7 +2686,6 @@
       renderAll();
     };
 
-    /* CARD 2 — COMPRA POR COMPRA: DESCRIÇÃO LIMPA + VALOR EM LINHA PRÓPRIA */
     function renderMonthLaunchesCard(mKey, mData) {
       const box = document.getElementById("monthLaunchesBox");
       const toggleBtn = document.getElementById("toggleMonthLaunchesBtn");
@@ -2709,7 +2744,6 @@
       }).join("");
     }
 
-    /* CARD 3 — AMBAS AS COLUNAS REAGEM A "PAGARAM NO MÊS" E "VER TODOS" */
     function getPaidTickersInMonth(mData) {
       const paid = new Map();
       const divLogs = (mData.logs || []).filter(l => l.type === "dividend_received");
@@ -2742,7 +2776,6 @@
       const divTotal = divLogs.reduce((acc, l) => acc + Number(l.amount || 0), 0);
       badge.textContent = `Proventos: ${fmtBRL(divTotal)}`;
 
-      // Coluna 1: Posições (filtradas quando "Pagaram no Mês" está ativo)
       let enriched = evaluatePortfolioAssets().sort((a, b) => b.val - a.val);
       if (onlyPaidInMonthCard3) {
         enriched = paid.size > 0
@@ -2750,19 +2783,29 @@
           : enriched.filter(a => Number(a.dy || 0) > 0);
       }
 
-      // Coluna 2: Eventos / Proventos / Aportes / Movimentações do mês
-      let events = (mData.logs || []).filter(l =>
-        ["dividend_received", "reserve_selic", "reserve_cdb", "reserve_cash", "cdb_redeem", "b3_selic_sync", "asset_buy"].includes(l.type)
-      );
-      if (onlyPaidInMonthCard3) {
-        events = events.filter(l => l.type === "dividend_received");
-      }
+      const posSum = enriched.reduce((acc, a) => acc + Number(a.val || 0), 0);
 
+      // Coluna 2: se "Pagaram no Mês" ativo, mostra apenas dividendos pagos no mês; senão mostra proventos + aportes/reservas
+      const dividendOnlyLogs = divLogs.slice().reverse();
+      const reserveOrBuyLogs = (mData.logs || [])
+        .filter(l => ["reserve_selic", "reserve_cdb", "reserve_cash", "cdb_redeem", "b3_selic_sync", "asset_buy"].includes(l.type))
+        .slice()
+        .reverse();
+
+      const col2Items = onlyPaidInMonthCard3
+        ? dividendOnlyLogs.map(l => ({ ...l, kind: "provento" }))
+        : [
+            ...dividendOnlyLogs.map(l => ({ ...l, kind: "provento" })),
+            ...reserveOrBuyLogs.map(l => ({ ...l, kind: "mov" }))
+          ];
+
+      const col2Sum = col2Items.reduce((acc, item) => acc + Number(item.amount || 0), 0);
       const posLimit = showAllCard3Positions ? enriched.length : 5;
-      const evLimit = showAllCard3Positions ? events.length : 5;
+      const col2Limit = showAllCard3Positions ? col2Items.length : 5;
 
       const assetRows = enriched.slice(0, posLimit).map(a => {
         const paidInM = paid.get(a.ticker);
+        const estMonthly = (Number(a.val || 0) * Number(a.dy || 0)) / 12;
         return `
           <div class="compact-entry">
             <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
@@ -2771,48 +2814,72 @@
               ${paidInM ? `<span class="tag tag-accent">Pagou ${fmtBRL(paidInM)}</span>` : ""}
             </div>
             <div style="font-size:13px; font-weight:800; color:var(--text); margin-top:4px;">${fmtBRL(a.val)}</div>
-            <div class="card-desc">${Number(a.qty || 0)} un. • Cot. ${fmtBRL(a.effectivePrice)}</div>
+            <div class="card-desc">
+              ${Number(a.qty || 0)} un. • Cot. ${fmtBRL(a.effectivePrice)}${estMonthly > 0 ? ` • Est. ${fmtBRL(estMonthly)}/mês` : ""}
+            </div>
           </div>
         `;
       });
 
-      const eventRows = events.slice().reverse().slice(0, evLimit).map(l => {
+      const col2Rows = col2Items.slice(0, col2Limit).map(l => {
         const exact = formatExactExtractDisplay(l.desc, l.txDate);
-        const tTag = l.ticker ? `<span class="tag tag-accent" style="margin-right:4px;">${l.ticker}</span>` : "";
+        const t = l.ticker || extractTickerFromText(l.desc);
+        const tTag = t ? `<span class="tag tag-accent" style="margin-right:4px;">${t}</span>` : "";
+        const typeLabel = l.kind === "provento"
+          ? "Dividendo / Provento Pago"
+          : l.type === "asset_buy"
+            ? "Compra de Ativo"
+            : "Reserva / Aporte";
         return `
-          <div class="compact-entry">
-            <div style="font-weight:700; color:var(--text); word-break:break-word;">${tTag}${exact.descStr}</div>
-            <div style="font-size:13px; font-weight:800; color:var(--text); margin-top:4px;">${fmtBRL(l.amount)}</div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px;">
-              <span class="card-desc" style="margin:0;">${l.type === "dividend_received" ? "Provento / JCP" : "Reserva / Aporte"}</span>
+          <div class="compact-entry ${l.kind === "provento" ? "highlight-entry" : ""}">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span>` : ""}
+              <span class="tag ${l.kind === "provento" ? "tag-ok" : "tag-accent"}">${typeLabel}</span>
+            </div>
+            <div style="font-weight:700; color:var(--text); margin-top:4px; word-break:break-word;">${tTag}${exact.descStr}</div>
+            <div style="font-size:13px; font-weight:800; color:var(--text); margin-top:3px;">${fmtBRL(l.amount)}</div>
+            <div style="display:flex; justify-content:flex-end; margin-top:4px;">
               <button class="btn btn-danger-soft" style="padding:2px 6px; font-size:11px;" title="Excluir lançamento" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
             </div>
           </div>
         `;
       });
 
+      const col1Title = onlyPaidInMonthCard3
+        ? `Ativos Pagantes (${enriched.length})`
+        : `Posições na Carteira (${enriched.length})`;
+      const col2Title = onlyPaidInMonthCard3
+        ? `Proventos Pagos (${col2Items.length})`
+        : `Proventos & Movimentações (${col2Items.length})`;
+
       box.innerHTML = `
         <div class="card3-split">
           <div class="card3-col">
-            <strong style="font-size:12px;">${onlyPaidInMonthCard3 ? `Pagaram em ${formatMonthShort(mKey)} (${enriched.length})` : `Posições (${enriched.length})`}</strong>
-            <div style="margin-top:6px;">
+            <div class="card3-col-head">
+              <strong style="font-size:12px;">${col1Title}</strong>
+              <span class="tag tag-ok">${fmtBRL(posSum)}</span>
+            </div>
+            <div>
               ${assetRows.length ? assetRows.join("") : `<div class="card-desc">Nenhum ativo neste filtro em ${formatMonthShort(mKey)}.</div>`}
             </div>
           </div>
           <div class="card3-col">
-            <strong style="font-size:12px;">${onlyPaidInMonthCard3 ? `Proventos Pagos (${events.length})` : `Proventos & Aportes (${events.length})`}</strong>
-            <div style="margin-top:6px;">
-              ${eventRows.length ? eventRows.join("") : `<div class="card-desc">Nenhum evento neste filtro em ${formatMonthShort(mKey)}.</div>`}
+            <div class="card3-col-head">
+              <strong style="font-size:12px;">${col2Title}</strong>
+              <span class="tag tag-accent">${fmtBRL(col2Sum)}</span>
+            </div>
+            <div>
+              ${col2Rows.length ? col2Rows.join("") : `<div class="card-desc">${onlyPaidInMonthCard3 ? `Nenhum provento pago registrado em ${formatMonthShort(mKey)}.` : `Nenhum provento ou movimentação em ${formatMonthShort(mKey)}.`}</div>`}
             </div>
           </div>
         </div>
       `;
     }
 
-    /* CARD 4 — ANEXOS + ENCARGOS & SAQUES + CRÉDITOS */
     function renderMonthDocsCard(mKey, mData) {
       const box = document.getElementById("monthDocsBox");
       const badge = document.getElementById("monthDocsCountBadge");
+      const toggleBtn = document.getElementById("toggleCard4DocsBtn");
       const docs = (state.importedDocs || []).filter(d => d.monthRef === mKey);
 
       const specialLogs = (mData.logs || []).filter(l =>
@@ -2823,54 +2890,49 @@
 
       badge.textContent = `${docs.length} anexo(s)`;
 
-      const sections = [];
+      const allEntries = [];
 
       if (activeCard4Filter === "all" || activeCard4Filter === "anexos") {
-        if (docs.length) {
-          sections.push(docs.slice().reverse().map(d => {
-            const docType = d.docType || classifyDocType(d.name || "");
-            const typeTagClass = docType === "Contracheque"
-              ? "tag-ok"
-              : docType === "Fatura de Cartão"
-                ? "tag-warn"
-                : "tag-accent";
-            return `
-              <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div style="min-width:0;">
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <span class="tag ${typeTagClass}">${docType}</span>
-                    <strong style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cleanExtractDescription(d.name) || "Documento"}</strong>
-                  </div>
-                  <div class="card-desc">${d.dateStr} • #${d.hash}</div>
+        docs.slice().reverse().forEach(d => {
+          const docType = d.docType || classifyDocType(d.name || "");
+          const typeTagClass = docType === "Contracheque"
+            ? "tag-ok"
+            : docType === "Fatura de Cartão"
+              ? "tag-warn"
+              : "tag-accent";
+          allEntries.push(`
+            <div class="compact-entry" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="tag ${typeTagClass}">${docType}</span>
+                  <strong style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cleanExtractDescription(d.name) || "Documento"}</strong>
                 </div>
-                <div style="display:flex; align-items:center; gap:4px;">
-                  <input type="text" class="inline-select" style="width:64px !important;" value="${mKey}" title="Mover anexo para mês (MM/AAAA)" onchange="moveDocToMonth('${d.hash}', this.value)" />
-                  <button class="btn btn-danger-soft" style="padding:3px 7px; font-size:11px;" onclick="deleteImportedDoc('${d.hash}')">Excluir</button>
-                </div>
+                <div class="card-desc">${d.dateStr} • #${d.hash}</div>
               </div>
-            `;
-          }).join(""));
-        } else if (activeCard4Filter === "anexos") {
-          sections.push(`<p class="card-desc">Nenhum anexo vinculado a ${formatMonthShort(mKey)} (${mKey}).</p>`);
-        }
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="text" class="inline-select" style="width:64px !important;" value="${mKey}" title="Mover anexo para mês (MM/AAAA)" onchange="moveDocToMonth('${d.hash}', this.value)" />
+                <button class="btn btn-danger-soft" style="padding:3px 7px; font-size:11px;" onclick="deleteImportedDoc('${d.hash}')">Excluir</button>
+              </div>
+            </div>
+          `);
+        });
       }
 
       if (activeCard4Filter === "all" || activeCard4Filter === "encargos" || activeCard4Filter === "creditos") {
-        const filteredSpecial = specialLogs.filter(l => {
-          const isCredit = ["extra_income", "extra_highlight"].includes(l.type) || l.category === "Cartão: Créditos / Ajustes";
-          if (activeCard4Filter === "creditos") return isCredit;
-          if (activeCard4Filter === "encargos") return !isCredit;
-          return true;
-        });
-
-        if (filteredSpecial.length) {
-          sections.push(filteredSpecial.map(l => {
+        specialLogs
+          .filter(l => {
+            const isCredit = ["extra_income", "extra_highlight"].includes(l.type) || l.category === "Cartão: Créditos / Ajustes";
+            if (activeCard4Filter === "creditos") return isCredit;
+            if (activeCard4Filter === "encargos") return !isCredit;
+            return true;
+          })
+          .forEach(l => {
             const exact = formatExactExtractDisplay(l.desc, l.txDate);
             const isCredit = ["extra_income", "extra_highlight"].includes(l.type) || l.category === "Cartão: Créditos / Ajustes";
             const catOptions = FAMILY_CATEGORIES.map(c =>
               `<option value="${c}" ${l.category === c ? "selected" : ""}>${c}</option>`
             ).join("");
-            return `
+            allEntries.push(`
               <div class="compact-entry ${isCredit ? "highlight-entry" : ""}">
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                   ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span>` : ""}
@@ -2887,19 +2949,27 @@
                   <button class="btn btn-danger-soft" style="padding:2px 6px; font-size:11px;" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
                 </div>
               </div>
-            `;
-          }).join(""));
-        } else if (activeCard4Filter !== "all") {
-          sections.push(`<p class="card-desc">Nenhum item neste filtro em ${formatMonthShort(mKey)}.</p>`);
+            `);
+          });
+      }
+
+      if (toggleBtn) {
+        if (allEntries.length > 5) {
+          toggleBtn.style.display = "inline-flex";
+          toggleBtn.textContent = showAllCard4Docs ? "Mostrar 5 primeiros" : `Ver todos (${allEntries.length})`;
+        } else {
+          toggleBtn.style.display = "none";
+          showAllCard4Docs = false;
         }
       }
 
-      if (!sections.length) {
+      if (!allEntries.length) {
         box.innerHTML = `<p class="card-desc">Nenhum anexo, encargo ou crédito registrado em ${formatMonthShort(mKey)} (${mKey}).</p>`;
         return;
       }
 
-      box.innerHTML = sections.join("");
+      const visibleEntries = showAllCard4Docs ? allEntries : allEntries.slice(0, 5);
+      box.innerHTML = visibleEntries.join("");
     }
 
     window.deleteMonthLog = function(mKey, logId) {
@@ -3299,6 +3369,18 @@
       showToast(`${ticker} atualizado para ${fmtBRL(parsed)}.`);
     };
 
+    function getAssetClassTitle(cls) {
+      const map = {
+        ALL: "Todos os Investimentos",
+        ACOES: "Ações",
+        FIIS: "FIIs",
+        CRIPTO: "Cripto",
+        RF: "Renda Fixa (Selic + CDB + RF)",
+        INTL: "ETF / Exterior"
+      };
+      return map[cls] || cls;
+    }
+
     function renderPortfolio(enriched) {
       const tbody = document.getElementById("portfolioBody");
       document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
@@ -3306,6 +3388,14 @@
       const filtered = activeAssetClassTab === "ALL"
         ? enriched
         : enriched.filter(a => a.assetClass === activeAssetClassTab);
+
+      const classTotal = filtered.reduce((acc, item) => acc + Number(item.val || 0), 0);
+      const classLabelEl = document.getElementById("selectedClassLabel");
+      const classTotalEl = document.getElementById("selectedClassTotalValue");
+      const classCountEl = document.getElementById("selectedClassCountTag");
+      if (classLabelEl) classLabelEl.textContent = `Saldo Total — ${getAssetClassTitle(activeAssetClassTab)}`;
+      if (classTotalEl) classTotalEl.textContent = fmtBRL(classTotal);
+      if (classCountEl) classCountEl.textContent = `${filtered.length} ativo(s)`;
 
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">${
@@ -3420,9 +3510,15 @@
     document.querySelectorAll("[data-c4filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         activeCard4Filter = btn.dataset.c4filter;
+        showAllCard4Docs = false;
         document.querySelectorAll("[data-c4filter]").forEach(b => b.classList.toggle("active", b === btn));
         renderAll();
       });
+    });
+
+    document.getElementById("toggleCard4DocsBtn").addEventListener("click", () => {
+      showAllCard4Docs = !showAllCard4Docs;
+      renderAll();
     });
 
     document.getElementById("focusMonthSelect").addEventListener("change", e => {
@@ -3891,7 +3987,7 @@
       showToast("Compromisso adicionado ao orçamento e às categorias.");
     });
 
-    /* ATUALIZAÇÃO DE COTAÇÕES REAIS DO MERCADO */
+    /* ATUALIZAÇÃO DE COTAÇÕES COM TIMEOUT E LOTES PARALELOS */
     function toMarketSymbols(asset) {
       const t = normalizeTicker(asset.ticker);
       const cls = getAssetClass(asset);
@@ -3902,37 +3998,44 @@
       return { brapi: t, yahoo: `${t}.SA` };
     }
 
-    async function fetchJsonSafe(url) {
+    async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const resp = await fetch(url, { cache: "no-store" });
-        if (resp.ok) return await resp.json();
-      } catch {}
-
-      try {
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-        const pResp = await fetch(proxyUrl, { cache: "no-store" });
-        if (pResp.ok) return await pResp.json();
-      } catch {}
-
-      return null;
+        const resp = await fetch(url, { cache: "no-store", signal: controller.signal });
+        if (!resp.ok) return null;
+        return await resp.json();
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function fetchSingleQuote(asset) {
       if (getAssetClass(asset) === "RF" || asset.isSyntheticRF) return null;
       const syms = toMarketSymbols(asset);
 
-      const brJson = await fetchJsonSafe(`https://brapi.dev/api/quote/${encodeURIComponent(syms.brapi)}`);
+      const brJson = await fetchJsonWithTimeout(`https://brapi.dev/api/quote/${encodeURIComponent(syms.brapi)}`, 4000);
       const brPrice = Number(brJson?.results?.[0]?.regularMarketPrice);
       if (Number.isFinite(brPrice) && brPrice > 0) {
         return { price: brPrice, source: "Google / B3" };
       }
 
       const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(syms.yahoo)}?interval=1d&range=5d`;
-      const yJson = await fetchJsonSafe(yUrl);
+      const yJson = await fetchJsonWithTimeout(yUrl, 4000);
       const meta = yJson?.chart?.result?.[0]?.meta;
       const yPrice = Number(meta?.regularMarketPrice ?? meta?.chartPreviousClose);
       if (Number.isFinite(yPrice) && yPrice > 0) {
         return { price: yPrice, source: "Google / Yahoo" };
+      }
+
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl)}`;
+      const pJson = await fetchJsonWithTimeout(proxyUrl, 4500);
+      const pMeta = pJson?.chart?.result?.[0]?.meta;
+      const pPrice = Number(pMeta?.regularMarketPrice ?? pMeta?.chartPreviousClose);
+      if (Number.isFinite(pPrice) && pPrice > 0) {
+        return { price: pPrice, source: "Google / Proxy" };
       }
 
       return null;
@@ -3952,30 +4055,40 @@
       let updatedCount = 0;
       let lastSource = "Mercado";
       const now = new Date();
+      const concurrency = 4;
 
-      for (const asset of quotableAssets) {
-        const found = await fetchSingleQuote(asset);
-        if (found && Number.isFinite(found.price) && found.price > 0) {
-          asset.price = Number(found.price.toFixed(2));
-          if (!asset.basePrice || asset.basePrice <= 0) {
-            asset.basePrice = asset.price;
+      try {
+        for (let i = 0; i < quotableAssets.length; i += concurrency) {
+          const batch = quotableAssets.slice(i, i + concurrency);
+          btn.textContent = `Buscando (${Math.min(i + batch.length, quotableAssets.length)}/${quotableAssets.length})...`;
+          const results = await Promise.all(batch.map(async asset => ({ asset, found: await fetchSingleQuote(asset) })));
+          for (const { asset, found } of results) {
+            if (found && Number.isFinite(found.price) && found.price > 0) {
+              asset.price = Number(found.price.toFixed(2));
+              if (!asset.basePrice || asset.basePrice <= 0) {
+                asset.basePrice = asset.price;
+              }
+              lastSource = found.source;
+              updatedCount++;
+            }
           }
-          lastSource = found.source;
-          updatedCount++;
         }
-      }
 
-      btn.disabled = false;
-      btn.textContent = origText;
-
-      if (updatedCount > 0) {
-        state.quotesUpdatedAt = `${lastSource} (${updatedCount}/${quotableAssets.length}) • ${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
-        stampAutoRecalc(`Cotações atualizadas (${updatedCount} ativos)`);
-        saveState();
-        renderAll();
-        showToast(`${updatedCount} cotação(ões) atualizada(s) com sucesso!`);
-      } else {
-        showToast("Fonte externa bloqueou acesso direto neste navegador. Clique no preço na tabela para editar manualmente.");
+        if (updatedCount > 0) {
+          state.quotesUpdatedAt = `${lastSource} (${updatedCount}/${quotableAssets.length}) • ${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+          stampAutoRecalc(`Cotações atualizadas (${updatedCount} ativos)`);
+          saveState();
+          renderAll();
+          showToast(`${updatedCount} cotação(ões) atualizada(s) com sucesso!`);
+        } else {
+          state.quotesUpdatedAt = `Sem resposta externa • ${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+          saveState();
+          renderAll();
+          showToast("Fonte externa bloqueou acesso direto neste navegador. Clique no preço na tabela para editar.");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     }
 
@@ -4014,6 +4127,35 @@
       document.getElementById("fileInput").click();
     });
 
+    function mergeWrappedPdfLines(rawLines) {
+      const merged = [];
+      const moneyRx = /(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}/;
+      const dateRx = /\b([0-2]\d|3[01])\/(0[1-9]|1[0-2])(?:\/(202[0-7]))?\b/;
+
+      for (const line of rawLines) {
+        const t = String(line || "").trim();
+        if (!t) continue;
+        const hasMoney = moneyRx.test(t);
+        const hasDate = dateRx.test(t);
+
+        if (!hasMoney && !hasDate && merged.length > 0) {
+          const prev = merged[merged.length - 1];
+          // Se a linha anterior já tem valor monetário mas não tem descrição de estabelecimento clara, anexa
+          if (moneyRx.test(prev) && !/[A-ZÀ-Ú]{3,}/.test(prev.replace(moneyRx, "").replace(dateRx, ""))) {
+            merged[merged.length - 1] = `${prev} | ${t}`;
+            continue;
+          }
+          // Se a linha anterior não tem valor e é o início da transação (ex: data + estabelecimento), concatena
+          if (!moneyRx.test(prev)) {
+            merged[merged.length - 1] = `${prev} ${t}`;
+            continue;
+          }
+        }
+        merged.push(t);
+      }
+      return merged;
+    }
+
     document.getElementById("fileInput").addEventListener("change", async e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -4048,7 +4190,7 @@
             }
             if (lineBuf.trim()) pages.push(lineBuf.trim());
           }
-          extracted = pages.join("\n");
+          extracted = mergeWrappedPdfLines(pages).join("\n");
         } else if ((ext === "docx" || ext === "doc") && window.mammoth) {
           const buf = await file.arrayBuffer();
           const res = await mammoth.extractRawText({ arrayBuffer: buf });
@@ -4211,7 +4353,20 @@
       if (matchedMoneyStr) {
         const lastIdx = s.lastIndexOf(matchedMoneyStr);
         if (lastIdx > 0) {
-          s = s.slice(0, lastIdx).trim();
+          const before = s.slice(0, lastIdx).trim();
+          const after = s.slice(lastIdx + matchedMoneyStr.length).trim();
+          // Se o texto antes for apenas data/código curto e houver descrição após o valor, aproveita
+          const beforeCleaned = before
+            .replace(/^\s*(?:[0-2]\d|3[01])\/(0[1-9]|1[0-2])(?:\/(202[0-7]))?\s*[\|\-–—:]?\s*/, "")
+            .replace(/^[\d\s\-\/\|]+$/, "")
+            .trim();
+          if (beforeCleaned.length >= 2) {
+            s = beforeCleaned;
+          } else if (after.length >= 2 && !/^\d{1,3}(?:\.\d{3})*,\d{2}$/.test(after)) {
+            s = after;
+          } else {
+            s = before;
+          }
         }
       }
       s = s.replace(/^\s*(?:[0-2]\d|3[01])\/(0[1-9]|1[0-2])(?:\/(202[0-7]))?\s*[\|\-–—:]?\s*/, "").trim();
@@ -4672,232 +4827,330 @@
           }
 
           const lDateMatch = line.match(/\b([0-2]\d|3[01])\/(0[1-9]|1[0-2])(?:\/(202[0-7]))?\b/);
-          const txDate = lDateMatch ? lDateMatch[0] : "";
-          const itemMonth = (!forcedMonth && lDateMatch && lDateMatch[3] && isReasonableDocumentMonth(lDateMatch[2], lDateMatch[3]))
-            ? `${lDateMatch[2]}/${lDateMatch[3]}`
-            : docMonth;
-
-          const moneyMatches = [...line.matchAll(/(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}/g)].map(m => m[0]);
-          if (!moneyMatches.length) return;
-
-          const rawVal = moneyMatches.length >= 2 ? moneyMatches[moneyMatches.length - 2] : moneyMatches[0];
-          const amount = Math.abs(parseMoneyPt(rawVal.replace(/R\$\s*/i, "").replace("-", "")));
-          if (!amount || amount <= 0 || amount > 250000) return;
-
-          if (u.includes("IRRF S/ RENDIMENTO") || u.includes("TAXA BTC") || u.includes("TX REM. EMP.")) {
-            return;
+          let itemMonth = docMonth;
+          if (!forcedMonth && lDateMatch && isReasonableDocumentMonth(lDateMatch[2], lDateMatch[3] || docMonth.split("/")[1])) {
+            itemMonth = `${lDateMatch[2]}/${lDateMatch[3] || docMonth.split("/")[1]}`;
           }
 
-          const exactDesc = extractCleanDescriptionFromExtractLine(line, rawVal);
-          const learned = getLearnedCategory(exactDesc, "Avulsos");
-          const expCat = learned.category;
+          let matchedAmount = NaN;
+          let matchedRaw = "";
+          const signedMatches = [...line.matchAll(/(?:R\$\s*)?([+-]\s*\d{1,3}(?:\.\d{3})*,\d{2}|\d{1,3}(?:\.\d{3})*,\d{2}\s*[+-]?)/g)];
+          if (signedMatches.length > 0) {
+            const lastM = signedMatches[signedMatches.length - 1];
+            matchedRaw = lastM[0];
+            matchedAmount = parseMoneyPt(lastM[1]);
+          } else {
+            const plainMatches = [...line.matchAll(/(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}/g)];
+            if (plainMatches.length > 0) {
+              const lastM = plainMatches[plainMatches.length - 1];
+              matchedRaw = lastM[0];
+              matchedAmount = parseMoneyPt(lastM[0]);
+            }
+          }
 
-          let category = "ignore";
-          if (u.includes("13º") || u.includes("13°") || u.includes("PLR")) {
-            category = "extra_highlight";
-          } else if (u.includes("APLICACAO CDB") || u.includes("APLICAÇÃO CDB")) {
-            category = "reserve_cdb";
-          } else if (u.includes("RESG/VENCTO CDB") || u.includes("RESGATE CDB")) {
-            category = "cdb_redeem";
-          } else if (u.includes("PGTO DE RENDIMENTO") || u.includes("PAG DIVIDENDOS") || u.includes("PAG JUROS S/CAPITAL")) {
-            category = "dividend_received";
-          } else if (isCardBill) {
+          if (!Number.isFinite(matchedAmount) || matchedAmount === 0) return;
+
+          const isNegative = matchedAmount < 0 || /-\s*$|^\s*-/.test(matchedRaw.trim());
+          const absVal = Math.abs(matchedAmount);
+          let desc = extractCleanDescriptionFromExtractLine(line, matchedRaw);
+
+          // Se a descrição extraída for genérica/rótulo (ex: "Saque à vista:" ou apenas código), busca contexto na linha anterior ou seguinte
+          const isGenericLabel = /^(?:SAQUE\s*[ÀA]\s*VISTA|SAQUE\s*PARCELADO|ROTATIVO|PAGAMENTO\s*DE\s*CONTAS|PARCELAMENTO\s*DE\s*FATURA|COTA[ÇC][ÃA]O\s*DO\s*D[ÓO]LAR\s*UTILIZADA|COMPRA\s*NACIONAL|COMPRA\s*INTERNACIONAL)[:\s\-]*$/i.test(desc);
+          if (isGenericLabel) {
+            const prevClean = cleanExtractDescription(lines[idx - 1] || "");
+            const nextClean = cleanExtractDescription(lines[idx + 1] || "");
+            const neighbor = /[A-ZÀ-Ú]{3,}/.test(prevClean) && !/\d{1,3}(?:\.\d{3})*,\d{2}/.test(prevClean)
+              ? prevClean
+              : (/[A-ZÀ-Ú]{3,}/.test(nextClean) && !/\d{1,3}(?:\.\d{3})*,\d{2}/.test(nextClean) ? nextClean : "");
+            if (neighbor) {
+              desc = `${desc.replace(/:\s*$/, "")} — ${neighbor}`;
+            }
+          }
+
+          const du = desc.toUpperCase();
+
+          const isChargeOrFee =
+            du.includes("ENCARGO") ||
+            du.includes("JUROS") ||
+            du.includes("MULTA") ||
+            du.includes("IOF") ||
+            du.includes("ANUIDADE") ||
+            du.includes("TARIFA") ||
+            du.includes("SAQUE") ||
+            du.includes("ROTATIVO") ||
+            du.includes("COTAÇÃO DO DÓLAR") ||
+            du.includes("COTACAO DO DOLAR") ||
+            du.includes("PARCELAMENTO DE FATURA");
+
+          const isCreditOrAdjustment =
+            (!isNegative && (
+              du.includes("PGTO") ||
+              du.includes("PAGAMENTO") ||
+              du.includes("CREDITO") ||
+              du.includes("CRÉDITO") ||
+              du.includes("ESTORNO") ||
+              du.includes("CASHBACK") ||
+              du.includes("RECEB") ||
+              du.includes("PIX RECEB") ||
+              du.includes("13º") ||
+              du.includes("13°") ||
+              du.includes("PLR")
+            )) ||
+            (isCardBill && !isNegative && absVal > 0);
+
+          let category = "expense_visa";
+          let defaultExpCat = "Avulsos";
+
+          if (isChargeOrFee) {
             category = u.includes("SICREDI") ? "expense_sicredi" : "expense_visa";
-          } else if (u.includes("TRANSF SALDO C/SAL") || u.includes("PIX RECEBIDO") || u.includes("TED RECEBIDO")) {
+            defaultExpCat = "Cartão: Encargos & Saques";
+          } else if (isCreditOrAdjustment) {
             category = "extra_income";
-          } else if (rawVal.includes("-") || u.includes("PIX ENVIADO") || u.includes("PIX OR CODE") || u.includes("PIX QR CODE") || u.includes("PAGTO ELETRON") || u.includes("CONTA DE LUZ") || u.includes("GASTOS CARTAO") || u.includes("COMPRA") || isCardBill) {
-            category = u.includes("SICREDI") ? "expense_sicredi" : "expense_visa";
+            defaultExpCat = "Cartão: Créditos / Ajustes";
+          } else {
+            category = u.includes("SICREDI") ? "expense_sicredi" : (isCardBill ? "expense_visa" : "expense_bill");
           }
 
-          const previewKey = `${itemMonth}|${txDate}|${amount.toFixed(2)}|${exactDesc.toUpperCase()}`;
-          if (seenPreviewKeys.has(previewKey)) return;
-          seenPreviewKeys.add(previewKey);
+          const learned = getLearnedCategory(desc, defaultExpCat);
+          const finalExpenseCat = (isChargeOrFee || isCreditOrAdjustment)
+            ? defaultExpCat
+            : sanitizeCategoryName(learned.category, defaultExpCat);
 
-          if (category !== "ignore" && hasExistingMatch(itemMonth, amount, category)) {
-            category = "ignore";
-          }
+          const dedupKey = `${itemMonth}|${lDateMatch ? lDateMatch[0] : ""}|${absVal.toFixed(2)}|${desc.toUpperCase()}`;
+          if (seenPreviewKeys.has(dedupKey)) return;
+          seenPreviewKeys.add(dedupKey);
 
           items.push({
-            id: idx + 1,
+            id: items.length + 1,
             monthRef: itemMonth,
-            txDate,
-            amount,
+            txDate: lDateMatch ? lDateMatch[0] : "",
+            amount: absVal,
             category,
-            expenseCategory: expCat,
+            expenseCategory: finalExpenseCat,
             learned: learned.learned,
-            desc: exactDesc,
-            detail: category === "ignore"
-              ? "Linha neutra, resumo ou já lançada — marcada como Ignorar."
-              : `${learned.learned ? "✓ Aprendido: " : "Categoria: "}${expCat} • ${txDate ? `Data ${txDate} • ` : ""}${formatMonthShort(itemMonth)}`
+            desc,
+            detail: `${learned.learned ? "✓ Regra aprendida" : "Categoria inicial"}: ${finalExpenseCat} • ${formatMonthShort(itemMonth)} (${itemMonth})`
           });
         });
       }
 
       parsedPreviewItems = items;
       document.getElementById("previewMetaNote").innerHTML = metaNote;
-      document.getElementById("previewCount").textContent = `${items.length} itens`;
+      document.getElementById("previewCount").textContent = `${items.length} ${items.length === 1 ? "item" : "itens"}`;
 
-      const listEl = document.getElementById("previewList");
       if (!items.length) {
-        listEl.textContent = "Nenhum item novo relevante detectado neste documento.";
+        document.getElementById("previewList").innerHTML =
+          `Nenhum item financeiro claro encontrado. Se for um PDF escaneado/imagem, você pode digitar ou colar as linhas no formato: <code>10/11/2026 | SUPERMERCADO BH | -340,50</code>.`;
         return;
       }
 
-      listEl.innerHTML = items.map((it, i) => {
-        const isExp = ["expense_visa", "expense_sicredi"].includes(it.category);
-        const catOptions = FAMILY_CATEGORIES.map(c => `<option value="${c}" ${it.expenseCategory === c ? "selected" : ""}>${c}</option>`).join("");
+      document.getElementById("previewList").innerHTML = items.map((it, idx) => {
+        const isExp = ["expense_visa", "expense_sicredi", "expense_bill"].includes(it.category);
+        const catSelectHtml = isExp
+          ? `
+            <select class="inline-select" style="margin-top:4px;" onchange="updatePreviewItemCategory(${idx}, this.value)">
+              ${FAMILY_CATEGORIES.map(c => `<option value="${c}" ${it.expenseCategory === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          `
+          : "";
         return `
-          <div class="list-item" style="padding:8px 0;">
-            <div style="flex:1; min-width:0;">
-              ${it.txDate ? `<span class="date-chip">${it.txDate}</span> ` : ""}
-              <strong>${fmtBRL(it.amount)}</strong> • <span class="tag tag-ok">${formatMonthShort(it.monthRef)} (${it.monthRef})</span>
-              ${it.learned ? `<span class="tag tag-accent">Aprendido</span>` : ""}
-              <div style="font-weight:600; color:var(--text); margin-top:3px; word-break:break-word;">${it.desc}</div>
-              <div class="card-desc">${it.detail}</div>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:6px; min-width:220px;">
-              <input type="text" value="${it.monthRef}" title="Mês de destino (MM/AAAA)" onchange="updatePreviewMonth(${i}, this.value)" />
-              <select onchange="updatePreviewCategory(${i}, this.value)">
-                <option value="b3_position" ${it.category === "b3_position" ? "selected" : ""}>Posição Ativo B3</option>
-                <option value="b3_selic_sync" ${it.category === "b3_selic_sync" ? "selected" : ""}>Saldo Tesouro Selic</option>
-                <option value="reserve_cdb" ${it.category === "reserve_cdb" ? "selected" : ""}>Aporte / Saldo CDB (Reserva)</option>
-                <option value="cdb_redeem" ${it.category === "cdb_redeem" ? "selected" : ""}>Resgate CDB</option>
-                <option value="payslip_net" ${it.category === "payslip_net" ? "selected" : ""}>Líquido Contra-Cheque</option>
-                <option value="extra_highlight" ${it.category === "extra_highlight" ? "selected" : ""}>13º / PLR Destaque (Card 4)</option>
-                <option value="dividend_received" ${it.category === "dividend_received" ? "selected" : ""}>Dividendo / Provento</option>
-                <option value="extra_income" ${it.category === "extra_income" ? "selected" : ""}>Entrada / Transferência</option>
-                <option value="expense_visa" ${it.category === "expense_visa" ? "selected" : ""}>Gasto / Fatura Visa</option>
-                <option value="expense_sicredi" ${it.category === "expense_sicredi" ? "selected" : ""}>Gasto / Fatura Sicredi</option>
-                <option value="ignore" ${it.category === "ignore" ? "selected" : ""}>Ignorar item</option>
-              </select>
-              ${isExp ? `<select onchange="updatePreviewExpenseCat(${i}, this.value)">${catOptions}</select>` : ""}
+          <div class="compact-entry ${hasExistingMatch(it.monthRef, it.amount, it.category) ? "highlight-entry" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  ${it.txDate ? `<span class="date-chip">${it.txDate}</span>` : ""}
+                  <span class="tag tag-accent">${formatMonthShort(it.monthRef)} (${it.monthRef})</span>
+                  ${it.learned ? `<span class="tag tag-ok">Aprendido</span>` : ""}
+                </div>
+                <strong style="display:block; margin-top:4px; color:var(--text);">${it.desc}</strong>
+                <div class="card-desc">${it.detail}</div>
+                ${catSelectHtml}
+              </div>
+              <strong style="font-size:13px; color:var(--text);">${fmtBRL(it.amount)}</strong>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    window.updatePreviewCategory = function(idx, newCat) {
-      if (parsedPreviewItems[idx]) {
-        parsedPreviewItems[idx].category = newCat;
-      }
-    };
-
-    window.updatePreviewExpenseCat = function(idx, newExpCat) {
-      if (parsedPreviewItems[idx]) {
-        const cleanCat = sanitizeCategoryName(newExpCat, "Avulsos");
-        parsedPreviewItems[idx].expenseCategory = cleanCat;
-        teachCategoryRule(parsedPreviewItems[idx].desc, cleanCat);
-      }
-    };
-
-    window.updatePreviewMonth = function(idx, newMonth) {
-      const cleanM = (newMonth || "").trim();
-      if (parsedPreviewItems[idx] && /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(cleanM)) {
-        parsedPreviewItems[idx].monthRef = cleanM;
-      }
+    window.updatePreviewItemCategory = function(idx, newCat) {
+      const item = parsedPreviewItems[idx];
+      if (!item) return;
+      const finalCat = sanitizeCategoryName(newCat, "Avulsos");
+      item.expenseCategory = finalCat;
+      item.learned = true;
+      item.detail = `✓ Definido na prévia: ${finalCat} • ${formatMonthShort(item.monthRef)} (${item.monthRef})`;
     };
 
     document.getElementById("applyImportBtn").addEventListener("click", () => {
-      const hasDup = state.importedDocs.some(
-        d => d.hash === currentDocHash || (currentContentHash && d.contentHash === currentContentHash)
-      );
-      if (hasDup && !forceDuplicateImport) {
-        showToast("Documento repetido bloqueado para evitar duplicidade.");
+      const rawText = document.getElementById("importText").value.trim();
+      if (!rawText) {
+        showToast("Cole o texto ou selecione um arquivo antes de aplicar.");
         return;
       }
 
-      const activeItems = parsedPreviewItems.filter(it => it.category !== "ignore");
-      const forcedMonth = document.getElementById("importForceMonthInput")?.value.trim();
-      const rawText = document.getElementById("importText").value.trim();
-      let primaryMonth = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(forcedMonth) ? forcedMonth : state.selectedMonth;
-      if (!forcedMonth && activeItems.length > 0) {
-        primaryMonth = activeItems[0].monthRef || primaryMonth;
+      if (!currentDocHash) currentDocHash = computeSignature(rawText, currentFileName);
+      if (!currentContentHash) currentContentHash = computeContentOnlySignature(rawText);
+
+      const isDup = state.importedDocs.some(
+        d => d.hash === currentDocHash || (d.contentHash && d.contentHash === currentContentHash)
+      );
+      if (isDup && !forceDuplicateImport) {
+        showToast("Este documento já foi importado. Clique em 'Forçar reimportação mesmo assim' se desejar repetir.");
+        return;
+      }
+
+      if (!parsedPreviewItems.length) {
+        runAnalysis(rawText, currentFileName);
       }
 
       const touchedMonths = new Set();
 
-      activeItems.forEach(it => {
-        const mRef = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(forcedMonth)
-          ? forcedMonth
-          : (/^(0[1-9]|1[0-2])\/(202[0-7])$/.test(it.monthRef) ? it.monthRef : primaryMonth);
+      for (const it of parsedPreviewItems) {
+        const mRef = it.monthRef || state.selectedMonth;
         const mObj = ensureMonth(mRef);
         touchedMonths.add(mRef);
-        const safeExpCat = sanitizeCategoryName(it.expenseCategory, getLearnedCategory(it.desc, "Avulsos").category);
 
-        if (it.category === "b3_position") {
-          upsertAssetPosition(it.ticker, it.qty, it.price, it.amount, it.side || "credito");
-          if (!["debito", "venda"].includes(it.side || "credito")) {
-            mObj.contributions = Number((Number(mObj.contributions || 0) + Number(it.amount || 0)).toFixed(2));
-          }
+        if (it.category === "payslip_net") {
+          mObj.netSalaryOverride = Number(it.amount.toFixed(2));
+          state.incomeBase.salary = Number(it.amount.toFixed(2));
+          state.incomeBase.receivesAdvance = false;
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "payslip_net",
+            txDate: it.txDate || "",
+            desc: it.desc,
+            amount: it.amount
+          });
+        } else if (it.category === "extra_highlight") {
+          mObj.extraIncome = Number((Number(mObj.extraIncome || 0) + it.amount).toFixed(2));
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "extra_highlight",
+            txDate: it.txDate || "",
+            desc: it.desc,
+            amount: it.amount
+          });
+        } else if (it.category === "b3_position") {
+          upsertAssetPosition(it.ticker, it.qty || 1, it.price || 0, it.amount, it.side || "credito");
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "asset_buy",
+            ticker: it.ticker,
+            txDate: it.txDate || "",
+            desc: it.desc,
+            amount: it.amount
+          });
         } else if (it.category === "b3_selic_sync") {
-          state.selicBalance = Number((Number(state.selicBalance || 0) + Number(it.amount || 0)).toFixed(2));
+          state.selicBalance = Number(it.amount.toFixed(2));
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "b3_selic_sync",
+            txDate: it.txDate || "",
+            desc: it.desc,
+            amount: it.amount
+          });
         } else if (it.category === "reserve_cdb") {
           state.cdbBalance = Number((Number(state.cdbBalance || 0) + it.amount).toFixed(2));
-          mObj.contributions += it.amount;
-        } else if (it.category === "cdb_redeem") {
-          state.cdbBalance = Math.max(0, Number((Number(state.cdbBalance || 0) - it.amount).toFixed(2)));
-        } else if (it.category === "payslip_net") {
-          mObj.netSalaryOverride = it.amount;
+          mObj.contributions = Number((Number(mObj.contributions || 0) + it.amount).toFixed(2));
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "reserve_cdb",
+            txDate: it.txDate || "",
+            desc: it.desc,
+            amount: it.amount
+          });
         } else if (it.category === "dividend_received") {
-          state.dividends90d = Number(state.dividends90d || 0) + it.amount;
-        }
-
-        if (!["payslip_net", "b3_position", "b3_selic_sync"].includes(it.category)) {
+          state.dividends90d = Number((Number(state.dividends90d || 0) + it.amount).toFixed(2));
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "dividend_received",
+            ticker: it.ticker || extractTickerFromText(it.desc) || "",
+            txDate: it.txDate || "",
+            desc: it.desc,
+            amount: it.amount
+          });
+        } else if (["expense_visa", "expense_sicredi", "expense_bill"].includes(it.category)) {
+          const cat = sanitizeCategoryName(it.expenseCategory, "Avulsos");
+          if (it.learned && it.desc) {
+            teachCategoryRule(it.desc, cat);
+          }
           mObj.logs.push({
             id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             type: it.category,
-            ticker: it.ticker || extractTickerFromText(it.desc) || undefined,
-            txDate: it.txDate || "",
-            category: ["expense_visa", "expense_sicredi"].includes(it.category) ? safeExpCat : null,
+            txDate: it.txDate || extractLineDate(it.desc),
+            category: cat,
+            desc: it.desc,
+            amount: it.amount
+          });
+        } else if (it.category === "extra_income") {
+          mObj.extraIncome = Number((Number(mObj.extraIncome || 0) + it.amount).toFixed(2));
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "extra_income",
+            txDate: it.txDate || extractLineDate(it.desc),
             desc: it.desc,
             amount: it.amount
           });
         }
+      }
+
+      for (const mRef of touchedMonths) {
+        reconcileMonthTotals(ensureMonth(mRef));
+      }
+
+      const forcedMonth = document.getElementById("importForceMonthInput")?.value.trim();
+      const docMonth = /^(0[1-9]|1[0-2])\/(202[0-7])$/.test(forcedMonth)
+        ? forcedMonth
+        : (parsedPreviewItems[0]?.monthRef || detectDocumentMonth(rawText, currentFileName));
+
+      const docLabel = currentFileName || rawText.split(/\r?\n/)[0].slice(0, 48);
+      state.importedDocs.push({
+        hash: currentDocHash,
+        contentHash: currentContentHash,
+        name: docLabel,
+        docType: classifyDocType(`${currentFileName} ${rawText.slice(0, 300)}`),
+        monthRef: docMonth,
+        dateStr: new Date().toLocaleDateString("pt-BR")
       });
 
-      touchedMonths.forEach(mk => reconcileMonthTotals(ensureMonth(mk)));
-
-      if (activeItems.some(i => i.category === "b3_position")) {
-        const now = new Date();
-        state.quotesUpdatedAt = `Planilha B3 (${now.toLocaleDateString("pt-BR")})`;
-      }
-
-      if (currentDocHash) {
-        const now = new Date();
-        state.importedDocs.push({
-          hash: currentDocHash,
-          contentHash: currentContentHash,
-          name: currentFileName || "Importação automática",
-          docType: classifyDocType(`${currentFileName || ""} ${rawText.slice(0, 400)}`),
-          monthRef: primaryMonth,
-          dateStr: `${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
-        });
-      }
-
-      state.selectedMonth = primaryMonth;
-      stampAutoRecalc(`Anexo "${currentFileName || "importado"}" aplicado em ${formatMonthShort(primaryMonth)}`);
-      saveState(true);
+      state.selectedMonth = docMonth;
+      ensureMonth(docMonth);
+      stampAutoRecalc(`Anexo aplicado em ${formatMonthShort(docMonth)}`);
+      saveState();
       closeModal("importModal");
       renderAll();
-      showToast(`Aplicado em ${formatMonthShort(primaryMonth)} e painel atualizado.`);
+      showToast(`Anexo aplicado em ${formatMonthShort(docMonth)} (${docMonth}) e totais recalculados!`);
     });
 
-    (async function initSession() {
+    async function initApp() {
       renderAll();
       if (!sbClient) return;
       try {
-        const { data, error } = await sbClient.auth.getSession();
-        if (!error && data?.session?.user) {
+        const { data } = await sbClient.auth.getSession();
+        if (data?.session?.user) {
           activeUser = data.session.user;
           await pullStateFromSupabase();
           subscribeRealtime();
+          renderAuthUI();
         }
+        sbClient.auth.onAuthStateChange(async (_event, session) => {
+          activeUser = session?.user || null;
+          if (activeUser) {
+            await pullStateFromSupabase();
+            subscribeRealtime();
+          } else if (realtimeChannel) {
+            sbClient.removeChannel(realtimeChannel);
+            realtimeChannel = null;
+          }
+          renderAuthUI();
+        });
       } catch (err) {
-        console.warn("Sessão local ativa:", err);
+        console.error("Auth init error:", err);
       }
-      renderAuthUI();
-    })();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
