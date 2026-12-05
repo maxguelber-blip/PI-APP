@@ -697,7 +697,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.34</span>
+            <span class="pill-version">v3.35</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -793,6 +793,10 @@
                 <button class="seg-btn" data-const="0.75">75% (9 meses/ano)</button>
                 <button class="seg-btn" data-const="0.5">50% (6 meses/ano)</button>
                 <button class="seg-btn" data-const="0">0% (Pausa / Só juros)</button>
+              </div>
+
+              <div id="realConstancyBox" class="banner-info" style="margin-top:10px; padding:8px 12px; font-size:12px;">
+                Realidade da constância: calculando histórico...
               </div>
             </div>
 
@@ -1099,6 +1103,7 @@
                 <th>P. Médio (Editar)</th>
                 <th>Cotação Atual (Editar)</th>
                 <th>Preço Teto (Barsi)</th>
+                <th>Valor Total</th>
                 <th>% Carteira</th>
                 <th>Análise Buffett &amp; Barsi</th>
               </tr>
@@ -1483,8 +1488,9 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v334";
+    const STORAGE_KEY = "pi_planejamento_integrado_v335";
     const LEGACY_STORAGE_KEYS = [
+      "pi_planejamento_integrado_v334",
       "pi_planejamento_integrado_v333",
       "pi_planejamento_integrado_v332",
       "pi_planejamento_integrado_v331",
@@ -1777,6 +1783,31 @@
       for (const l of mObj.logs || []) {
         const amt = Number(l.amount || 0);
         if (!Number.isFinite(amt) || amt <= 0) continue;
+
+        // Corrige compras de cartão que foram classificadas por engano como extra_income na v3.34
+        if (l.type === "extra_income") {
+          const du = String(l.desc || "").toUpperCase();
+          const isRealCredit =
+            du.includes("PGTO") ||
+            du.includes("PAGAMENTO") ||
+            du.includes("CREDITO") ||
+            du.includes("CRÉDITO") ||
+            du.includes("ESTORNO") ||
+            du.includes("CASHBACK") ||
+            du.includes("RECEB") ||
+            du.includes("PIX RECEB") ||
+            du.includes("13º") ||
+            du.includes("13°") ||
+            du.includes("PLR") ||
+            du.includes("RENDIMENTO") ||
+            du.includes("SALARIO") ||
+            du.includes("SALÁRIO");
+          if (!isRealCredit) {
+            l.type = "expense_visa";
+            const learned = getLearnedCategory(l.desc, "Avulsos");
+            l.category = learned.category;
+          }
+        }
 
         if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type) && (isSummaryOrFooterLine(l.desc) || isCardRateTableLine(l.desc))) {
           continue;
@@ -2925,15 +2956,17 @@
         const paidInM = paid.get(a.ticker);
         const estMonthly = (Number(a.val || 0) * Number(a.dy || 0)) / 12;
         return `
-          <div class="compact-entry">
-            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <strong>${a.ticker}</strong>
-              <span class="tag tag-ok">${a.pct.toFixed(1)}%</span>
-              ${paidInM ? `<span class="tag tag-accent">Pagou ${fmtBRL(paidInM)}</span>` : ""}
+          <div class="compact-entry" style="padding:8px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <strong style="font-size:13px;">${a.ticker}</strong>
+                <span class="tag tag-ok">${a.pct.toFixed(1)}%</span>
+                ${paidInM ? `<span class="tag tag-accent">Pagou ${fmtBRL(paidInM)}</span>` : ""}
+              </div>
+              <strong style="font-size:13px; color:var(--text); white-space:nowrap;">${fmtBRL(a.val)}</strong>
             </div>
-            <div style="font-size:13px; font-weight:800; color:var(--text); margin-top:4px;">${fmtBRL(a.val)}</div>
-            <div class="card-desc">
-              ${Number(a.qty || 0)} un. • Cot. ${fmtBRL(a.effectivePrice)}${estMonthly > 0 ? ` • Est. ${fmtBRL(estMonthly)}/mês` : ""}
+            <div class="card-desc" style="margin-top:3px;">
+              ${Number(a.qty || 0)} un. × ${fmtBRL(a.effectivePrice)}${estMonthly > 0 ? ` • Est. ${fmtBRL(estMonthly)}/mês` : ""}
             </div>
           </div>
         `;
@@ -2944,20 +2977,25 @@
         const t = l.ticker || extractTickerFromText(l.desc);
         const tTag = t ? `<span class="tag tag-accent" style="margin-right:4px;">${t}</span>` : "";
         const typeLabel = l.kind === "provento"
-          ? "Dividendo / Provento Pago"
+          ? "Provento"
           : l.type === "asset_buy"
-            ? "Compra de Ativo"
+            ? "Compra"
             : "Reserva / Aporte";
         return `
-          <div class="compact-entry ${l.kind === "provento" ? "highlight-entry" : ""}">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span>` : ""}
-              <span class="tag ${l.kind === "provento" ? "tag-ok" : "tag-accent"}">${typeLabel}</span>
-            </div>
-            <div style="font-weight:700; color:var(--text); margin-top:4px; word-break:break-word;">${tTag}${exact.descStr}</div>
-            <div style="font-size:13px; font-weight:800; color:var(--text); margin-top:3px;">${fmtBRL(l.amount)}</div>
-            <div style="display:flex; justify-content:flex-end; margin-top:4px;">
-              <button class="btn btn-danger-soft" style="padding:2px 6px; font-size:11px;" title="Excluir lançamento" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
+          <div class="compact-entry ${l.kind === "provento" ? "highlight-entry" : ""}" style="padding:8px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span>` : ""}
+                  <span class="tag ${l.kind === "provento" ? "tag-ok" : "tag-accent"}">${typeLabel}</span>
+                  ${tTag}
+                </div>
+                <div style="font-weight:600; color:var(--text); margin-top:4px; word-break:break-word; font-size:12px;">${exact.descStr}</div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                <strong style="font-size:13px; color:var(--text); white-space:nowrap;">${fmtBRL(l.amount)}</strong>
+                <button class="btn btn-danger-soft" style="padding:1px 6px; font-size:10px;" title="Excluir lançamento" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
+              </div>
             </div>
           </div>
         `;
@@ -3291,6 +3329,16 @@
         btn.classList.toggle("active", btn.dataset.aclass === activeAssetClassTab);
       });
 
+      const activeHistMonths = getChronologicalActiveMonths();
+      const monthsWithContribCount = activeHistMonths.filter(([, m]) => getMonthContributionTotal(m) > 0).length;
+      const realConstPct = activeHistMonths.length > 0 ? Math.round((monthsWithContribCount / activeHistMonths.length) * 100) : 0;
+      const realConstBox = document.getElementById("realConstancyBox");
+      if (realConstBox) {
+        realConstBox.innerHTML = activeHistMonths.length
+          ? `<strong>Realidade da Constância:</strong> <span class="tag ${realConstPct >= 75 ? "tag-ok" : realConstPct >= 40 ? "tag-warn" : "tag-danger"}">${realConstPct}%</span> (${monthsWithContribCount} de ${activeHistMonths.length} mês(es) com aporte • Média real: <strong>${fmtBRL(getRealAverageContribution())}/mês</strong>)`
+          : `<strong>Realidade da Constância:</strong> Sem histórico de aportes registrado ainda.`;
+      }
+
       document.getElementById("radarBanner").innerHTML = `
         <strong>Ritmo considerado:</strong> ${fmtBRL(effectiveMonthlyAporte)}/mês
         (${state.projection.useRealAverage ? "calculado pela média real dos seus meses registrados" : `base ${fmtBRL(aporteNum)} × ${Math.round(state.projection.constancy * 100)}% de constância`}).
@@ -3449,14 +3497,14 @@
         for (let i = 0; i < histList.length; i++) {
           const [k, m] = histList[i];
           const ap = getMonthContributionTotal(m);
-          const dv = getMonthDividendTotal(m);
           labels.push(formatMonthShort(k));
           aportesHistSeries.push(ap);
           const isLastHist = i === histList.length - 1;
           const patVal = isLastHist ? Math.round(startWealth) : (accByMonth.get(k) || 0);
           patrimonySeries.push(patVal);
           projPatrimonySeries.push(isLastHist ? Math.round(startWealth) : null);
-          divMonthlySeries.push(dv > 0 ? dv : Number((patVal * monthlyDY).toFixed(2)));
+          // Só projeta dividendos a partir do último ponto histórico para evitar zigue-zague com proventos pontuais
+          divMonthlySeries.push(isLastHist ? Number((startWealth * monthlyDY).toFixed(2)) : null);
         }
 
         // Anexa projeção futura contínua quando o horizonte é >= 5 anos ou Todo/Meta
@@ -3555,7 +3603,8 @@
                 beginAtZero: true,
                 position: "right",
                 grid: { drawOnChartArea: false },
-                ticks: { callback: v => "R$ " + Number(v).toLocaleString("pt-BR") + "/m" }
+                title: { display: true, text: "Dividendos (R$/mês)", color: "#16a34a", font: { size: 10, weight: "bold" } },
+                ticks: { color: "#16a34a", callback: v => "R$ " + Number(v).toLocaleString("pt-BR") + "/m" }
               }
             }
           }
@@ -3792,7 +3841,7 @@
       if (classCountEl) classCountEl.textContent = `${filtered.length} ativo(s)`;
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">${
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:20px;">${
           enriched.length
             ? "Nenhum ativo nesta aba de investimento. Clique em '+ Selecionar / Adicionar Ativo' para cadastrar."
             : "Nenhum ativo cadastrado na carteira. Clique em '+ Selecionar / Adicionar Ativo' ou importe um extrato/B3."
@@ -3827,7 +3876,8 @@
             </button>
           </td>
           <td>${a.ceilingPrice > 0 ? fmtBRL(a.ceilingPrice) : "—"}</td>
-          <td><strong>${a.pct.toFixed(1)}%</strong> (${fmtBRL(a.val)})</td>
+          <td><strong>${fmtBRL(a.val)}</strong></td>
+          <td><strong>${a.pct.toFixed(1)}%</strong></td>
           <td style="white-space:normal; min-width:240px; color:var(--muted); font-size:12px;">${a.note}</td>
         </tr>
       `).join("");
@@ -4559,7 +4609,34 @@
           }
         }
 
-        // Etapa 2: Para os restantes (ex: BBSE3, CMIG4, Cripto), consulta Yahoo Finance com concorrência suave (2 por vez)
+        // Etapa 1.5: Lote Yahoo v7 via proxy para os restantes (1 requisição única)
+        const afterBrapi = quotableAssets.filter(a => !updatedSet.has(a.ticker));
+        if (afterBrapi.length) {
+          const ySyms = afterBrapi.map(a => toMarketSymbols(a).yahoo);
+          const yBatchUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(ySyms.join(","))}`;
+          const cpBatch = await fetchJsonWithTimeout(`https://corsproxy.io/?url=${encodeURIComponent(yBatchUrl)}`, 5000);
+          const yQuotes = cpBatch?.quoteResponse?.result;
+          if (Array.isArray(yQuotes)) {
+            for (const q of yQuotes) {
+              const p = Number(q?.regularMarketPrice);
+              const sym = normalizeTicker(String(q?.symbol || "").replace(/\.SA$/i, "").replace(/-BRL$/i, ""));
+              if (sym && Number.isFinite(p) && p > 0) {
+                const target = afterBrapi.find(a => normalizeTicker(a.ticker) === sym);
+                if (target) {
+                  target.price = Number(p.toFixed(2));
+                  if (!target.basePrice || target.basePrice <= 0) target.basePrice = target.price;
+                  target.quoteStatus = "ok";
+                  target.quoteSource = "Yahoo / B3";
+                  lastSource = "Yahoo / B3";
+                  updatedSet.add(target.ticker);
+                  updatedCount++;
+                }
+              }
+            }
+          }
+        }
+
+        // Etapa 2: Para os restantes individuais, consulta Yahoo Finance com concorrência suave (2 por vez)
         const remaining = quotableAssets.filter(a => !updatedSet.has(a.ticker));
         const concurrency = 2;
         for (let i = 0; i < remaining.length; i += concurrency) {
@@ -4935,8 +5012,9 @@
         }
       }
       s = s.replace(/^\s*(?:[0-2]\d|3[01])\/(0[1-9]|1[0-2])(?:\/(202[0-7]))?\s*[\|\-–—:]?\s*/, "").trim();
+      s = s.replace(/\|\s*0,00\b/g, "");
       s = cleanExtractDescription(s);
-      s = s.replace(/[\|\s\-–—]+$/, "").trim();
+      s = s.replace(/^"+|"+$/g, "").replace(/[\|\s\-–—]+$/, "").trim();
       return s || cleanExtractDescription(line) || String(line || "").trim();
     }
 
@@ -5361,17 +5439,44 @@
           });
         }
       } else if (isCdbDoc) {
-        const moneyMatches = [...clean.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1])).filter(v => v > 0);
-        const val = moneyMatches.length ? moneyMatches[moneyMatches.length - 1] : 0;
-        if (val > 0) {
+        let cdbSum = 0;
+        let selicSum = 0;
+        for (const line of lines) {
+          const u = line.toUpperCase();
+          if (u.startsWith("TOTAL") && !u.includes("CDB") && !u.includes("TESOURO")) continue;
+          const vals = [...line.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1])).filter(v => v > 0);
+          if (!vals.length) continue;
+          const v = vals[vals.length - 1];
+          if (u.includes("TESOURO") || u.includes("TÍTULOS PÚBLICOS") || u.includes("TITULOS PUBLICOS") || u.includes("SELIC")) {
+            selicSum = Number((selicSum + v).toFixed(2));
+          } else if (u.includes("CDB") || u.includes("RENDA FIXA") || u.includes("LCI") || u.includes("LCA")) {
+            cdbSum = Number((cdbSum + v).toFixed(2));
+          }
+        }
+        if (cdbSum === 0 && selicSum === 0) {
+          const moneyMatches = [...clean.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1])).filter(v => v > 0);
+          if (moneyMatches.length) cdbSum = moneyMatches[moneyMatches.length - 1];
+        }
+        if (cdbSum > 0) {
           items.push({
-            id: 1,
+            id: items.length + 1,
             monthRef: docMonth,
             txDate: extractLineDate(clean),
-            amount: val,
-            category: "reserve_cdb",
-            desc: `Saldo / Aplicação CDB`,
-            detail: "Atualiza o saldo de CDB na Reserva de Emergência e Renda Fixa."
+            amount: cdbSum,
+            category: "b3_cdb_sync",
+            desc: `Saldo Total CDB`,
+            detail: "Sincroniza o saldo total consolidado de CDB na Reserva de Emergência e Renda Fixa."
+          });
+        }
+        if (selicSum > 0) {
+          items.push({
+            id: items.length + 1,
+            monthRef: docMonth,
+            txDate: extractLineDate(clean),
+            amount: selicSum,
+            category: "b3_selic_sync",
+            desc: `Saldo Total Tesouro / Títulos Públicos`,
+            detail: "Sincroniza o saldo total de Tesouro Selic na Reserva de Emergência."
           });
         }
       } else {
@@ -5403,15 +5508,22 @@
           let matchedRaw = "";
           const signedMatches = [...line.matchAll(/(?:R\$\s*)?([+-]\s*\d{1,3}(?:\.\d{3})*,\d{2}|\d{1,3}(?:\.\d{3})*,\d{2}\s*[+-]?)/g)];
           if (signedMatches.length > 0) {
-            const lastM = signedMatches[signedMatches.length - 1];
-            matchedRaw = lastM[0];
-            matchedAmount = parseMoneyPt(lastM[1]);
+            // Se houver coluna final 0,00 (Valor US$ no XLS Bradesco), pega a coluna R$ não-zerada anterior
+            let chosenM = signedMatches[signedMatches.length - 1];
+            if (parseMoneyPt(chosenM[1]) === 0 && signedMatches.length >= 2) {
+              chosenM = signedMatches[signedMatches.length - 2];
+            }
+            matchedRaw = chosenM[0];
+            matchedAmount = parseMoneyPt(chosenM[1]);
           } else {
             const plainMatches = [...line.matchAll(/(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}/g)];
             if (plainMatches.length > 0) {
-              const lastM = plainMatches[plainMatches.length - 1];
-              matchedRaw = lastM[0];
-              matchedAmount = parseMoneyPt(lastM[0]);
+              let chosenM = plainMatches[plainMatches.length - 1];
+              if (parseMoneyPt(chosenM[0]) === 0 && plainMatches.length >= 2) {
+                chosenM = plainMatches[plainMatches.length - 2];
+              }
+              matchedRaw = chosenM[0];
+              matchedAmount = parseMoneyPt(chosenM[0]);
             }
           }
 
@@ -5537,20 +5649,22 @@
             du.includes("PARCELAMENTO DE FATURA");
 
           const isCreditOrAdjustment =
+            du.includes("(-)") ||
             (!isNegative && (
               du.includes("PGTO") ||
-              du.includes("PAGAMENTO") ||
+              du.includes("PAGAMENTO DE FATURA") ||
+              du.includes("PAGAMENTOS/CRÉDITOS") ||
+              du.includes("PAGAMENTOS/CREDITOS") ||
               du.includes("CREDITO") ||
               du.includes("CRÉDITO") ||
               du.includes("ESTORNO") ||
               du.includes("CASHBACK") ||
-              du.includes("RECEB") ||
               du.includes("PIX RECEB") ||
               du.includes("13º") ||
               du.includes("13°") ||
-              du.includes("PLR")
-            )) ||
-            (isCardBill && !isNegative && absVal > 0);
+              du.includes("PLR") ||
+              (!isCardBill && du.includes("RENDIMENTO"))
+            ));
 
           let category = "expense_visa";
           let defaultExpCat = "Avulsos";
@@ -5700,6 +5814,15 @@
           mObj.logs.push({
             id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             type: "b3_selic_sync",
+            txDate: it.txDate || "",
+            desc: it.desc,
+            amount: it.amount
+          });
+        } else if (it.category === "b3_cdb_sync") {
+          state.cdbBalance = Number(it.amount.toFixed(2));
+          mObj.logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type: "b3_cdb_sync",
             txDate: it.txDate || "",
             desc: it.desc,
             amount: it.amount
