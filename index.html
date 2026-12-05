@@ -522,6 +522,22 @@
     }
     .list-item:last-child { border-bottom: none; }
 
+    .fluxo-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .fluxo-kpi-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .fluxo-kpi-pill .mini-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .fluxo-kpi-pill .mini-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
     .compact-entry {
       padding: 10px 12px;
       background: var(--surface-soft);
@@ -681,7 +697,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.33</span>
+            <span class="pill-version">v3.34</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -782,15 +798,21 @@
 
             <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div class="seg-group" id="chartPeriodGroup" style="margin-top:0;">
-                <button type="button" class="seg-btn" data-chart-period="1m">No mês</button>
-                <button type="button" class="seg-btn" data-chart-period="6m">6 meses</button>
-                <button type="button" class="seg-btn" data-chart-period="1y">No ano</button>
-                <button type="button" class="seg-btn" data-chart-period="5y">5 anos</button>
-                <button type="button" class="seg-btn active" data-chart-period="all">Todo o período</button>
+                <button type="button" class="seg-btn" data-chart-period="1m" style="padding:5px 9px; font-size:11px;">No mês</button>
+                <button type="button" class="seg-btn" data-chart-period="6m" style="padding:5px 9px; font-size:11px;">6 meses</button>
+                <button type="button" class="seg-btn" data-chart-period="1y" style="padding:5px 9px; font-size:11px;">No ano</button>
+                <button type="button" class="seg-btn" data-chart-period="5y" style="padding:5px 9px; font-size:11px;">5 anos</button>
+                <button type="button" class="seg-btn" data-chart-period="10y" style="padding:5px 9px; font-size:11px;">10 anos</button>
+                <button type="button" class="seg-btn" data-chart-period="20y" style="padding:5px 9px; font-size:11px;">20 anos</button>
+                <button type="button" class="seg-btn" data-chart-period="30y" style="padding:5px 9px; font-size:11px;">30 anos</button>
+                <button type="button" class="seg-btn active" data-chart-period="all" style="padding:5px 9px; font-size:11px;">Todo / Meta</button>
               </div>
-              <div class="seg-group" style="margin-top:0;">
-                <button type="button" class="seg-btn active" id="chartModeHistoryBtn">Histórico de Aportes</button>
-                <button type="button" class="seg-btn" id="chartModeProjBtn">Projeção Futura</button>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn" id="fixMonthContribBtn" style="padding:4px 9px; font-size:11px;" title="Corrigir ou zerar o aporte registrado no mês selecionado">Ajustar Aporte do Mês</button>
+                <div class="seg-group" style="margin-top:0;">
+                  <button type="button" class="seg-btn active" id="chartModeHistoryBtn" style="padding:5px 9px; font-size:11px;">Histórico + Projeção</button>
+                  <button type="button" class="seg-btn" id="chartModeProjBtn" style="padding:5px 9px; font-size:11px;">Só Projeção</button>
+                </div>
               </div>
             </div>
             <div id="chartPeriodHint" class="card-desc" style="margin-top:6px;"></div>
@@ -922,6 +944,25 @@
         </div>
       </div>
 
+      <div class="fluxo-kpi-strip" id="fluxoKpiStrip">
+        <div class="fluxo-kpi-pill">
+          <div class="mini-label">Receita Líquida (<span id="fKpiMonth">Dez/2026</span>)</div>
+          <div class="mini-val" id="fKpiReceita">R$ 0,00</div>
+        </div>
+        <div class="fluxo-kpi-pill">
+          <div class="mini-label">Total Categorizado (Card 1)</div>
+          <div class="mini-val" id="fKpiGastos">R$ 0,00</div>
+        </div>
+        <div class="fluxo-kpi-pill">
+          <div class="mini-label">Proventos no Mês (Card 3)</div>
+          <div class="mini-val" style="color:var(--ok);" id="fKpiProventos">R$ 0,00</div>
+        </div>
+        <div class="fluxo-kpi-pill">
+          <div class="mini-label">Saldo Livre Estimado</div>
+          <div class="mini-val" id="fKpiSaldo">R$ 0,00</div>
+        </div>
+      </div>
+
       <div class="month-focus-grid">
         <div class="month-focus-col">
           <div class="card">
@@ -1038,9 +1079,11 @@
           </div>
           <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
             <div style="text-align:right; padding-right:12px; border-right:1px solid var(--border);">
-              <span class="card-desc" style="display:block;">Proventos Recebidos</span>
+              <span class="card-desc" style="display:block;">Proventos Recebidos (Acumulado)</span>
               <strong style="font-size:16px; color:var(--ok);" id="b3Div90Val">R$ 0,00</strong>
+              <span class="card-desc" style="display:block; font-size:10.5px;">Dividendos, JCP e rendimentos registrados (sem aportes)</span>
             </div>
+            <button type="button" class="btn" id="toggleZeroQtyAssetsBtn" style="padding:4px 9px; font-size:11px; display:none;">Mostrar zerados (0)</button>
             <span class="tag tag-accent" id="selectedClassCountTag">0 ativo(s)</span>
           </div>
         </div>
@@ -1385,6 +1428,30 @@
     </div>
   </div>
 
+  <!-- MODAL 6: AJUSTAR APORTE DO MÊS -->
+  <div class="modal-backdrop" id="fixContribModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="fixContribTitle">Ajustar Aporte do Mês</h3>
+          <p class="card-desc">Corrija ou zere o valor de aporte registrado neste mês caso uma importação de posição tenha somado saldo anterior.</p>
+        </div>
+        <button type="button" class="btn" data-close="fixContribModal">✕</button>
+      </div>
+      <form id="fixContribForm">
+        <label>Aporte Real no Mês (R$)</label>
+        <input type="number" step="0.01" min="0" id="fixContribInput" required />
+        <div style="margin-top:16px; display:flex; justify-content:space-between; gap:8px;">
+          <button type="button" class="btn btn-danger-soft" id="zeroContribBtn">Zerar Aporte do Mês</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" data-close="fixContribModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1416,8 +1483,9 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v333";
+    const STORAGE_KEY = "pi_planejamento_integrado_v334";
     const LEGACY_STORAGE_KEYS = [
+      "pi_planejamento_integrado_v333",
       "pi_planejamento_integrado_v332",
       "pi_planejamento_integrado_v331",
       "pi_planejamento_integrado_v330",
@@ -1710,7 +1778,7 @@
         const amt = Number(l.amount || 0);
         if (!Number.isFinite(amt) || amt <= 0) continue;
 
-        if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type) && isSummaryOrFooterLine(l.desc)) {
+        if (["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type) && (isSummaryOrFooterLine(l.desc) || isCardRateTableLine(l.desc))) {
           continue;
         }
 
@@ -1790,6 +1858,7 @@
     let showAllCard3Positions = false;
     let onlyPaidInMonthCard3 = false;
     let showAllCard4Docs = false;
+    let showZeroQtyAssets = false;
     let activeAssetClassTab = "ALL";
     let activeCard4Filter = "all";
     const expandedCategories = new Set();
@@ -2768,23 +2837,24 @@
 
         return `
           <div class="compact-entry">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="card-desc" style="margin:0; font-weight:700;">#${idx + 1}</span>
-              ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span>` : ""}
-              ${originBadge}
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  ${exact.dateStr ? `<span class="date-chip">${exact.dateStr}</span>` : ""}
+                  ${originBadge}
+                  ${learnedInfo.learned ? `<span class="tag tag-accent" style="font-size:10px;">✓ Aprendido</span>` : ""}
+                </div>
+                <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:4px; word-break:break-word;">
+                  ${exact.descStr}
+                </div>
+              </div>
+              <strong style="font-size:14px; font-weight:800; color:var(--text); white-space:nowrap;">${fmtBRL(l.amount)}</strong>
             </div>
-            <div style="font-size:12.5px; font-weight:700; color:var(--text); margin-top:5px; word-break:break-word;">
-              ${exact.descStr}
-            </div>
-            <div style="font-size:13.5px; font-weight:800; color:var(--text); margin-top:3px;">
-              ${fmtBRL(l.amount)}
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; padding-top:6px; border-top:1px dashed var(--border); flex-wrap:wrap;">
-              <span class="card-desc" style="margin:0;">${learnedInfo.learned ? "✓ Aprendido automaticamente" : "Direcionar para categoria:"}</span>
-              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                <select class="inline-select" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catOptions}</select>
-                <input type="text" class="inline-select" style="width:66px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
-                <button class="btn btn-danger-soft" style="padding:2px 7px; font-size:11px;" title="Excluir compra" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:7px; padding-top:6px; border-top:1px dashed var(--border); flex-wrap:wrap;">
+              <select class="inline-select" title="Direcionar para categoria no Card 1" onchange="reclassifyLogCategory('${mKey}', '${l.id}', this.value)">${catOptions}</select>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <input type="text" class="inline-select" style="width:64px !important;" value="${mKey}" title="Mover mês (MM/AAAA)" onchange="moveLogToMonth('${mKey}', '${l.id}', this.value)" />
+                <button class="btn btn-danger-soft" style="padding:2px 7px; font-size:11px;" title="Excluir lançamento" onclick="deleteMonthLog('${mKey}', '${l.id}')">✕</button>
               </div>
             </div>
           </div>
@@ -3157,8 +3227,28 @@
       document.getElementById("kpiDividendos").textContent = `${fmtBRL(estMonthlyDiv)}/mês`;
       document.getElementById("kpiDividendosSub").textContent = `Recebidos registrados: ${fmtBRL(state.dividends90d)}`;
 
+      let sumAllDivLogs = 0;
+      Object.values(state.months || {}).forEach(m => {
+        (m.logs || []).forEach(l => {
+          if (l.type === "dividend_received") sumAllDivLogs += Number(l.amount || 0);
+        });
+      });
+      const totalDividendsAccum = Math.max(Number(state.dividends90d || 0), Number(sumAllDivLogs.toFixed(2)));
+      state.dividends90d = totalDividendsAccum;
       const divValEl = document.getElementById("b3Div90Val");
-      if (divValEl) divValEl.textContent = fmtBRL(state.dividends90d);
+      if (divValEl) divValEl.textContent = fmtBRL(totalDividendsAccum);
+      document.getElementById("kpiDividendosSub").textContent = `Recebidos registrados: ${fmtBRL(totalDividendsAccum)}`;
+
+      const fMonthEl = document.getElementById("fKpiMonth");
+      if (fMonthEl) {
+        fMonthEl.textContent = formatMonthShort(mKey);
+        document.getElementById("fKpiReceita").textContent = fmtBRL(receitaLiquidaMes);
+        document.getElementById("fKpiGastos").textContent = fmtBRL(gastosMes);
+        document.getElementById("fKpiProventos").textContent = fmtBRL(getMonthDividendTotal(mData));
+        const fSaldoEl = document.getElementById("fKpiSaldo");
+        fSaldoEl.textContent = fmtBRL(saldoLivre);
+        fSaldoEl.style.color = saldoLivre >= 0 ? "var(--ok)" : "var(--danger)";
+      }
 
       document.getElementById("kpiGoalLabel").textContent = fmtBRL(goalVal);
       document.getElementById("kpiPrazoMeta").textContent = prazoText;
@@ -3259,13 +3349,20 @@
     }
 
     function getMonthContributionTotal(mData) {
+      if (mData.manualContributionOverride !== undefined && mData.manualContributionOverride !== null) {
+        return Number(mData.manualContributionOverride);
+      }
       let fromLogs = 0;
       for (const l of mData.logs || []) {
         if (["reserve_selic", "reserve_cdb", "reserve_cash", "asset_buy", "b3_cash_op"].includes(l.type)) {
           fromLogs += Number(l.amount || 0);
         }
       }
-      return Math.max(Number(mData.contributions || 0), Number(fromLogs.toFixed(2)));
+      if (fromLogs > 0) return Number(fromLogs.toFixed(2));
+      // Se só houver logs de sincronização de posição B3 sem aportes reais, não inflar aporte do mês
+      const hasOnlyPositionSync = (mData.logs || []).some(l => l.type === "b3_position_sync");
+      if (hasOnlyPositionSync) return 0;
+      return Number(mData.contributions || 0);
     }
 
     function getMonthDividendTotal(mData) {
@@ -3297,9 +3394,17 @@
       });
       if (periodGroup) periodGroup.style.display = viewMode === "history" ? "flex" : "none";
 
+      // Calcula DY médio ponderado da carteira para projetar dividendos mensais
+      const totalPortVal = (state.assets || []).reduce((acc, a) => acc + Math.max(0, Number(a.qty || 0)) * Number(a.price || 0), 0);
+      const weightedAnnualDY = totalPortVal > 0
+        ? (state.assets || []).reduce((acc, a) => acc + Math.max(0, Number(a.qty || 0)) * Number(a.price || 0) * Number(a.dy || 0), 0) / totalPortVal
+        : 0.08;
+      const monthlyDY = Math.max(0.004, weightedAnnualDY / 12);
+
       if (viewMode === "history") {
         let filtered = allEntries;
         const selectedYear = (state.selectedMonth || "12/2026").split("/")[1];
+        let futureYears = 0;
 
         if (period === "1m") {
           filtered = allEntries.filter(([k]) => k === state.selectedMonth);
@@ -3309,83 +3414,148 @@
           filtered = allEntries.filter(([k]) => k.endsWith("/" + selectedYear));
           if (!filtered.length) filtered = allEntries.slice(-12);
         } else if (period === "5y") {
-          filtered = allEntries.slice(-60);
+          futureYears = 5;
+        } else if (period === "10y") {
+          futureYears = 10;
+        } else if (period === "20y") {
+          futureYears = 20;
+        } else if (period === "30y") {
+          futureYears = 30;
+        } else if (period === "all") {
+          const curAporteTmp = (state.projection.useRealAverage ? getRealAverageContribution() : baseAporte) * state.projection.constancy;
+          const mToGoal = calcMonthsToGoal(startWealth, curAporteTmp, state.projection.monthlyReturnRate, goalVal);
+          futureYears = Math.min(30, Math.max(3, Math.ceil(mToGoal / 12)));
         }
 
-        if (hintEl) {
-          if (!allEntries.length) {
-            hintEl.textContent = "Sem lançamentos registrados ainda — importe um extrato ou adicione um aporte para ver a trajetória.";
-          } else if (period === "5y" && allEntries.length < 13) {
-            hintEl.textContent = `Histórico disponível: ${allEntries.length} mês(es) com lançamentos (exibindo todo o histórico disponível até completar 5 anos).`;
-          } else if (period === "6m" && allEntries.length < 6) {
-            hintEl.textContent = `Histórico disponível: ${allEntries.length} mês(es) com lançamentos.`;
-          } else if (!filtered.length) {
-            hintEl.textContent = `Nenhum lançamento registrado em ${formatMonthShort(state.selectedMonth)}.`;
-          } else {
-            hintEl.textContent = `Exibindo ${filtered.length} mês(es) — de ${formatMonthShort(filtered[0][0])} até ${formatMonthShort(filtered[filtered.length - 1][0])}.`;
+        const labels = [];
+        const aportesHistSeries = [];
+        const patrimonySeries = [];
+        const projPatrimonySeries = [];
+        const divMonthlySeries = [];
+
+        const histList = filtered.length ? filtered : [[state.selectedMonth, ensureMonth(state.selectedMonth)]];
+        let runningAcc = 0;
+        for (const [k, m] of allEntries) {
+          runningAcc += getMonthContributionTotal(m);
+        }
+        // Série histórica
+        let stepAcc = 0;
+        const accByMonth = new Map();
+        for (const [k, m] of allEntries) {
+          stepAcc += getMonthContributionTotal(m);
+          accByMonth.set(k, Number(stepAcc.toFixed(2)));
+        }
+
+        for (let i = 0; i < histList.length; i++) {
+          const [k, m] = histList[i];
+          const ap = getMonthContributionTotal(m);
+          const dv = getMonthDividendTotal(m);
+          labels.push(formatMonthShort(k));
+          aportesHistSeries.push(ap);
+          const isLastHist = i === histList.length - 1;
+          const patVal = isLastHist ? Math.round(startWealth) : (accByMonth.get(k) || 0);
+          patrimonySeries.push(patVal);
+          projPatrimonySeries.push(isLastHist ? Math.round(startWealth) : null);
+          divMonthlySeries.push(dv > 0 ? dv : Number((patVal * monthlyDY).toFixed(2)));
+        }
+
+        // Anexa projeção futura contínua quando o horizonte é >= 5 anos ou Todo/Meta
+        if (futureYears > 0) {
+          const curAporte = (state.projection.useRealAverage ? getRealAverageContribution() : baseAporte) * state.projection.constancy;
+          let w = startWealth;
+          const stepM = futureYears >= 20 ? 12 : 6;
+          const totalM = futureYears * 12;
+          for (let m = stepM; m <= totalM; m += stepM) {
+            for (let s = 0; s < stepM; s++) {
+              w = w * (1 + state.projection.monthlyReturnRate) + curAporte;
+            }
+            const yrLabel = (m / 12).toFixed(1).replace(/\.0$/, "");
+            labels.push(`+${yrLabel}a`);
+            aportesHistSeries.push(null);
+            patrimonySeries.push(null);
+            projPatrimonySeries.push(Math.round(w));
+            divMonthlySeries.push(Number((w * monthlyDY).toFixed(2)));
           }
         }
 
-        const labels = filtered.length ? filtered.map(([k]) => formatMonthShort(k)) : [formatMonthShort(state.selectedMonth)];
-        const aportesSeries = filtered.length ? filtered.map(([, m]) => getMonthContributionTotal(m)) : [0];
-        const proventosSeries = filtered.length ? filtered.map(([, m]) => getMonthDividendTotal(m)) : [0];
-
-        // Calcula acumulado desde o primeiro mês histórico
-        const accMap = new Map();
-        let running = 0;
-        for (const [k, m] of allEntries) {
-          running += getMonthContributionTotal(m);
-          accMap.set(k, Number(running.toFixed(2)));
+        if (hintEl) {
+          if (futureYears > 0) {
+            hintEl.textContent = `Histórico real (${histList.length} mês(es)) + projeção futura de ${futureYears} ano(s) com dividendos estimados (${(weightedAnnualDY * 100).toFixed(1)}% a.a.).`;
+          } else if (!allEntries.length) {
+            hintEl.textContent = "Sem lançamentos registrados ainda — importe um extrato ou adicione um aporte.";
+          } else {
+            hintEl.textContent = `Exibindo ${histList.length} mês(es) — de ${formatMonthShort(histList[0][0])} até ${formatMonthShort(histList[histList.length - 1][0])}.`;
+          }
         }
-        const acumuladoSeries = filtered.length ? filtered.map(([k]) => accMap.get(k) || 0) : [0];
+
+        const datasets = [
+          {
+            type: "bar",
+            label: "Aportes no Mês (R$)",
+            data: aportesHistSeries,
+            backgroundColor: "rgba(13, 148, 136, 0.75)",
+            borderColor: "#0d9488",
+            borderWidth: 1,
+            borderRadius: 6,
+            yAxisID: "y"
+          },
+          {
+            type: "line",
+            label: "Histórico / Patrimônio (R$)",
+            data: patrimonySeries,
+            borderColor: "#0f172a",
+            backgroundColor: "rgba(15, 23, 42, 0.08)",
+            borderWidth: 2.5,
+            tension: 0.25,
+            yAxisID: "y"
+          },
+          {
+            type: "line",
+            label: "Dividendos Est. (R$/mês)",
+            data: divMonthlySeries,
+            borderColor: "#16a34a",
+            borderDash: [4, 4],
+            borderWidth: 2,
+            tension: 0.25,
+            yAxisID: "y1"
+          }
+        ];
+
+        if (futureYears > 0) {
+          datasets.splice(2, 0, {
+            type: "line",
+            label: "Projeção até a Meta (R$)",
+            data: projPatrimonySeries,
+            borderColor: "#0d9488",
+            backgroundColor: "rgba(13, 148, 136, 0.12)",
+            borderWidth: 3,
+            tension: 0.25,
+            fill: true,
+            yAxisID: "y"
+          });
+        }
 
         if (chartInstance) chartInstance.destroy();
         chartInstance = new Chart(ctx, {
-          data: {
-            labels,
-            datasets: [
-              {
-                type: "bar",
-                label: "Aportes no Mês (R$)",
-                data: aportesSeries,
-                backgroundColor: "rgba(13, 148, 136, 0.72)",
-                borderColor: "#0d9488",
-                borderWidth: 1,
-                borderRadius: 6
-              },
-              {
-                type: "bar",
-                label: "Proventos no Mês (R$)",
-                data: proventosSeries,
-                backgroundColor: "rgba(22, 163, 74, 0.65)",
-                borderColor: "#16a34a",
-                borderWidth: 1,
-                borderRadius: 6
-              },
-              {
-                type: "line",
-                label: "Aportes Acumulados (R$)",
-                data: acumuladoSeries,
-                borderColor: "#0f172a",
-                backgroundColor: "rgba(15, 23, 42, 0.06)",
-                borderWidth: 2.5,
-                tension: 0.25,
-                fill: false
-              }
-            ]
-          },
+          data: { labels, datasets },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
             plugins: {
-              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }
+              legend: { position: "bottom", labels: { boxWidth: 11, font: { size: 11 } } }
             },
             scales: {
               y: {
                 beginAtZero: true,
-                ticks: {
-                  callback: v => "R$ " + Number(v).toLocaleString("pt-BR")
-                }
+                position: "left",
+                ticks: { callback: v => "R$ " + Number(v).toLocaleString("pt-BR") }
+              },
+              y1: {
+                beginAtZero: true,
+                position: "right",
+                grid: { drawOnChartArea: false },
+                ticks: { callback: v => "R$ " + Number(v).toLocaleString("pt-BR") + "/m" }
               }
             }
           }
@@ -3600,9 +3770,18 @@
       const tbody = document.getElementById("portfolioBody");
       document.getElementById("quotesTimestamp").textContent = `Cotações: ${state.quotesUpdatedAt}`;
 
+      const zeroCount = enriched.filter(a => Number(a.qty || 0) <= 0).length;
+      const zeroBtn = document.getElementById("toggleZeroQtyAssetsBtn");
+      if (zeroBtn) {
+        zeroBtn.style.display = zeroCount > 0 ? "inline-flex" : "none";
+        zeroBtn.classList.toggle("active", showZeroQtyAssets);
+        zeroBtn.textContent = showZeroQtyAssets ? "Ocultar zerados" : `Mostrar zerados (${zeroCount})`;
+      }
+
+      const activePool = showZeroQtyAssets ? enriched : enriched.filter(a => Number(a.qty || 0) > 0);
       const filtered = activeAssetClassTab === "ALL"
-        ? enriched
-        : enriched.filter(a => a.assetClass === activeAssetClassTab);
+        ? activePool
+        : activePool.filter(a => a.assetClass === activeAssetClassTab);
 
       const classTotal = filtered.reduce((acc, item) => acc + Number(item.val || 0), 0);
       const classLabelEl = document.getElementById("selectedClassLabel");
@@ -3865,6 +4044,45 @@
       state.projection.chartViewMode = "projection";
       saveState();
       renderAll();
+    });
+
+    document.getElementById("toggleZeroQtyAssetsBtn").addEventListener("click", () => {
+      showZeroQtyAssets = !showZeroQtyAssets;
+      renderAll();
+    });
+
+    document.getElementById("fixMonthContribBtn").addEventListener("click", () => {
+      const mKey = state.selectedMonth;
+      const mObj = ensureMonth(mKey);
+      document.getElementById("fixContribTitle").textContent = `Ajustar Aporte — ${formatMonthShort(mKey)}`;
+      document.getElementById("fixContribInput").value = getMonthContributionTotal(mObj).toFixed(2);
+      openModal("fixContribModal");
+    });
+
+    document.getElementById("zeroContribBtn").addEventListener("click", () => {
+      const mKey = state.selectedMonth;
+      const mObj = ensureMonth(mKey);
+      mObj.contributions = 0;
+      mObj.manualContributionOverride = 0;
+      stampAutoRecalc(`Aporte de ${formatMonthShort(mKey)} zerado`);
+      saveState();
+      closeModal("fixContribModal");
+      renderAll();
+      showToast(`Aporte de ${formatMonthShort(mKey)} zerado.`);
+    });
+
+    document.getElementById("fixContribForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const mKey = state.selectedMonth;
+      const mObj = ensureMonth(mKey);
+      const val = Math.max(0, Number(document.getElementById("fixContribInput").value || 0));
+      mObj.contributions = Number(val.toFixed(2));
+      mObj.manualContributionOverride = Number(val.toFixed(2));
+      stampAutoRecalc(`Aporte de ${formatMonthShort(mKey)} ajustado`);
+      saveState();
+      closeModal("fixContribModal");
+      renderAll();
+      showToast(`Aporte de ${formatMonthShort(mKey)} atualizado para ${fmtBRL(val)}.`);
     });
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -4254,7 +4472,7 @@
       const bust = Date.now();
       const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(syms.yahoo)}?interval=1d&range=5d&_=${bust}`;
 
-      // 1. Yahoo Finance via corsproxy.io (preço ao vivo alinhado com Google Finance / B3)
+      // 1. Yahoo Finance via corsproxy.io
       const cpUrl = `https://corsproxy.io/?url=${encodeURIComponent(yUrl)}`;
       const cpJson = await fetchJsonWithTimeout(cpUrl, 4500);
       const cpMeta = cpJson?.chart?.result?.[0]?.meta;
@@ -4263,7 +4481,7 @@
         return { price: cpPrice, source: "Yahoo / B3" };
       }
 
-      // 2. Yahoo Finance via AllOrigins /get (evita cache antigo)
+      // 2. Yahoo Finance via AllOrigins /get
       const aoUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}&_=${bust}`;
       const aoWrap = await fetchJsonWithTimeout(aoUrl, 5000);
       if (aoWrap?.contents) {
@@ -4277,28 +4495,29 @@
         } catch {}
       }
 
-      // 3. Fallback Brapi.dev
+      // 3. Yahoo Finance via CodeTabs proxy
+      const ctUrl = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yUrl)}`;
+      const ctJson = await fetchJsonWithTimeout(ctUrl, 5000);
+      const ctMeta = ctJson?.chart?.result?.[0]?.meta;
+      const ctPrice = Number(ctMeta?.regularMarketPrice ?? ctMeta?.chartPreviousClose);
+      if (Number.isFinite(ctPrice) && ctPrice > 0) {
+        return { price: ctPrice, source: "Yahoo / CodeTabs" };
+      }
+
+      // 4. Fallback Brapi.dev individual
       const brJson = await fetchJsonWithTimeout(`https://brapi.dev/api/quote/${encodeURIComponent(syms.brapi)}`, 4000);
       const brPrice = Number(brJson?.results?.[0]?.regularMarketPrice);
       if (Number.isFinite(brPrice) && brPrice > 0) {
         return { price: brPrice, source: "Brapi / B3" };
       }
 
-      // 4. Fallback Yahoo direto
-      const yJson = await fetchJsonWithTimeout(yUrl, 4000);
-      const meta = yJson?.chart?.result?.[0]?.meta;
-      const yPrice = Number(meta?.regularMarketPrice ?? meta?.chartPreviousClose);
-      if (Number.isFinite(yPrice) && yPrice > 0) {
-        return { price: yPrice, source: "Yahoo Direto" };
-      }
-
       return null;
     }
 
     async function fetchLiveQuotesFromMarket() {
-      const quotableAssets = state.assets.filter(a => a.ticker && getAssetClass(a) !== "RF");
+      const quotableAssets = state.assets.filter(a => a.ticker && getAssetClass(a) !== "RF" && Number(a.qty || 0) > 0);
       if (!quotableAssets.length) {
-        showToast("Adicione ou importe ativos de renda variável/cripto antes de atualizar cotações.");
+        showToast("Nenhum ativo ativo (Qtd > 0) para atualizar cotações.");
         return;
       }
       const btn = document.getElementById("refreshQuotesBtn");
@@ -4310,19 +4529,47 @@
       let failedCount = 0;
       let lastSource = "Mercado";
       const now = new Date();
-      const concurrency = 4;
+      const updatedSet = new Set();
 
       try {
-        for (let i = 0; i < quotableAssets.length; i += concurrency) {
-          const batch = quotableAssets.slice(i, i + concurrency);
-          btn.textContent = `Buscando (${Math.min(i + batch.length, quotableAssets.length)}/${quotableAssets.length})...`;
+        // Etapa 1: Lote rápido Brapi para B3 (evita rajada nos proxies)
+        const b3Tickers = quotableAssets
+          .filter(a => ["ACOES", "FIIS", "INTL"].includes(getAssetClass(a)))
+          .map(a => toMarketSymbols(a).brapi);
+        if (b3Tickers.length) {
+          const batchUrl = `https://brapi.dev/api/quote/${encodeURIComponent(b3Tickers.join(","))}`;
+          const batchJson = await fetchJsonWithTimeout(batchUrl, 5000);
+          if (Array.isArray(batchJson?.results)) {
+            for (const res of batchJson.results) {
+              const p = Number(res?.regularMarketPrice);
+              const sym = normalizeTicker(res?.symbol);
+              if (sym && Number.isFinite(p) && p > 0) {
+                const target = quotableAssets.find(a => normalizeTicker(a.ticker) === sym);
+                if (target) {
+                  target.price = Number(p.toFixed(2));
+                  if (!target.basePrice || target.basePrice <= 0) target.basePrice = target.price;
+                  target.quoteStatus = "ok";
+                  target.quoteSource = "Brapi / B3";
+                  lastSource = "Brapi / B3";
+                  updatedSet.add(target.ticker);
+                  updatedCount++;
+                }
+              }
+            }
+          }
+        }
+
+        // Etapa 2: Para os restantes (ex: BBSE3, CMIG4, Cripto), consulta Yahoo Finance com concorrência suave (2 por vez)
+        const remaining = quotableAssets.filter(a => !updatedSet.has(a.ticker));
+        const concurrency = 2;
+        for (let i = 0; i < remaining.length; i += concurrency) {
+          const batch = remaining.slice(i, i + concurrency);
+          btn.textContent = `Buscando (${Math.min(updatedCount + i + batch.length, quotableAssets.length)}/${quotableAssets.length})...`;
           const results = await Promise.all(batch.map(async asset => ({ asset, found: await fetchSingleQuote(asset) })));
           for (const { asset, found } of results) {
             if (found && Number.isFinite(found.price) && found.price > 0) {
               asset.price = Number(found.price.toFixed(2));
-              if (!asset.basePrice || asset.basePrice <= 0) {
-                asset.basePrice = asset.price;
-              }
+              if (!asset.basePrice || asset.basePrice <= 0) asset.basePrice = asset.price;
               asset.quoteStatus = "ok";
               asset.quoteSource = found.source;
               lastSource = found.source;
@@ -4332,6 +4579,9 @@
               asset.quoteSource = "Falha na fonte";
               failedCount++;
             }
+          }
+          if (i + concurrency < remaining.length) {
+            await new Promise(r => setTimeout(r, 180));
           }
         }
 
@@ -4660,7 +4910,7 @@
         u.includes("CREDIARIO:");
       if (!hasRateLabel) return false;
       const threeDecimals = (u.match(/\d+,\d{3}\b/g) || []).length;
-      return threeDecimals >= 1 || u.includes("%") || u.includes("CET") || u.includes("COTAÇÃO DO DÓLAR");
+      return threeDecimals >= 1 || u.includes("%") || u.includes("CET") || u.includes("COTAÇÃO DO DÓLAR") || u.includes("COTACAO DO DOLAR") || u.includes("|");
     }
 
     function extractCleanDescriptionFromExtractLine(line, matchedMoneyStr) {
@@ -5089,6 +5339,7 @@
             txDate: "",
             amount: entry.total,
             category: "b3_position",
+            isSnapshot: true,
             ticker: entry.ticker,
             qty: entry.qty,
             price: entry.price,
@@ -5438,7 +5689,7 @@
           upsertAssetPosition(it.ticker, it.qty || 1, it.price || 0, it.amount, it.side || "credito");
           mObj.logs.push({
             id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            type: "asset_buy",
+            type: it.isSnapshot ? "b3_position_sync" : "asset_buy",
             ticker: it.ticker,
             txDate: it.txDate || "",
             desc: it.desc,
