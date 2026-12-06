@@ -697,7 +697,7 @@
         <div>
           <div class="brand-title">
             Planejamento Integrado
-            <span class="pill-version">v3.36</span>
+            <span class="pill-version">v3.37</span>
             <span class="tag tag-warn" id="syncStatusTag">Modo Local</span>
           </div>
           <div class="brand-sub">Orçamento Mensal • Reserva de Emergência (Selic + CDB + Caixa) • Carteira Buffett &amp; Barsi</div>
@@ -867,16 +867,16 @@
               <div class="progress-fill" id="reservaBar" style="width:0%"></div>
             </div>
             <div class="mini-grid">
-              <div class="mini-box">
-                <div class="mini-label">Tesouro Selic</div>
+              <div class="mini-box" style="cursor:pointer;" onclick="openEditReserveModal('selicBalance', 'Tesouro Selic')" title="Clique para ajustar o saldo de Tesouro Selic">
+                <div class="mini-label">Tesouro Selic ✎</div>
                 <div class="mini-val" id="selicVal">R$ 0,00</div>
               </div>
-              <div class="mini-box">
-                <div class="mini-label">CDB</div>
+              <div class="mini-box" style="cursor:pointer;" onclick="openEditReserveModal('cdbBalance', 'CDB')" title="Clique para ajustar o saldo de CDB">
+                <div class="mini-label">CDB ✎</div>
                 <div class="mini-val" id="cdbVal">R$ 0,00</div>
               </div>
-              <div class="mini-box">
-                <div class="mini-label">Caixa Disponível</div>
+              <div class="mini-box" style="cursor:pointer;" onclick="openEditReserveModal('cashBalance', 'Caixa Disponível')" title="Clique para ajustar o Caixa Disponível">
+                <div class="mini-label">Caixa Disponível ✎</div>
                 <div class="mini-val" id="caixaVal">R$ 0,00</div>
               </div>
             </div>
@@ -1021,7 +1021,10 @@
             </div>
             <div class="filter-pills" id="card4FilterPills">
               <button type="button" class="filter-pill active" data-c4filter="all">Todos</button>
-              <button type="button" class="filter-pill" data-c4filter="anexos">Anexos</button>
+              <button type="button" class="filter-pill" data-c4filter="conta">Extrato Conta</button>
+              <button type="button" class="filter-pill" data-c4filter="cartao">Extrato Cartão</button>
+              <button type="button" class="filter-pill" data-c4filter="corretora">Corretora / B3</button>
+              <button type="button" class="filter-pill" data-c4filter="contracheque">Contracheque</button>
               <button type="button" class="filter-pill" data-c4filter="encargos">Encargos &amp; Saques</button>
               <button type="button" class="filter-pill" data-c4filter="creditos">Créditos</button>
             </div>
@@ -1457,6 +1460,28 @@
     </div>
   </div>
 
+  <!-- MODAL 7: AJUSTAR SALDO DA RESERVA -->
+  <div class="modal-backdrop" id="editReserveModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="editReserveTitle">Ajustar Saldo da Reserva</h3>
+          <p class="card-desc">Atualize o saldo consolidado e sincronize automaticamente com a Renda Fixa.</p>
+        </div>
+        <button type="button" class="btn" data-close="editReserveModal">✕</button>
+      </div>
+      <form id="editReserveForm">
+        <input type="hidden" id="editReserveFieldHidden" />
+        <label id="editReserveLabel">Saldo Atual (R$)</label>
+        <input type="text" id="editReserveInput" placeholder="Ex.: 2542,25" required />
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" data-close="editReserveModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Saldo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1488,8 +1513,9 @@
 
     let sbClient = createSupabaseInstance();
 
-    const STORAGE_KEY = "pi_planejamento_integrado_v336";
+    const STORAGE_KEY = "pi_planejamento_integrado_v337";
     const LEGACY_STORAGE_KEYS = [
+      "pi_planejamento_integrado_v336",
       "pi_planejamento_integrado_v335",
       "pi_planejamento_integrado_v334",
       "pi_planejamento_integrado_v333",
@@ -1816,6 +1842,14 @@
         const amt = Number(l.amount || 0);
         if (!Number.isFinite(amt) || amt <= 0) continue;
 
+        // Reclassifica snapshots antigos de posição B3 salvos como asset_buy para não inflar aportes do mês
+        if (l.type === "asset_buy") {
+          const descStr = String(l.desc || "");
+          if (/\b[A-Z]{4}\d{1,2}\s*[—–-]\s*[\d.,]+\s*un\./i.test(descStr) || /posi[çc][ãa]o|cotação|fechamento/i.test(descStr)) {
+            l.type = "b3_position_sync";
+          }
+        }
+
         // Corrige compras de cartão que foram classificadas por engano como extra_income na v3.34
         if (l.type === "extra_income") {
           const du = String(l.desc || "").toUpperCase();
@@ -1884,6 +1918,12 @@
         mObj.extraIncome = extraSum;
       } else {
         mObj.extraIncome = 0;
+      }
+
+      const hasRealContribLog = (mObj.logs || []).some(l => ["reserve_selic", "reserve_cdb", "reserve_cash", "asset_buy", "b3_cash_op"].includes(l.type));
+      const hasOnlySyncLog = (mObj.logs || []).some(l => l.type === "b3_position_sync");
+      if (!hasRealContribLog && hasOnlySyncLog) {
+        mObj.contributions = 0;
       }
     }
 
@@ -1963,6 +2003,101 @@
       return normalized;
     }
 
+    function extractInstallmentInfo(desc) {
+      const cleaned = String(desc || "")
+        .replace(/^\s*\d{2}\/\d{2}(?:\/\d{2,4})?\s*/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const m = cleaned.match(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b/);
+      if (!m) return null;
+      const cur = Number(m[1]);
+      const total = Number(m[2]);
+      if (!Number.isFinite(cur) || !Number.isFinite(total) || cur < 1 || total < 2 || cur > total || total > 48) {
+        return null;
+      }
+      const merchantKey = cleaned
+        .replace(m[0], "")
+        .replace(/[|•-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toUpperCase();
+      return { cur, total, merchantKey };
+    }
+
+    function reconcileInstallmentsAcrossMonths(monthsObj) {
+      const keys = Object.keys(monthsObj || {})
+        .filter(k => /^(0[1-9]|1[0-2])\/(202[0-9])$/.test(k))
+        .sort((a, b) => {
+          const [ma, ya] = a.split("/").map(Number);
+          const [mb, yb] = b.split("/").map(Number);
+          return (ya * 100 + ma) - (yb * 100 + mb);
+        });
+
+      const movedTo = new Set();
+      for (const mKey of keys) {
+        const mObj = monthsObj[mKey];
+        if (!mObj || !Array.isArray(mObj.logs)) continue;
+
+        const groups = new Map();
+        const keepLogs = [];
+        for (const l of mObj.logs) {
+          if (!["expense_visa", "expense_sicredi", "expense_bill"].includes(l.type)) {
+            keepLogs.push(l);
+            continue;
+          }
+          const inst = extractInstallmentInfo(l.desc);
+          if (!inst || !inst.merchantKey) {
+            keepLogs.push(l);
+            continue;
+          }
+          const gKey = `${l.type}|${Number(l.amount || 0).toFixed(2)}|${inst.total}|${inst.merchantKey}`;
+          if (!groups.has(gKey)) groups.set(gKey, []);
+          groups.get(gKey).push({ log: l, inst });
+        }
+
+        groups.forEach(arr => {
+          arr.sort((a, b) => a.inst.cur - b.inst.cur);
+          const minCur = arr[0].inst.cur;
+          const seenCur = new Set();
+          for (const entry of arr) {
+            const c = entry.inst.cur;
+            if (seenCur.has(c)) continue;
+            seenCur.add(c);
+            const delta = c - minCur;
+            if (delta === 0) {
+              keepLogs.push(entry.log);
+            } else {
+              const targetMonth = shiftMonth(mKey, delta);
+              if (/^(0[1-9]|1[0-2])\/(202[0-9])$/.test(targetMonth)) {
+                if (!monthsObj[targetMonth]) {
+                  monthsObj[targetMonth] = normalizeMonthObj({});
+                }
+                const targetLogs = monthsObj[targetMonth].logs || [];
+                const alreadyExists = targetLogs.some(tl => {
+                  const tInst = extractInstallmentInfo(tl.desc);
+                  return tInst && tInst.cur === c && tInst.total === entry.inst.total &&
+                    tInst.merchantKey === entry.inst.merchantKey &&
+                    Math.abs(Number(tl.amount || 0) - Number(entry.log.amount || 0)) < 0.02;
+                });
+                if (!alreadyExists) {
+                  targetLogs.push(entry.log);
+                  monthsObj[targetMonth].logs = targetLogs;
+                  movedTo.add(targetMonth);
+                }
+              }
+            }
+          }
+        });
+
+        mObj.logs = keepLogs;
+        movedTo.add(mKey);
+      }
+
+      movedTo.forEach(mk => {
+        if (monthsObj[mk]) reconcileMonthTotals(monthsObj[mk]);
+      });
+    }
+
     function normalizeImportedState(parsed) {
       const base = cloneStateSafe(CLEAN_STATE);
       const monthsObj = {};
@@ -1973,6 +2108,7 @@
       } else {
         monthsObj["12/2026"] = normalizeMonthObj(base.months["12/2026"]);
       }
+      reconcileInstallmentsAcrossMonths(monthsObj);
 
       const learnedRules = {};
       if (parsed && parsed.learnedCategoryRules && typeof parsed.learnedCategoryRules === "object") {
@@ -2617,7 +2753,8 @@
         const assetClass = getAssetClass(a);
         const pct = portfolioSum > 0 ? (a.val / portfolioSum) * 100 : 0;
         const dy = Number(a.dy || 0);
-        const dpa = a.effectivePrice * dy;
+        const anchorPrice = Number(a.avgPrice || a.basePrice || a.effectivePrice || 0);
+        const dpa = Number(a.dpa || 0) > 0 ? Number(a.dpa) : (anchorPrice * dy);
         const ceilingPrice = (dy > 0 && !a.isSyntheticRF) ? dpa / 0.06 : 0;
         const underCap = capPct >= 100 ? true : (pct < capPct);
         const underCeiling = ceilingPrice <= 0 ? (["INTL", "CRIPTO", "RF"].includes(assetClass)) : (a.effectivePrice <= ceilingPrice);
@@ -2989,7 +3126,7 @@
       // Coluna 2: se "Pagaram no Mês" ativo, mostra apenas dividendos pagos no mês; senão mostra proventos + aportes/reservas
       const dividendOnlyLogs = divLogs.slice().reverse();
       const reserveOrBuyLogs = (mData.logs || [])
-        .filter(l => ["reserve_selic", "reserve_cdb", "reserve_cash", "cdb_redeem", "b3_selic_sync", "asset_buy"].includes(l.type))
+        .filter(l => ["reserve_selic", "reserve_cdb", "reserve_cash", "cdb_redeem", "b3_selic_sync", "b3_cdb_sync", "b3_cash_op", "asset_buy"].includes(l.type))
         .slice()
         .reverse();
 
@@ -3032,7 +3169,9 @@
           ? "Provento"
           : l.type === "asset_buy"
             ? "Compra"
-            : "Reserva / Aporte";
+            : l.type === "b3_cash_op"
+              ? "Operação B3"
+              : "Reserva / Aporte";
         return `
           <div class="compact-entry ${l.kind === "provento" ? "highlight-entry" : ""}" style="padding:8px 10px;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -3100,8 +3239,17 @@
 
       const allEntries = [];
 
-      if (activeCard4Filter === "all" || activeCard4Filter === "anexos") {
-        docs.slice().reverse().forEach(d => {
+      const isDocFilter = ["all", "conta", "cartao", "corretora", "contracheque"].includes(activeCard4Filter);
+      if (isDocFilter) {
+        docs.slice().reverse().filter(d => {
+          const dt = d.docType || classifyDocType(d.name || "");
+          if (activeCard4Filter === "all") return true;
+          if (activeCard4Filter === "conta") return dt === "Extrato de Banco" || dt === "Comprovante / Documento";
+          if (activeCard4Filter === "cartao") return dt === "Fatura de Cartão";
+          if (activeCard4Filter === "corretora") return dt === "Extrato Corretora / B3" || dt === "Extrato Investimentos / CDB";
+          if (activeCard4Filter === "contracheque") return dt === "Contracheque";
+          return true;
+        }).forEach(d => {
           const docType = d.docType || classifyDocType(d.name || "");
           const typeTagClass = docType === "Contracheque"
             ? "tag-ok"
@@ -3506,22 +3654,28 @@
         const selectedYear = (state.selectedMonth || "12/2026").split("/")[1];
         let futureYears = 0;
 
+        const upToSelected = allEntries.filter(([k]) => monthDiff(k, state.selectedMonth) >= 0);
         if (period === "1m") {
           filtered = allEntries.filter(([k]) => k === state.selectedMonth);
         } else if (period === "6m") {
-          filtered = allEntries.slice(-6);
+          filtered = upToSelected.length ? upToSelected.slice(-6) : allEntries.slice(0, 6);
         } else if (period === "1y") {
           filtered = allEntries.filter(([k]) => k.endsWith("/" + selectedYear));
-          if (!filtered.length) filtered = allEntries.slice(-12);
+          if (!filtered.length) filtered = upToSelected.slice(-12);
         } else if (period === "5y") {
+          filtered = upToSelected.length ? upToSelected : allEntries;
           futureYears = 5;
         } else if (period === "10y") {
+          filtered = upToSelected.length ? upToSelected : allEntries;
           futureYears = 10;
         } else if (period === "20y") {
+          filtered = upToSelected.length ? upToSelected : allEntries;
           futureYears = 20;
         } else if (period === "30y") {
+          filtered = upToSelected.length ? upToSelected : allEntries;
           futureYears = 30;
         } else if (period === "all") {
+          filtered = upToSelected.length ? upToSelected : allEntries;
           const curAporteTmp = (state.projection.useRealAverage ? getRealAverageContribution() : baseAporte) * state.projection.constancy;
           const mToGoal = calcMonthsToGoal(startWealth, curAporteTmp, state.projection.monthlyReturnRate, goalVal);
           futureYears = Math.min(30, Math.max(3, Math.ceil(mToGoal / 12)));
@@ -3831,6 +3985,33 @@
       renderAll();
       showToast("Anexo removido da lista de importados.");
     };
+
+    window.openEditReserveModal = (field, label) => {
+      const currentVal = Number(state[field] || 0);
+      document.getElementById("editReserveFieldHidden").value = field;
+      document.getElementById("editReserveTitle").textContent = `Ajustar ${label}`;
+      document.getElementById("editReserveLabel").textContent = `${label} (R$)`;
+      document.getElementById("editReserveInput").value = currentVal.toFixed(2).replace(".", ",");
+      openModal("editReserveModal");
+      setTimeout(() => document.getElementById("editReserveInput").focus(), 50);
+    };
+
+    document.getElementById("editReserveForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const field = document.getElementById("editReserveFieldHidden").value;
+      const raw = document.getElementById("editReserveInput").value;
+      const parsed = parseMoneyPt(raw);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        showToast("Valor inválido.");
+        return;
+      }
+      state[field] = Number(parsed.toFixed(2));
+      stampAutoRecalc(`Reserva atualizada (${fmtBRL(parsed)})`);
+      saveState();
+      closeModal("editReserveModal");
+      renderAll();
+      showToast(`Saldo atualizado para ${fmtBRL(parsed)}.`);
+    });
 
     window.editAssetField = function(ticker, field) {
       let asset = state.assets.find(a => a.ticker === ticker);
@@ -4592,50 +4773,80 @@
       }
     }
 
-    async function fetchSingleQuote(asset) {
+    async function fetchTextWithTimeout(url, timeoutMs = 5500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const resp = await fetch(url, { cache: "no-store", signal: controller.signal });
+        if (!resp.ok) return null;
+        return await resp.text();
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function extractYahooPrice(parsed) {
+      const meta = parsed?.chart?.result?.[0]?.meta;
+      const p = Number(meta?.regularMarketPrice ?? meta?.chartPreviousClose);
+      return Number.isFinite(p) && p > 0 ? p : NaN;
+    }
+
+    function extractGoogleFinancePrice(html) {
+      if (!html) return NaN;
+      const m1 = html.match(/data-last-price="([0-9]+\.?[0-9]*)"/);
+      if (m1) {
+        const p1 = Number(m1[1]);
+        if (Number.isFinite(p1) && p1 > 0) return p1;
+      }
+      const m2 = html.match(/class="YMlKec fxKbKc"[^>]*>R\$\s*([0-9.,]+)/i);
+      if (m2) {
+        const p2 = parseMoneyPt(m2[1]);
+        if (Number.isFinite(p2) && p2 > 0) return p2;
+      }
+      return NaN;
+    }
+
+    async function fetchSingleQuote(asset, idx = 0) {
       if (getAssetClass(asset) === "RF" || asset.isSyntheticRF) return null;
       const syms = toMarketSymbols(asset);
       const cls = getAssetClass(asset);
-      const bust = Date.now();
+      const bust = Date.now() + idx;
       const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(syms.yahoo)}?interval=1d&range=5d&_=${bust}`;
 
-      // 1. Yahoo Finance v8 via AllOrigins /get (sem crumb, cache-busted)
-      const aoUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}&_=${bust}`;
-      const aoWrap = await fetchJsonWithTimeout(aoUrl, 5500);
-      if (aoWrap?.contents) {
-        try {
-          const aoParsed = JSON.parse(aoWrap.contents);
-          const aoMeta = aoParsed?.chart?.result?.[0]?.meta;
-          const aoPrice = Number(aoMeta?.regularMarketPrice ?? aoMeta?.chartPreviousClose);
-          if (Number.isFinite(aoPrice) && aoPrice > 0) {
-            return { price: aoPrice, source: "Yahoo / B3" };
-          }
-        } catch {}
-      }
+      // Alterna a ordem dos proxies para evitar 429 em rajadas
+      const yahooProxies = [
+        { name: "Yahoo / CodeTabs", fn: async () => extractYahooPrice(await fetchJsonWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yUrl)}`, 5500)) },
+        { name: "Yahoo / B3", fn: async () => {
+          const w = await fetchJsonWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}&_=${bust}`, 5500);
+          if (!w?.contents) return NaN;
+          try { return extractYahooPrice(JSON.parse(w.contents)); } catch { return NaN; }
+        }},
+        { name: "Yahoo / CorsProxy", fn: async () => extractYahooPrice(await fetchJsonWithTimeout(`https://corsproxy.org/?${encodeURIComponent(yUrl)}`, 5500)) }
+      ];
+      const ordered = idx % 2 === 0 ? yahooProxies : [yahooProxies[1], yahooProxies[0], yahooProxies[2]];
 
-      // 2. Google Finance direto via AllOrigins /get (extrai data-last-price)
-      if (["ACOES", "FIIS", "INTL"].includes(cls)) {
-        const gfUrl = `https://www.google.com/finance/quote/${encodeURIComponent(syms.brapi)}:BVMF?hl=pt`;
-        const gfWrap = await fetchJsonWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(gfUrl)}&_=${bust}`, 5500);
-        if (gfWrap?.contents) {
-          const m = gfWrap.contents.match(/data-last-price="([0-9]+\.?[0-9]*)"/);
-          const gfPrice = m ? Number(m[1]) : NaN;
-          if (Number.isFinite(gfPrice) && gfPrice > 0) {
-            return { price: gfPrice, source: "Google Finance" };
-          }
+      for (const p of ordered) {
+        const price = await p.fn();
+        if (Number.isFinite(price) && price > 0) {
+          return { price, source: p.name };
         }
       }
 
-      // 3. Yahoo Finance v8 via CodeTabs proxy
-      const ctUrl = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yUrl)}`;
-      const ctJson = await fetchJsonWithTimeout(ctUrl, 5500);
-      const ctMeta = ctJson?.chart?.result?.[0]?.meta;
-      const ctPrice = Number(ctMeta?.regularMarketPrice ?? ctMeta?.chartPreviousClose);
-      if (Number.isFinite(ctPrice) && ctPrice > 0) {
-        return { price: ctPrice, source: "Yahoo / CodeTabs" };
+      // Google Finance via CodeTabs e AllOrigins
+      if (["ACOES", "FIIS", "INTL"].includes(cls)) {
+        const gfUrl = `https://www.google.com/finance/quote/${encodeURIComponent(syms.brapi)}:BVMF?hl=pt`;
+        const gfHtmlCt = await fetchTextWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(gfUrl)}`, 5500);
+        const gfP1 = extractGoogleFinancePrice(gfHtmlCt);
+        if (Number.isFinite(gfP1) && gfP1 > 0) return { price: gfP1, source: "Google Finance" };
+
+        const gfWrap = await fetchJsonWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(gfUrl)}&_=${bust}`, 5500);
+        const gfP2 = extractGoogleFinancePrice(gfWrap?.contents);
+        if (Number.isFinite(gfP2) && gfP2 > 0) return { price: gfP2, source: "Google Finance" };
       }
 
-      // 4. Fallback Brapi.dev
+      // Fallback Brapi individual
       const brJson = await fetchJsonWithTimeout(`https://brapi.dev/api/quote/${encodeURIComponent(syms.brapi)}`, 4000);
       const brPrice = Number(brJson?.results?.[0]?.regularMarketPrice);
       if (Number.isFinite(brPrice) && brPrice > 0) {
@@ -4663,12 +4874,35 @@
       const updatedSet = new Set();
 
       try {
+        // 1. Tenta lote rápido via Brapi para os tickers suportados
+        const b3Tickers = quotableAssets.filter(a => getAssetClass(a) !== "CRIPTO").map(a => toMarketSymbols(a).brapi);
+        if (b3Tickers.length) {
+          const brBatch = await fetchJsonWithTimeout(`https://brapi.dev/api/quote/${encodeURIComponent(b3Tickers.join(","))}`, 5000);
+          if (Array.isArray(brBatch?.results)) {
+            for (const res of brBatch.results) {
+              const p = Number(res?.regularMarketPrice);
+              const sym = normalizeTicker(res?.symbol || "");
+              const asset = quotableAssets.find(a => normalizeTicker(a.ticker) === sym);
+              if (asset && Number.isFinite(p) && p > 0) {
+                asset.price = Number(p.toFixed(2));
+                if (!asset.basePrice || asset.basePrice <= 0) asset.basePrice = asset.price;
+                asset.quoteStatus = "ok";
+                asset.quoteSource = "Brapi / B3";
+                lastSource = "Brapi / B3";
+                updatedSet.add(asset.ticker);
+                updatedCount++;
+              }
+            }
+          }
+        }
+
+        // 2. Busca o restante com concorrência moderada (2) e rotação de proxies
         const remaining = quotableAssets.filter(a => !updatedSet.has(a.ticker));
-        const concurrency = 3;
+        const concurrency = 2;
         for (let i = 0; i < remaining.length; i += concurrency) {
           const batch = remaining.slice(i, i + concurrency);
           btn.textContent = `Buscando (${Math.min(updatedCount + i + batch.length, quotableAssets.length)}/${quotableAssets.length})...`;
-          const results = await Promise.all(batch.map(async asset => ({ asset, found: await fetchSingleQuote(asset) })));
+          const results = await Promise.all(batch.map(async (asset, bIdx) => ({ asset, found: await fetchSingleQuote(asset, i + bIdx) })));
           for (const { asset, found } of results) {
             if (found && Number.isFinite(found.price) && found.price > 0) {
               asset.price = Number(found.price.toFixed(2));
@@ -4684,7 +4918,7 @@
             }
           }
           if (i + concurrency < remaining.length) {
-            await new Promise(r => setTimeout(r, 180));
+            await new Promise(r => setTimeout(r, 380));
           }
         }
 
@@ -5130,7 +5364,14 @@
         (upperAll.includes("EXTRATO DE POSIÇÃO") ||
           upperAll.includes("EXTRATO DE POSICAO") ||
           (upperAll.includes("B3.COM.BR") && upperAll.includes("FECHAMENTO")));
-      const isCdbDoc = detectedType === "Extrato Investimentos / CDB" && !isB3Movement && !isB3Negociacao;
+      const isCdbDoc = (
+        detectedType === "Extrato Investimentos / CDB" ||
+        upperAll.includes("POSIÇÃO CONSOLIDADA") ||
+        upperAll.includes("POSICAO CONSOLIDADA") ||
+        upperAll.includes("TÍTULOS PÚBLICOS") ||
+        upperAll.includes("TITULOS PUBLICOS") ||
+        upperAll.includes("CARTEIRA DE INVESTIMENTOS")
+      ) && !isB3Movement && !isB3Negociacao && !isB3Eventos && !isCardBill;
       const isCardBill = detectedType === "Fatura de Cartão";
 
       const items = [];
@@ -5394,7 +5635,7 @@
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
           const u = line.toUpperCase();
-          if (u.includes("TESOURO SELIC") && u.includes("2031")) {
+          if (u.includes("TESOURO SELIC") || u.includes("TESOURO DIRETO") || /\bLFT\b/.test(u)) {
             const block = `${line} ${lines[i + 1] || ""} ${lines[i + 2] || ""}`;
             const vals = [...block.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1]));
             if (vals.length >= 2) selicUpdatedVal = vals[vals.length - 1];
@@ -5470,18 +5711,24 @@
       } else if (isCdbDoc) {
         let cdbSum = 0;
         let selicSum = 0;
+        let explicitCdbTotal = null;
+        let explicitSelicTotal = null;
         for (const line of lines) {
           const u = line.toUpperCase();
-          if (u.startsWith("TOTAL") && !u.includes("CDB") && !u.includes("TESOURO")) continue;
           const vals = [...line.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1])).filter(v => v > 0);
           if (!vals.length) continue;
           const v = vals[vals.length - 1];
-          if (u.includes("TESOURO") || u.includes("TÍTULOS PÚBLICOS") || u.includes("TITULOS PUBLICOS") || u.includes("SELIC")) {
-            selicSum = Number((selicSum + v).toFixed(2));
+          const isTotalLine = u.includes("TOTAL") || u.includes("SALDO CONSOLIDADO");
+          if (u.includes("TESOURO") || u.includes("TÍTULOS PÚBLICOS") || u.includes("TITULOS PUBLICOS") || u.includes("SELIC") || /\bLFT\b/.test(u)) {
+            if (isTotalLine) explicitSelicTotal = v;
+            else selicSum = Number((selicSum + v).toFixed(2));
           } else if (u.includes("CDB") || u.includes("RENDA FIXA") || u.includes("LCI") || u.includes("LCA")) {
-            cdbSum = Number((cdbSum + v).toFixed(2));
+            if (isTotalLine) explicitCdbTotal = v;
+            else cdbSum = Number((cdbSum + v).toFixed(2));
           }
         }
+        if (explicitCdbTotal !== null && explicitCdbTotal > 0) cdbSum = explicitCdbTotal;
+        if (explicitSelicTotal !== null && explicitSelicTotal > 0) selicSum = explicitSelicTotal;
         if (cdbSum === 0 && selicSum === 0) {
           const moneyMatches = [...clean.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map(m => parseMoneyPt(m[1])).filter(v => v > 0);
           if (moneyMatches.length) cdbSum = moneyMatches[moneyMatches.length - 1];
@@ -5927,6 +6174,7 @@
         }
       }
 
+      reconcileInstallmentsAcrossMonths(state.months);
       for (const mRef of touchedMonths) {
         reconcileMonthTotals(ensureMonth(mRef));
       }
